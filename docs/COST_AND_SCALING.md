@@ -3,7 +3,7 @@
 What it costs to run Tamil Taxi, how long the free tiers last, and what to change as trips grow. Tamil Taxi is free for
 drivers and riders (0% commission, no subscription), so running cost per trip is the number that matters.
 
-Last updated: 12 Dec 2026 (server capacity from the load test). Earlier, 29 Sep 2026. Prices are list prices at $1 = ₹88. Recheck them before acting on this.
+Last updated: 12 Dec 2026 (Stage 3 in two zones with services that scale on their own, and what that costs, §7; server capacity from the load test). Earlier, 29 Sep 2026. Prices are list prices at $1 = ₹88. Recheck them before acting on this.
 
 ---
 
@@ -241,15 +241,22 @@ data than OSM and cost less than Google.
 ## 7. Scaling plan
 
 Diagram of where this leads (open it in Excalidraw):
-[tech-docs/future-architecture.excalidraw](tech-docs/future-architecture.excalidraw).
+[tech-docs/future-architecture.excalidraw](tech-docs/future-architecture.excalidraw). It draws the five services,
+auto scaling, queues, CI/CD, monitoring, backups and the options for each choice, stage by stage.
 
 | Stage | Trips/day | Infra | Maps | Monthly |
 |---|---|---|---|---|
 | **0: pilot** | under 100 | t3a.small as it is | Google, inside the free tier | ~₹2k |
 | **1: launch** | 100–300 | Same server, plus a domain, nightly `pg_dump` to S3, an SMS provider | **B** (P-10 change); start OSRM shadow mode around 200/day | ₹2–4k |
 | **2: growth** | 300–1,000 | t3.medium or t3.large (the Elastic IP moves over) with OSRM | **C** | ₹4–19k |
-| **3: scale** | 1,000–5,000 | RDS Postgres, 2 API instances behind an ALB, Socket.IO Redis adapter (needed before a second API process), OSRM on its own instance | C, with our own places table growing | ₹19k–1.5 L |
-| **4: more cities** | 5,000+ | ECS, a Postgres read replica, one OSRM dataset per state | **D**, or Ola Maps / Mappls for search | ~₹0.2–1 per trip |
+| **3: scale** | 1,000–5,000 | Two zones: ALB + WAF; ECS services api, realtime, worker and admin, each scaling on its own signal (min 2); RDS Postgres Multi-AZ; ElastiCache; Socket.IO Redis adapter (needed before a second API process); BullMQ + outbox; OSRM on its own instance; backups copied to Hyderabad | C, with our own places table growing | ₹40k–1.75 L |
+| **4: more cities** | 5,000+ | A Postgres read replica, queues on their own Redis and shards by city, scheduled scaling for peaks, one OSRM dataset per state | **D**, or Ola Maps / Mappls for search | ~₹0.2–1 per trip |
+
+Stage 3's two zones cost about $300–350 a month in AWS at the smallest sizes (Mumbai list prices, Dec 2026): RDS
+db.t4g.small Multi-AZ ≈ $66 with storage, ElastiCache (2 × cache.t4g.small) ≈ $48, NAT gateway ≈ $42, ALB ≈ $23,
+WAF ≈ $10, ECS servers (4 × t4g.medium) ≈ $66, OSRM (t4g.large) ≈ $33, monitoring, storage and public IPs ≈ $33.
+That is ₹20–25k a month more than the single server counted in §4, and is included in the Stage 3 range. Most of it
+is the fixed price of two zones, not the servers that run the code.
 
 The limits of the single server, in the order they are hit (load test, 12 Dec 2026):
 

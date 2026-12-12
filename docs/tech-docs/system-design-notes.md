@@ -8,7 +8,7 @@ optimizations that follow. [using.tech.md](using.tech.md) says what the system *
 problem), add a dated entry to section 3 and put any optimization it suggests in the backlog (section 4) with a trigger.
 When a backlog item ships, mark it **Done (date)** and describe the change in `using.tech.md`.
 
-Last updated: 12 Dec 2026 (load test of one t3.small: about 3,600 open connections and 240 bookings a minute, RAM for connections runs out first; SD-34 and SD-35 added, SD-2 measured). Earlier, 11 Dec 2026 (SD-31's server half shipped: every offer and search round stored and shown on the admin trip page; Namma Yatri's ops dashboard compared with our admin: ten admin ideas on the ROADMAP, and SD-31's server half can ship first without an app release; earlier the same day, Namma Yatri's architecture read from its open-source code, SD-28 to SD-32 added). Earlier, 7 Dec 2026 (online drivers whose app went quiet: the online switch needs a server-side liveness check; SD-27 added). Earlier, 10 Nov 2026 (SD-26: driver map payload with Chennai's 100 zones; a big metro as one city: search, zone pushes and body size fixed; SD-24 and SD-25 added; earlier, 9 Nov 2026: domain events for side effects, starting with the WhatsApp welcomes; SD-23 added; earlier, 5 Nov 2026: Red Taxi's outstation pricing compared, round trips now priced by time; live surge guarded against fake demand; SD-20 to SD-22 added; earlier, 10 Oct: offers go to several drivers at once, Rapido style; SD-17 added; earlier, 6 Oct: created from two talks: Uber's real-time map, and the "design Uber" interview answer; ride OTP: decided one code per rider; SD-1, SD-3 and SD-5 done)
+Last updated: 12 Dec 2026 (the target architecture redrawn: five services from one codebase, auto scaling, queues, CI/CD, monitoring and backups; Rust for the hot services weighed, not yet; SD-36 added; earlier the same day, load test of one t3.small: about 3,600 open connections and 240 bookings a minute, RAM for connections runs out first; SD-34 and SD-35 added, SD-2 measured). Earlier, 11 Dec 2026 (SD-31's server half shipped: every offer and search round stored and shown on the admin trip page; Namma Yatri's ops dashboard compared with our admin: ten admin ideas on the ROADMAP, and SD-31's server half can ship first without an app release; earlier the same day, Namma Yatri's architecture read from its open-source code, SD-28 to SD-32 added). Earlier, 7 Dec 2026 (online drivers whose app went quiet: the online switch needs a server-side liveness check; SD-27 added). Earlier, 10 Nov 2026 (SD-26: driver map payload with Chennai's 100 zones; a big metro as one city: search, zone pushes and body size fixed; SD-24 and SD-25 added; earlier, 9 Nov 2026: domain events for side effects, starting with the WhatsApp welcomes; SD-23 added; earlier, 5 Nov 2026: Red Taxi's outstation pricing compared, round trips now priced by time; live surge guarded against fake demand; SD-20 to SD-22 added; earlier, 10 Oct: offers go to several drivers at once, Rapido style; SD-17 added; earlier, 6 Oct: created from two talks: Uber's real-time map, and the "design Uber" interview answer; ride OTP: decided one code per rider; SD-1, SD-3 and SD-5 done)
 
 ---
 
@@ -406,6 +406,33 @@ carries about 12,000 trips a day in the test's mix (1,000 drivers, 2 riders poll
 one (fewer riders on Home, so about 1,600 drivers fit in the RAM). Not tested: Google Maps calls, FCM pushes, phones
 on mobile networks (more reconnects and TLS handshakes). Backlog: SD-2 gets this evidence; SD-34 and SD-35 added.
 
+### 12 Dec 2026: the target architecture, and Rust for the hot services?
+
+The owner asked for the future architecture with microservices, auto scaling, queues, CI/CD, monitoring and backups,
+and whether some services should be written in Rust for speed. The diagram
+([future-architecture.excalidraw](future-architecture.excalidraw)) now draws five services from one codebase: api,
+realtime and worker are one image started in different roles, and admin and routing are their own images. Each scales
+on its own signal (requests, open sockets, waiting jobs). It also draws BullMQ with an outbox, CI/CD with an approval
+before production, CloudWatch alarms, backups copied to Hyderabad, and the options for each choice. A service per
+domain (trips, fares, users, each with its own database) is left out: at our size it buys nothing and costs
+distributed transactions.
+
+Rust, weighed against the load test:
+
+- **Node's speed isn't the first limit.** RAM per open connection is, and most of it is Caddy's TLS buffers (~230 KB
+  against the API's ~60 KB); then riders polling nearby cars (~4 ms of CPU a call). SD-34, SD-2 and SD-8 fix both for
+  far less than a rewrite.
+- **The servers that run our code are a small part of the bill.** At Stage 3 they are about $66 of a ~$320 AWS month;
+  the rest is the fixed price of two zones (RDS Multi-AZ, ElastiCache, NAT, ALB), which a faster language doesn't
+  change. At larger scale, Google place search is most of the running cost.
+- **A second language means the rules twice.** The driver index, alive and busy marks and trip phases would be written
+  in TypeScript and Rust, and most contributors know TypeScript and Dart.
+- **Where it does pay:** narrow, hot, stable paths with a simple contract. Namma Yatri wrote exactly two in Rust,
+  location tracking and a push gateway, at about 57,000 drivers and 6.9 M pushes a day.
+
+Verdict: stay on TypeScript. Keep location ingest behind a clean contract (socket events in; Redis keys and the GPS
+stream out) so it can be rewritten when its trigger fires (SD-36).
+
 ## 4. Optimization backlog
 
 Status: **Open** unless marked. Effort: S (hours), M (a day or two), L (a week or more).
@@ -447,3 +474,4 @@ Status: **Open** unless marked. Effort: S (hours), M (a day or two), L (a week o
 | SD-33 | **Dispatch log and nearby list at scale:** read the admin trip page's "Drivers near the pickup" from the pickup's city or an H3 index of last fixes instead of every approved driver of the vehicle; keep `TripOffer` / `TripSearch` rows for a few months (or roll them up per day) | The list reads `driver:lastfix`, `driver:alive` and `driver:busy` for every approved driver of the trip's vehicles on each 10 s refresh, platform wide; the log adds 5–15 rows per trip with no retention (11 Dec 2026 review) | About 1,000 approved drivers of one vehicle, a second busy city, or the log tables past a few million rows | S–M |
 | SD-34 | **Less memory per open connection:** Caddy holds about 230 KB per socket (TLS plus websocket copy buffers), 800 MB at 3,600 connections on the 2 GB box. Measure nginx in its place (it is known to use far less per connection), TLS on an ALB, or simply more RAM (t3.medium) | Open connections are the first limit of one server (load test 12 Dec 2026) | Peak open connections (drivers + riders) above ~2,500, or when choosing the next server size | M |
 | SD-35 | **Fail slowly, not all at once:** past the limit RAM ran out, sockets dropped and every client reconnecting together took the rest down (1,350 drivers + 2,700 riders: p95 4 s, 23% errors). Cap open connections per process, answer polls with 503 + `Retry-After` when the event loop lags, check the apps' reconnect back-off, and add a swap file as a last cushion | One overload shouldn't become an outage | Before public launch (swap, back-off); the rest with SD-8 | S |
+| SD-36 | **Location ingest in Rust:** move the GPS path (fixes from driver sockets → H3 driver index, alive and busy marks, the GPS stream) out of the realtime service into a small Rust service speaking the same Socket.IO protocol, so the apps don't change, and writing the same Redis keys and events | A fix costs ~1.15 ms of Node CPU and each socket ~60 KB; Rust would cut both several times over. Namma Yatri runs its location tracking in Rust (12 Dec 2026 review) | realtime tasks are the biggest compute line, or GPS above ~10,000 fixes a second, once SD-7, SD-8 and SD-34 are done | L |
