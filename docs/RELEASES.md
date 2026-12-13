@@ -36,11 +36,11 @@ Nothing yet.
 
 Release: `passenger-v0.1.4+5` at `ea418fb`
 
-- **Track:** Production (India). **Status:** bundle built 13 Dec 2026, `dist/tamiltaxi-passenger-0.1.4-5.aab` (upload
-  key, 65.0 MB); to upload in Play Console. No new permissions (the SMS autofill uses Google's SMS User Consent, which
+- **Track:** Production (India). **Status:** live at 100% on Google Play 13 Dec 2026 (Play Console). Bundle built 13
+  Dec 2026, `dist/tamiltaxi-passenger-0.1.4-5.aab` (upload key, 65.0 MB). No new permissions (the SMS autofill uses Google's SMS User Consent, which
   needs none); Data safety unchanged (see [play-store/passenger.md](play-store/passenger.md), "Not collected"). The API
   it needs (`GET /app-config` `apps`) is on staging since 13 Dec. The website's privacy text (WATX and StartMessaging)
-  goes live with the next push.
+  is live since the 13 Dec push.
 - **Built from** `ea418fb` (app code as at `cc059f2`).
 - **Release notes:** "Home's map now opens where you are, not in another city. Replies from support show on your
   tickets in Help & support, and their notification opens it. If WhatsApp can't deliver your login code, it comes by
@@ -181,8 +181,8 @@ Nothing yet.
 
 Release: `driver-v0.1.5+7` at `ea418fb`
 
-- **Track:** Production (India). **Status:** bundle built 13 Dec 2026, `dist/tamiltaxi-driver-0.1.5-7.aab` (upload
-  key, 65.0 MB); to upload in Play Console. No new permissions (the SMS autofill uses Google's SMS User Consent, which needs
+- **Track:** Production (India). **Status:** live at 100% on Google Play 13 Dec 2026 (Play Console). Bundle built 13
+  Dec 2026, `dist/tamiltaxi-driver-0.1.5-7.aab` (upload key, 65.0 MB). No new permissions (the SMS autofill uses Google's SMS User Consent, which needs
   none); Data safety unchanged. The API it needs (`GET /app-config` `apps`) is on staging since 13 Dec.
 - **Built from** `ea418fb` (app code as at `4a4f1b8`; `kDriverAppVersion` 0.1.5).
 - **Release notes:** "Replies from support show on your tickets in Help & support, and their notification opens it.
@@ -207,8 +207,7 @@ Release: `driver-v0.1.5+7` at `ea418fb`
 Release: `driver-v0.1.4+6` at `63888a0`
 
 - **Track:** Production (India). **Status:** live on Google Play (the owner confirmed it on 13 Dec 2026). Bundle built
-  14 Nov 2026, `dist/tamiltaxi-driver-0.1.4-6.aab` (upload key, 64.9 MB). No new permissions or plugins since 0.1.3; Data safety unchanged. If 0.1.3
-  was never uploaded, this one carries its changes too: add the 0.1.3 notes.
+  14 Nov 2026, `dist/tamiltaxi-driver-0.1.4-6.aab` (upload key, 64.9 MB). No new permissions or plugins since 0.1.3; Data safety unchanged.
 - **Built from** `63888a0`.
 - **Release notes:** "Maps in Google's own look, with a darker route that is easier to see on every trip. A cleaner
   demand map when you zoom in. Add an area searches from the first letter. Tamil Taxi stays free for drivers: the
@@ -237,8 +236,8 @@ Release: `driver-v0.1.4+6` at `63888a0`
 
 Release: `driver-v0.1.3+5` at `fba9a6b`
 
-- **Track:** Production (India). **Status:** bundle built 10 Nov 2026, `dist/tamiltaxi-driver-0.1.3-5.aab` (upload
-  key, 65.2 MB); to upload in Play Console. No new permissions since 0.1.2, and the Data safety answers already
+- **Track:** Production (India). **Status:** live on Google Play 10 Nov 2026, replaced by 0.1.4 on 14 Nov (Play
+  Console). Bundle built 10 Nov 2026, `dist/tamiltaxi-driver-0.1.3-5.aab` (upload key, 65.2 MB). No new permissions since 0.1.2, and the Data safety answers already
   cover the Meter (precise location, earnings per trip). Upload the new store screenshots with it.
 - **Built from** `fba9a6b`.
 - **Release notes:** "New Meter: for a passenger picked up off the app, the GPS meter counts the fare at the app's

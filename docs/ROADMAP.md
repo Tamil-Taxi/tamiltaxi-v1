@@ -105,7 +105,7 @@ sheet.
 
 - [x] Raise `version:` in `apps/driver/pubspec.yaml` to `0.1.3+5` (and `kDriverAppVersion`)
 - [x] Build the bundle: `cd apps/driver && ../../scripts/flutter.sh build appbundle` (upload key)
-- [ ] Upload it to Production (India) with the release notes in RELEASES.md
+- [x] Upload it to Production (India) with the release notes in RELEASES.md (live 10 Nov 2026)
 - [ ] Upload the new store screenshots in `docs/play-store/driver/`
 - [ ] On a Play install: a Meter trip shows in Earnings; a new driver sees the verify banner on Home
 - [x] In RELEASES.md, turn "Next release" into the 0.1.3 entry with its `Release:` line
@@ -169,7 +169,7 @@ rider is, support's replies on tickets, one-tap fill of the backup SMS code and 
 - [x] Deploy the API it needs to staging first (`GET /app-config` `apps`): `90480cc`, 13 Dec 2026
 - [x] Build the bundle: `cd apps/passenger && ../../scripts/flutter.sh build appbundle` (upload key)
 - [ ] Push `main` so the website's privacy text (WATX and StartMessaging) is live
-- [ ] Upload it to Production (India) with the release notes in RELEASES.md
+- [x] Upload it to Production (India) with the release notes in RELEASES.md (live at 100% 13 Dec 2026)
 - [ ] Once live: Latest version `0.1.4` in admin Settings › Apps (minimum stays empty)
 - [ ] On a Play install: Home opens where you are; a support reply shows on its ticket
 - [x] In RELEASES.md, turn "Next release" into the 0.1.4 entry with its `Release:` line
@@ -189,7 +189,7 @@ tickets, one-tap fill of the backup SMS code and the Update needed screen.
 
 - [x] Raise `version:` in `apps/driver/pubspec.yaml` to `0.1.5+7` (and `kDriverAppVersion`)
 - [x] Build the bundle: `cd apps/driver && ../../scripts/flutter.sh build appbundle` (upload key)
-- [ ] Upload it to Production (India) with the release notes in RELEASES.md
+- [x] Upload it to Production (India) with the release notes in RELEASES.md (live at 100% 13 Dec 2026)
 - [ ] Once live: Latest version `0.1.5` in admin Settings › Apps (minimum stays empty)
 - [ ] On a Play install: a support reply shows on its ticket
 - [x] In RELEASES.md, turn "Next release" into the 0.1.5 entry with its `Release:` line
