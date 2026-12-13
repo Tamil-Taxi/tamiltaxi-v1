@@ -368,7 +368,9 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `466a028` (API) and `1210272` (admin).
+Staging runs `90480cc` (API and admin).
+
+### 13 Dec 2026 · API and admin at `90480cc`
 
 - **App versions (API):** new settings `passengerLatestVersion` / `passengerMinVersion` / `passengerStoreUrl` and the
   same for the driver (no minimum by default). `GET /app-config` sends each app its `apps.<app>.minVersion` and
@@ -376,6 +378,9 @@ Staging runs `466a028` (API) and `1210272` (admin).
 - **Settings › Apps (admin):** a new tab next to Settings with a card per app (icon, package, Google Play link):
   latest version on Google Play, minimum version and the Play link, with what the minimum does. A minimum newer than
   the latest version, or one without a latest version, is refused. These keys no longer show on the main Settings page.
+- No migration (the new settings use their defaults until saved). Checked: both healthy, `/health` 200 on both API
+  names, admin `/login` 200, `GET /v1/app-config` sends `apps` with no minimum, users and trips kept, no errors.
+  Full record in [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 12 Dec 2026 · moved to a new AWS account
 

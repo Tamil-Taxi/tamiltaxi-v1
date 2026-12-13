@@ -3092,6 +3092,19 @@ delete permission is in place (a harmless DeleteObject on a nonexistent `kyc/` k
 the old account, see [staging-kyc-delete-policy.json](staging-kyc-delete-policy.json)), nightly backups live. The old
 server `i-0f90806819ce574cd` is stopped, not deleted, and is kept until 19 Dec 2026 as the way back (ROADMAP).
 
+**Deployed 13 Dec 2026:** API and admin at `90480cc` (`466a028..90480cc` API, `1210272..90480cc` admin): app versions
+and forced updates (each app's latest version, minimum and Play link in the settings, `GET /app-config` `apps`, admin
+Settings › Apps; see "App versions and forced updates" in 6). No migration, package, Dockerfile or compose change (the
+server's `docker-compose.yml` matched the repo): slim release `releases/90480cc` (3.4 MB: the API's `dist` and the
+standalone admin with its two new app icons, each over the running image; the admin bundle's browser key matched the
+live one by hash). Backup `/opt/tamiltaxi/backups/20261213-90480cc` (database dump, compose files, Caddyfile, `.env`;
+files 600); rollback images `tamiltaxi-api:rollback-20261213-466a028` / `tamiltaxi-admin:rollback-20261213-1210272`
+(tag them back to `:local`, then `up -d --no-build api admin`). `DEPLOYED_REVISION` now `90480cc`. SSH from this
+laptop's IP allowed, then removed. Checked: both healthy, `/health` 200 on both API names, admin `/login` 200 and
+`/settings/apps` 307 to sign-in when signed out, `/apps/rider.png` 200, `GET /v1/app-config` has `apps` with both
+Play links and no minimum, `GET /v1/admin/settings` 401 without a token, 112 users and 48 trips as before, no errors
+in the logs. No sign-in code was sent and no trips were booked.
+
 - **Slow upload (mobile data, ~100 KB/s):** when no `package.json`, `package-lock.json`, Dockerfile or migration changed
   since the deployed build, ship only the build outputs (~3 MB instead of ~450 MB): copy `apps/api/dist`,
   `apps/api/prisma` and `apps/api/src/generated` out of the new API image and `/app/apps/admin` out of the new admin
