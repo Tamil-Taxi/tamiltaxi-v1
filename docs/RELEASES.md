@@ -28,7 +28,19 @@ pre-releases on GitHub.
 
 ## Tamil Taxi (rider) · `com.tamiltaxi.passenger`
 
-### Next release: 0.1.5 (code 6)
+### Next release: 0.1.6 (code 7)
+
+Nothing yet.
+
+### 0.1.5 (code 6) · 13 Dec 2026
+
+Release: `passenger-v0.1.5+6` at `ede8f8e`
+
+- **Track:** Production (India). **Status:** bundle built 13 Dec 2026, `dist/tamiltaxi-passenger-0.1.5-6.aab` (upload
+  key, 65.0 MB); not uploaded yet. No new permissions or plugins; Data safety unchanged.
+- **Built from** `ede8f8e` (app code as at `86c8d3d`).
+- **Release notes:** "Notifications now show Tamil Taxi's car and pin, easy to spot in the status bar. The third
+  gender choice reads "Other"."
 
 - **Notification icon from the current logo:** the status bar and notifications show the logo's car and pin in white
   instead of the old "தமிழ் Taxi" lettering from before the 13 Oct logo (unreadable that small).
@@ -176,7 +188,24 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ## Tamil Taxi Driver · `com.tamiltaxi.driver`
 
-### Next release: 0.1.6 (code 8)
+### Next release: 0.1.7 (code 9)
+
+Nothing yet.
+
+### 0.1.6 (code 8) · 13 Dec 2026
+
+Release: `driver-v0.1.6+8` at `ede8f8e`
+
+- **Track:** Production (India). **Status:** bundle built 13 Dec 2026, `dist/tamiltaxi-driver-0.1.6-8.aab` (upload
+  key, 65.5 MB); not uploaded yet. No new permissions or plugins. **Data safety:** add date of birth and the
+  vehicle's make, year and fuel to Personal info › Other info before sending it for review
+  ([play-store/driver.md](play-store/driver.md)). The API it needs (vehicle make, year, fuel and date of birth) is on
+  staging since 13 Dec (`a6f7f24`).
+- **Built from** `ede8f8e` (`kDriverAppVersion` 0.1.6).
+- **Release notes:** "Sign-up is now two short steps: about you, then your vehicle, with its make and model from a
+  list, the year, the fuel and the colour. Account › Vehicle shows your vehicle, RC and insurance in one place, where
+  you can fix details or change vehicle. Already signed up? The app asks once for anything missing. Notifications show
+  Tamil Taxi's car and pin, and the High demand label sits on the busiest spot when you zoom in."
 
 - **Sign-up in two steps (needs the API from 13 Dec 2026):** D-06 "About you" asks name, date of birth (from a date
   picker, 18 or older), gender, city, emergency contact and UPI; then D-06b "Your vehicle" (new, step 4 of 4) asks

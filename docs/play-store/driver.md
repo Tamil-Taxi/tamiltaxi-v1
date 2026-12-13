@@ -83,7 +83,7 @@ shared). Data types:
 | Personal info › Name | Required | | App functionality; Account management |
 | Personal info › Phone number | Required | | App functionality; Account management; Fraud prevention, security and compliance |
 | Personal info › User IDs | Required | | App functionality; Account management |
-| Personal info › Other info | Required | Gender, vehicle details (type, model, colour, plate) | App functionality; Fraud prevention, security and compliance |
+| Personal info › Other info | Required | Gender, date of birth, vehicle details (type, make, model, year, fuel, colour, plate) | App functionality; Fraud prevention, security and compliance |
 | Financial info › User payment info | Required | UPI ID that riders pay | App functionality |
 | Financial info › Other financial info | Required | Earnings per trip and day | App functionality |
 | Photos and videos › Photos | Required | RC, insurance, driving licence and Aadhaar photos, profile photo | App functionality; Fraud prevention, security and compliance |
@@ -95,7 +95,9 @@ shared). Data types:
 
 Not collected: as for the rider app, plus no Purchase history (drivers don't buy anything) and no In-app search
 history. **From 0.1.2 (4 Nov 2026):** no Didit, so no third-party identity check; update the Data safety form
-(the Photos and Other info rows above) when that release goes up.
+(the Photos and Other info rows above) when that release goes up. **From 0.1.6 (13 Dec 2026):** sign-up asks
+the date of birth and the vehicle's make, year and fuel; add them to Personal info › Other info (the row above)
+when that release goes up.
 
 ## Declarations only the driver app needs
 

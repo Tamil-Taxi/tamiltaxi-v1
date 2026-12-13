@@ -196,9 +196,48 @@ tickets, one-tap fill of the backup SMS code and the Update needed screen.
 
 ---
 
+## Rider 0.1.5
+
+> The next Tamil Taxi (rider) upload to Google Play
+
+### Ship Tamil Taxi (rider) 0.1.5 to Google Play
+
+Labels: rider, release
+
+What goes in it is listed under **Tamil Taxi (rider) › 0.1.5** in [RELEASES.md](RELEASES.md): the notification icon
+from the current logo and gender "Other" on P-05.
+
+- [x] Raise `version:` in `apps/passenger/pubspec.yaml` to `0.1.5+6`
+- [x] Build the bundle: `cd apps/passenger && ../../scripts/flutter.sh build appbundle` (upload key)
+- [ ] Upload it to Production (India) with the release notes in RELEASES.md
+- [ ] Once live: Latest version `0.1.5` in admin Settings › Apps (minimum stays empty)
+- [ ] On a Play install: the status bar shows the car and pin; P-05's third choice reads "Other"
+- [x] In RELEASES.md, turn "Next release" into the 0.1.5 entry with its `Release:` line
+
+---
+
 ## Driver 0.1.6
 
 > The Tamil Taxi Driver upload after 0.1.5
+
+### Ship Tamil Taxi Driver 0.1.6 to Google Play
+
+Labels: driver, release
+
+What goes in it is listed under **Tamil Taxi Driver › 0.1.6** in [RELEASES.md](RELEASES.md): sign-up in two steps
+with the vehicle's make, year and fuel, Account › Vehicle, the one-time "Add a few details" sheet, the notification
+icon from the current logo and the "High demand" label on the busiest hex.
+
+- [x] Raise `version:` in `apps/driver/pubspec.yaml` to `0.1.6+8` (and `kDriverAppVersion`)
+- [x] Deploy the API it needs to staging first (vehicle make, year, fuel and date of birth): `a6f7f24`, 13 Dec 2026
+- [x] Build the bundle: `cd apps/driver && ../../scripts/flutter.sh build appbundle` (upload key)
+- [ ] Data safety: add date of birth and the vehicle's make, year and fuel to Personal info › Other info
+  ([play-store/driver.md](play-store/driver.md))
+- [ ] Upload it to Production (India) with the release notes in RELEASES.md
+- [ ] Once live: Latest version `0.1.6` in admin Settings › Apps (minimum stays empty)
+- [ ] On a Play install: sign up through Your vehicle; Account › Vehicle; an older account gets "Add a few details"
+  once
+- [x] In RELEASES.md, turn "Next release" into the 0.1.6 entry with its `Release:` line
 
 ### Drivers and vehicles kept apart
 
@@ -223,6 +262,18 @@ history.
   drivers already signed up are asked once for what's missing (13 Dec 2026)
 - [x] Admin: a Driver card and a Vehicle card on the driver page, a Vehicles tab under Drivers, and gender, date of
   birth, fuel and year shown (13 Dec 2026)
+
+---
+
+## Rider 0.1.6
+
+> The Tamil Taxi (rider) upload after 0.1.5
+
+---
+
+## Driver 0.1.7
+
+> The Tamil Taxi Driver upload after 0.1.6
 
 ---
 
