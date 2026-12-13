@@ -4,9 +4,10 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import 'balanced_text.dart';
 import 'tt_button.dart';
 
-/// Shown instead of the whole app when its version is no longer supported (rider S-09, driver D-43): a coral download
+/// Shown instead of the whole app when its version is no longer supported (rider S-09, driver S-18): a coral download
 /// badge in soft rings, the app's [logo], [title] and [body], the version on the phone, and one "Update now" button at
 /// the bottom. Nothing else can be opened; Android's back closes the app.
 class TtUpdateRequiredView extends StatelessWidget {
@@ -52,9 +53,9 @@ class TtUpdateRequiredView extends StatelessWidget {
                           const SizedBox(height: TtSpacing.xxl),
                           logo,
                           const SizedBox(height: TtSpacing.xl),
-                          Text(title, style: t.h1, textAlign: TextAlign.center),
+                          BalancedText(title, style: t.h1, textAlign: TextAlign.center),
                           const SizedBox(height: TtSpacing.s),
-                          Text(body, style: t.body.copyWith(color: TtColors.navy700), textAlign: TextAlign.center),
+                          BalancedText(body, style: t.body.copyWith(color: TtColors.navy700), textAlign: TextAlign.center),
                           if (version != null && version.isNotEmpty) ...[
                             const SizedBox(height: TtSpacing.l),
                             Text('Your version: $version', style: t.caption.copyWith(color: TtColors.navy500)),
