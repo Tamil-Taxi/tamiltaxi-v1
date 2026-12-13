@@ -470,6 +470,7 @@ Staging runs `ed8df2f` (API and admin; the admin rebuilt with the Map IDs; login
 - API: the vehicle list's "3 min away" (P-10) no longer asks Google: learned speed or the estimate, setting
   `useRoadEtaQuotes` (off). About half the Google cost of a fare search; dispatch still ranks drivers by Google's road
   ETA, so who gets the ride doesn't change.
+- Admin: Settings › Driver ETA › **Road ETA on Choose a ride** turns Google back on for the vehicle list's ETAs.
 
 ### 13 Dec 2026 (eighth) · setting: login codes by SMS only
 

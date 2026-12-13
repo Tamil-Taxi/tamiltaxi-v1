@@ -1257,6 +1257,8 @@ export interface Settings {
   readonly batchWindowMs: number;
   /** Rank candidate drivers by road ETA (Google Routes) instead of a straight-line estimate. */
   readonly useRoadEta: boolean;
+  /** Google Routes ETAs for P-10's "3 min away" too (needs useRoadEta); off = learned speed or estimate, no Google. */
+  readonly useRoadEtaQuotes: boolean;
   /** Live surge from demand vs free drivers per res-7 hexagon. */
   readonly dynamicSurgeEnabled: boolean;
   /** multiplier = 1 + sensitivity × (ratio − 1). */

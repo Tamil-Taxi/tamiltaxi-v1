@@ -60,6 +60,7 @@ const RULES: Record<string, (v: SettingValue) => string | null> = {
   surgeMinRequests: (v) => (inRange(v, 0, 1000, true) ? null : "Minimum requests must be a whole number 0–1,000"),
   historicalEtaMinTrips: (v) => (inRange(v, 0, 10_000, true) ? null : "Minimum trips must be a whole number (0 = off)"),
   useRoadEta: (v) => (typeof v === "boolean" ? null : "Road ETA must be on or off"),
+  useRoadEtaQuotes: (v) => (typeof v === "boolean" ? null : "Road ETA on Choose a ride must be on or off"),
   dynamicSurgeEnabled: (v) => (typeof v === "boolean" ? null : "Dynamic surge must be on or off"),
   driverAutoApprove: (v) => (typeof v === "boolean" ? null : "Auto-approval must be on or off"),
   sosAdminAlert: (v) => (typeof v === "boolean" ? null : "SOS push must be on or off"),

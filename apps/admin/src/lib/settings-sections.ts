@@ -122,9 +122,10 @@ const DISPATCH: SettingsTab = {
       title: "Driver ETA",
       icon: GaugeIcon,
       description:
-        "The time to the pickup that drivers are ranked by: Google Routes (cached per hex pair) when Road ETA is on, learned hex-to-hex speeds once a pair has enough trips, otherwise an estimate.",
+        "The time to the pickup that drivers are ranked by: Google Routes (cached per hex pair) when Road ETA is on, learned hex-to-hex speeds once a pair has enough trips, otherwise an estimate. Choose a ride's \"3 min away\" asks Google only when Road ETA on Choose a ride is on too.",
       fields: [
-        { key: "useRoadEta", label: "Road ETA", hint: "Rank drivers by Google Routes ETA (cached per hex pair); off = estimate" },
+        { key: "useRoadEta", label: "Road ETA", hint: "Rank drivers by Google Routes ETA (cached per hex pair); off = estimate everywhere" },
+        { key: "useRoadEtaQuotes", label: "Road ETA on Choose a ride", hint: "Google Routes ETA for \"3 min away\" on every fare search too (about ₹0.66 a search); off = learned speed or estimate, free" },
         { key: "historicalEtaMinTrips", label: "Learned ETA after", hint: "Use learned hex-to-hex speeds once a pair has this many trips (0 = off)", step: "1", suffix: "trips" },
       ],
     },
