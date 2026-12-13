@@ -318,6 +318,8 @@ Issue: #5 · Labels: launch, infra, api
 - [ ] An external uptime check with alerts (free tier)
 - [ ] JSON logs shipped off the box (CloudWatch)
 - [ ] A restore drill from a backup
+- [ ] A Google Cloud budget alert and daily quotas on the Maps APIs (Routes, Route Matrix, Places, Geocoding), so a
+  rush of searches can't run up the bill: each fare search costs up to about ₹1 in Google calls (found 13 Dec 2026)
 
 ### Retire the old AWS account
 
