@@ -32,6 +32,8 @@ Future<void> main() async {
   TtClock.useRealDate();
   final session = await ApiSession.load();
   final api = ApiClient(baseUrl: kApiBaseUrl, session: session, appVersion: kDriverAppVersion);
+  // The version on the phone, checked against the driver app's minimum (admin Settings › Apps).
+  final installed = await InstalledApp.load(PushApp.driver);
   RoadRouter.backend = backendRouter(api);
   // Push notifications (FCM): requests reach the driver with the app in the background or closed.
   final push = await TtPush.create(api, app: PushApp.driver);
@@ -41,5 +43,8 @@ Future<void> main() async {
   }
   // TtPush owns the notification plugin (and its tap callback) when Firebase is set up.
   await OfferAlerts.ensureReady(initialise: push == null);
-  runApp(ProviderScope(overrides: liveApiOverrides(api, push: push), child: const TtDriverApp()));
+  runApp(ProviderScope(
+    overrides: [...liveApiOverrides(api, push: push), installedAppProvider.overrideWithValue(installed)],
+    child: const TtDriverApp(),
+  ));
 }

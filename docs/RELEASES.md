@@ -167,6 +167,10 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 - **Support's replies:** My tickets (Account › Help & support) shows support's message under a ticket ("Reply: …")
   and in full when it is opened ("Reply from Tamil Taxi"). Tapping the reply's notification opens Help & support (not
   during a job). Older versions get the notification but don't show the reply on the ticket.
+- **Update needed (S-18):** when this version is older than the driver app's minimum (admin Settings › Apps), the
+  app shows only "Tamil Taxi Driver needs to be updated" with the logo, the version on the phone and **Update now**
+  (opens the Google Play listing), checked at start-up. The version is read from the installed build, so it can't
+  drift. Versions before this one can't show the screen and keep working.
 
 ### 0.1.4 (code 6) · 14 Nov 2026
 

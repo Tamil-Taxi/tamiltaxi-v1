@@ -7,6 +7,7 @@ import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
 
 import 'common/job_routes.dart';
+import 'features/states/s18_update_required_screen.dart';
 import 'overlay/background_offers.dart';
 import 'router/app_router.dart';
 import 'router/routes.dart';
@@ -153,12 +154,15 @@ class _TtDriverAppState extends ConsumerState<TtDriverApp> with WidgetsBindingOb
         if (prev != null && next == null) _router.go(Routes.home);
       });
     }
+    final update = ref.watch(requiredUpdateProvider);
     return MaterialApp.router(
       title: 'Tamil Taxi Driver',
       debugShowCheckedModeBanner: false,
       theme: TtTheme.light(),
       themeMode: ThemeMode.light,
       routerConfig: _router,
+      // Older than the minimum version (admin Settings › Apps): S-18 instead of every screen, until it is updated.
+      builder: (context, child) => update == null ? child ?? const SizedBox.shrink() : S18UpdateRequiredScreen(release: update),
     );
   }
 }

@@ -45,6 +45,12 @@ Future<bool> _launch(Uri uri) async {
   }
 }
 
+/// The app's Google Play listing ([url]), to update it.
+Future<void> openStoreListing(BuildContext context, String url) async {
+  final opened = url.isNotEmpty && await _launch(Uri.parse(url));
+  if (!opened && context.mounted) showTtSnack(context, 'Could not open Google Play. Update Tamil Taxi Driver there.');
+}
+
 /// A WhatsApp chat with [phone] (support), through wa.me so it also works from the browser.
 Future<void> openWhatsAppChat(BuildContext context, String phone) async {
   final digits = phone.replaceAll(RegExp(r'\D'), '');

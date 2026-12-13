@@ -35,6 +35,7 @@ import '../onboarding/d07_documents_screen.dart';
 import '../onboarding/d08_upload_document_screen.dart';
 import '../states/s10_account_on_hold_screen.dart';
 import '../states/s15_empty_earnings_view.dart';
+import '../states/s18_update_required_screen.dart';
 
 /// Whether a frame can be reached in the normal app flow.
 enum GalleryTag {
@@ -148,6 +149,8 @@ final List<GalleryEntry> galleryEntries = [
   _e('S-16', 'GPS weak / location off', _p7, (_) => const D13HomeScreen(variant: HomeVariant.gpsLost, showcase: true)),
   _e('S-17', 'Cancellation rate warning', _p7,
       (_) => const D13HomeScreen(variant: HomeVariant.cancelWarning, showcase: true)),
+  _e('S-18', 'Update needed', _p7,
+      (_) => const S18UpdateRequiredScreen(release: AppRelease(minVersion: '0.1.5'), showcase: true)),
 ];
 
 /// Looks up a frame by its ID ("P-10"); null when unknown.
