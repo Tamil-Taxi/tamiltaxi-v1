@@ -146,11 +146,7 @@ void main() {
       expect(apiPhone('+919843012345'), '+919843012345');
     });
 
-    test('plate and UPI rules match the API', () {
-      expect(kPlatePattern.hasMatch('TN 37 AB 4521'), isTrue);
-      expect(kPlatePattern.hasMatch('tn37ab4521'), isTrue);
-      expect(kPlatePattern.hasMatch('TN 37 F 9914'), isTrue);
-      expect(kPlatePattern.hasMatch('37 AB 4521'), isFalse);
+    test('UPI rule matches the API (plates: isValidPlate in tamiltaxi_data)', () {
       expect(kUpiPattern.hasMatch('karthik@okaxis'), isTrue);
       expect(kUpiPattern.hasMatch('k@okaxis'), isFalse);
       expect(kUpiPattern.hasMatch('karthik@ok1'), isFalse);

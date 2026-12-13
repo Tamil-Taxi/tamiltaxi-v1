@@ -5,9 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
 
-/// Navy sign-up app bar: back arrow, title, "Step n of 3" and a coral progress line from the left edge.
+/// Navy sign-up app bar: back arrow, title, "Step n of 4" and a coral progress line from the left edge.
 class SignupAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const SignupAppBar({super.key, required this.title, this.step, this.total = 3, this.onBack, this.showBack = true});
+  const SignupAppBar({super.key, required this.title, this.step, this.total = 4, this.onBack, this.showBack = true});
 
   final String title;
 

@@ -12,6 +12,7 @@ import '../features/account/rate_card_screen.dart';
 import '../features/account/services_screen.dart';
 import '../features/account/upi_id_screen.dart';
 import '../features/account/vehicle_details_screen.dart';
+import '../features/account/vehicle_edit_screen.dart';
 import '../features/design_gallery/design_gallery_screen.dart';
 import '../features/design_gallery/gallery_registry.dart';
 import '../features/earnings/d23_earnings_screen.dart';
@@ -37,6 +38,7 @@ import '../features/onboarding/d03c_permissions_screen.dart';
 import '../features/onboarding/d04_work_type_screen.dart';
 import '../features/onboarding/d05_choose_vehicle_screen.dart';
 import '../features/onboarding/d06_personal_details_screen.dart';
+import '../features/onboarding/d06b_your_vehicle_screen.dart';
 import '../features/onboarding/d07_documents_screen.dart';
 import '../features/onboarding/d08_upload_document_screen.dart';
 import '../features/onboarding/profile_photo_screen.dart';
@@ -87,6 +89,13 @@ GoRouter createDriverRouter({
     _full(Routes.workType, (_) => const D04WorkTypeScreen()),
     _full(Routes.chooseVehicle, (_) => const D05ChooseVehicleScreen()),
     _full(Routes.personalDetails, (_) => const D06PersonalDetailsScreen()),
+    _full(Routes.yourVehicle, (_) => const D06bYourVehicleScreen()),
+    _full(
+      Routes.vehicleEditPath,
+      (s) => VehicleEditScreen(
+        mode: VehicleEditMode.values.where((m) => m.name == s.uri.queryParameters['mode']).firstOrNull ?? VehicleEditMode.edit,
+      ),
+    ),
     _full(Routes.documents, (_) => const D07DocumentsScreen()),
     _full(
       '/signup/documents/upload/:type',

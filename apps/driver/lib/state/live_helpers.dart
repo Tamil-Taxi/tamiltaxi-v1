@@ -132,9 +132,6 @@ String userMessage(Object error) {
   return text.startsWith('Exception') || text.startsWith('Instance of') ? 'Something went wrong. Please try again.' : text;
 }
 
-/// Number plate rule of the API (`TN 37 AB 4521`).
-final RegExp kPlatePattern = RegExp(r'^[A-Z]{2}\s?\d{1,2}\s?[A-Z]{0,3}\s?\d{1,4}$', caseSensitive: false);
-
 /// UPI ID rule of the API (`name@bank`).
 final RegExp kUpiPattern = RegExp(r'^[\w.-]{2,}@[a-z]{2,}$', caseSensitive: false);
 

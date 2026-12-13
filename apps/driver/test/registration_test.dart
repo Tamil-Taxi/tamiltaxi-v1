@@ -44,14 +44,19 @@ void main() {
     expect(find.text('Opens after your vehicle and details'), findsNWidgets(3));
     expect(find.text('Upload'), findsNothing);
 
-    // Step 1: work type → vehicle → details → Home (the Meter and the rest work; Go online waits for the admin).
+    // Step 1: work type → vehicle type → about you → your vehicle → Home (the Meter and the rest work; Go online
+    // waits for the admin).
     await tapText(tester, 'Start');
     expect(find.byType(D04WorkTypeScreen), findsOneWidget);
-    expect(find.text('Step 1 of 3'), findsOneWidget);
+    expect(find.text('Step 1 of 4'), findsOneWidget);
     await tapText(tester, 'Continue');
-    expect(find.text('Step 2 of 3'), findsOneWidget);
+    expect(find.text('Step 2 of 4'), findsOneWidget);
     await tapText(tester, 'Continue');
-    expect(find.text('Step 3 of 3'), findsOneWidget);
+    expect(find.text('Step 3 of 4'), findsOneWidget);
+    expect(find.text('About you'), findsOneWidget);
+    await tapText(tester, 'Continue');
+    expect(find.text('Step 4 of 4'), findsOneWidget);
+    expect(find.text('Your vehicle'), findsWidgets);
     await tapText(tester, 'Save and continue');
     await advance(tester, const Duration(seconds: 1));
     expect(find.byType(D13HomeScreen), findsOneWidget);
@@ -128,6 +133,6 @@ void main() {
     final coral = find.descendant(of: bar, matching: find.byType(ColoredBox));
     final rect = tester.getRect(coral.first);
     expect(rect.left, 0);
-    expect(rect.width, closeTo(390 / 3, 1));
+    expect(rect.width, closeTo(390 / 4, 1));
   });
 }

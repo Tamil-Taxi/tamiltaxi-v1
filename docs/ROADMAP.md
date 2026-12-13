@@ -217,10 +217,10 @@ history.
 - [ ] API: RC and insurance on the vehicle (they stay with it when the driver changes vehicle)
 - [ ] API: dispatch, trips and admin read `driver.vehicle`; then drop the copied kind, model, colour and plate on the
   driver row
-- [ ] Driver app 0.1.6: sign-up in two steps, "About you" (name, gender, date of birth) and "Your vehicle" (make and
+- [x] Driver app 0.1.6: sign-up in two steps, "About you" (name, gender, date of birth) and "Your vehicle" (make and
   model from a list per vehicle type with Other, year from a list, fuel as chips with Petrol + CNG, Petrol + LPG and
   Hybrid, the plate spaced as it's typed);
-  drivers already signed up are asked once for what's missing
+  drivers already signed up are asked once for what's missing (13 Dec 2026)
 - [ ] Admin: a Driver card and a Vehicle card on the driver page, a Vehicles tab under Drivers, and gender, date of
   birth, fuel and year shown
 
@@ -567,6 +567,14 @@ Each e2e file passes on its own (app 71, automations 3, features 23, safety 7 on
 `npm run test:e2e` fails 4–5 tests by timeout, different ones each run (dispatch ranking, search radius, campaigns,
 reminders). The files already run one at a time, so something a file leaves behind (Redis keys, drivers still
 indexed online) slows or misleads the next. Find it and clear it between files, so a full run is trustworthy again.
+
+### Driver: the delivery request (D-20) is too tall at 360 px
+
+Labels: plan, driver
+
+The driver gallery test (`test/gallery_frames_test.dart`) fails on D-20 "Incoming delivery request": at 360 px wide
+the card overflows by 117 px (found 13 Dec 2026; it already failed before the 0.1.6 sign-up work). Check the real
+request on a small phone and make the card fit (scroll or tighter rows), so the gallery test passes again.
 
 ### Remove old Rido resources
 

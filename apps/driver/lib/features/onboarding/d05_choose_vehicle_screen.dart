@@ -181,7 +181,6 @@ class _VehicleCard extends StatelessWidget {
 }
 
 /// What [kind] carries: "1 passenger", "3 passengers", "Up to 750 kg", "Up to 1.5 tonnes".
-@visibleForTesting
 String capacityText(VehicleKind kind) {
   final v = Seed.vehicle(kind);
   final seats = v.seats;

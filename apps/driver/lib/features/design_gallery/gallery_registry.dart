@@ -8,10 +8,13 @@ import '../../router/routes.dart';
 import '../account/d26_account_screen.dart';
 import '../account/rate_card_screen.dart';
 import '../account/services_screen.dart';
+import '../account/vehicle_details_screen.dart';
+import '../account/vehicle_edit_screen.dart';
 import '../earnings/d23_earnings_screen.dart';
 import '../earnings/d23b_trip_detail_sheet.dart';
 import '../home/d13_home_screen.dart';
 import '../home/d14c_demand_areas_screen.dart';
+import '../home/widgets/add_details_sheet.dart';
 import '../home/widgets/demand_areas.dart';
 import '../jobs/d15_ride_request_screen.dart';
 import '../jobs/d16_navigate_pickup_screen.dart';
@@ -31,8 +34,10 @@ import '../onboarding/d03c_permissions_screen.dart';
 import '../onboarding/d04_work_type_screen.dart';
 import '../onboarding/d05_choose_vehicle_screen.dart';
 import '../onboarding/d06_personal_details_screen.dart';
+import '../onboarding/d06b_your_vehicle_screen.dart';
 import '../onboarding/d07_documents_screen.dart';
 import '../onboarding/d08_upload_document_screen.dart';
+import '../onboarding/widgets/vehicle_form.dart';
 import '../states/s10_account_on_hold_screen.dart';
 import '../states/s15_empty_earnings_view.dart';
 import '../states/s18_update_required_screen.dart';
@@ -82,7 +87,17 @@ final List<GalleryEntry> galleryEntries = [
   _e('D-03c', 'Permissions', _p5, (_) => const D03cPermissionsScreen(showcase: true)),
   _e('D-04', 'Choose work type', _p5, (_) => const D04WorkTypeScreen(showcase: true)),
   _e('D-05', 'Choose vehicle', _p5, (_) => const D05ChooseVehicleScreen(showcase: true)),
-  _e('D-06', 'Personal details', _p5, (_) => const D06PersonalDetailsScreen(showcase: true)),
+  _e('D-06', 'About you', _p5, (_) => const D06PersonalDetailsScreen(showcase: true)),
+  _e('D-06b', 'Your vehicle', _p5, (_) => const D06bYourVehicleScreen(showcase: true)),
+  _e('D-06c', 'Your vehicle · make list', _p5, (_) => const _SheetFrame(
+        child: OptionSheet(
+          title: 'Choose the make',
+          options: ['Maruti Suzuki', 'Hyundai', 'Tata', 'Toyota', 'Honda', 'Mahindra', 'Renault', 'Kia'],
+          selected: 'Maruti Suzuki',
+          searchHint: 'Search makes',
+          otherHint: 'Type the make',
+        ),
+      )),
   _e('D-07', 'Registration · vehicle card + checklist', _p5, (_) => const D07DocumentsScreen(showcase: true)),
   _e('D-08a', 'Upload document · before capture', _p5,
       (_) => const D08UploadDocumentScreen(type: KycDocType.drivingLicence, captured: false, showcase: true)),
@@ -95,6 +110,8 @@ final List<GalleryEntry> galleryEntries = [
       (_) => const D13HomeScreen(variant: HomeVariant.tripBanner, showcase: true)),
   _e('D-14f', 'Home · verify documents to go online', _p6,
       (_) => const D13HomeScreen(variant: HomeVariant.verify, showcase: true)),
+  _e('D-14g', 'Home · add a few details (asked once)', _p6,
+      (_) => const ShowcaseFrame.sheet(title: 'D-14g Add a few details', child: AddDetailsSheet(profile: Seed.karthik))),
   _e('D-14c', 'Surge areas', _p6, (_) => const D14cDemandAreasScreen(showcase: true)),
   _e('D-14d', 'High demand areas', _p6,
       (_) => const D14cDemandAreasScreen(view: AreaView.busy, showcase: true)),
@@ -128,6 +145,10 @@ final List<GalleryEntry> galleryEntries = [
   _e('D-23', 'Earnings', _p6, (_) => const D23EarningsScreen(showcase: true)),
   _e('D-23b', 'Earnings · trip detail sheet', _p6,
       (_) => const ShowcaseFrame.sheet(title: 'D-23b Trip detail', child: D23bTripDetailSheet(showcase: true))),
+  _e('D-25', 'Account › Vehicle', _p6, (_) => const VehicleDetailsScreen(showcase: true)),
+  _e('D-25b', 'Edit vehicle', _p6, (_) => const VehicleEditScreen(showcase: true)),
+  _e('D-25c', 'Add a few details (from Home)', _p6,
+      (_) => const VehicleEditScreen(mode: VehicleEditMode.details, showcase: true)),
   _e('D-26', 'Driver account', _p6, (_) => const D26AccountScreen(showcase: true)),
   _e('D-40', 'Services', _p6, (_) => const ServicesScreen(showcase: true)),
   _e('D-40b', 'Services · pause sheet', _p6,
@@ -222,4 +243,25 @@ RideRequest _settledRental() {
   final base = RideModeRates.quote(Seed.vehicle(r.vehicle), terms, distanceKm: 46, durationMin: 252);
   final q = base.copyWith(extraKmCharge: 84, extraTimeCharge: 30, total: base.total + 114);
   return r.copyWith(fare: q.total, quote: q);
+}
+
+/// A sheet with its own scrolling list (D-06c), at the bottom over a scrim.
+class _SheetFrame extends StatelessWidget {
+  const _SheetFrame({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: TtColors.scrim,
+        body: Align(
+          alignment: Alignment.bottomCenter,
+          child: Material(
+            color: TtColors.surface,
+            borderRadius: TtRadii.sheetTop,
+            clipBehavior: Clip.antiAlias,
+            child: child,
+          ),
+        ),
+      );
 }

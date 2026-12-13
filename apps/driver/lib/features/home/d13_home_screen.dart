@@ -25,6 +25,7 @@ import '../jobs/widgets/job_map.dart';
 import '../states/s10_account_on_hold_screen.dart';
 import '../states/s11_missed_request_banner.dart';
 import '../states/s16_gps_weak_banner.dart';
+import 'widgets/add_details_sheet.dart';
 import 'widgets/area_chips.dart';
 import 'widgets/demand_areas.dart';
 import 'widgets/demand_chip.dart';
@@ -101,6 +102,12 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
         // The car shows the real position from the start; the permission is asked on every visit until given.
         session.locateHere();
         ref.read(missingPermissionsProvider.notifier).refresh();
+        // Signed up before driver app 0.1.6: asked once for the date of birth and the vehicle's make, year and fuel.
+        ref.listenManual(driverProfileProvider, (_, next) {
+          final p = next.value;
+          final s = ref.read(driverSessionProvider);
+          if (p != null && mounted) askMissingDetailsOnce(context, p, busy: s.onJob || s.incoming != null);
+        }, fireImmediately: true);
       });
       _lifecycle = AppLifecycleListener(
         onRestart: () {

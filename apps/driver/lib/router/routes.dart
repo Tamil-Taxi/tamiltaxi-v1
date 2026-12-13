@@ -12,6 +12,7 @@ abstract final class Routes {
   static const workType = '/signup/work-type';
   static const chooseVehicle = '/signup/vehicle';
   static const personalDetails = '/signup/details';
+  static const yourVehicle = '/signup/your-vehicle';
   static const documents = '/signup/documents';
   static String uploadDocument(String type) => '/signup/documents/upload/$type';
   static const profilePhoto = '/signup/photo';
@@ -51,6 +52,13 @@ abstract final class Routes {
   // Account
   static const accountDocuments = '/account/documents';
   static const vehicleDetails = '/account/vehicle';
+
+  /// The vehicle form over everything: edit the details, change to another vehicle, or add what driver app 0.1.6
+  /// asks that isn't given yet (Home's one-time sheet).
+  static const vehicleEditPath = '/vehicle/edit';
+  static const vehicleEdit = vehicleEditPath;
+  static const vehicleChange = '$vehicleEditPath?mode=change';
+  static const addDetails = '$vehicleEditPath?mode=details';
   static const upiId = '/account/upi';
   static const emergencyContact = '/account/emergency-contact';
   static const bookingPreferences = '/account/booking-preferences';

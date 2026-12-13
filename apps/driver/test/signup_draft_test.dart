@@ -1,5 +1,7 @@
 // Live: a half-registered driver who restarts the app (blank sign-up draft) taps D-07 › Edit. D-06 must start from
 // what is saved, and saving the other details must not replace the emergency contact.
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -64,6 +66,44 @@ void main() {
     c.read(signupProvider.notifier).update((d) => d.copyWith(cityId: 'tpr'));
     await c.read(signupProvider.notifier).commit();
     expect(patches.last, contains('"cityId":"tpr"'));
+  });
+
+  test('sign-up sends the date of birth and the make, year and fuel of D-06b', () async {
+    final posts = <Map<String, dynamic>>[];
+    final client = MockClient((req) async {
+      if (req.method == 'POST' && req.url.path == '/v1/drivers') {
+        posts.add(jsonDecode(req.body) as Map<String, dynamic>);
+        return http.Response('{"driver":{"id":"d9"},"accessToken":"fresh"}', 201, headers: _json);
+      }
+      return http.Response('{"id":"d9","status":"PENDING","vehicleKind":"CAB","user":{"name":"Kavin"}}', 200, headers: _json);
+    });
+    SharedPreferences.setMockInitialValues({'tamiltaxi.accessToken': 'phone-only'});
+    final api = ApiClient(baseUrl: 'http://api.test/v1', session: await ApiSession.load(), client: client);
+    final c = ProviderContainer(overrides: [
+      isLiveApiProvider.overrideWithValue(true),
+      apiClientProvider.overrideWithValue(api),
+      driverRepositoryProvider.overrideWithValue(ApiDriverRepository(api)),
+    ]);
+    addTearDown(c.dispose);
+    c.read(signupProvider.notifier).update((d) => d.copyWith(
+          phone: '98430 12345',
+          name: 'Kavin S',
+          dateOfBirth: DateTime(1992, 3, 14),
+          vehicle: VehicleKind.cab,
+          vehicleMake: 'Maruti Suzuki',
+          vehicleModel: 'Wagon R',
+          vehicleYear: 2021,
+          vehicleFuel: FuelType.petrolCng,
+          vehicleColor: 'White',
+          plate: 'TN 38 DS 4313',
+          upiId: 'kavin@oksbi',
+        ));
+    await c.read(signupProvider.notifier).commit();
+    expect(posts.single, containsPair('dateOfBirth', '1992-03-14'));
+    expect(posts.single, containsPair('vehicleMake', 'Maruti Suzuki'));
+    expect(posts.single, containsPair('vehicleModel', 'Wagon R'));
+    expect(posts.single, containsPair('vehicleYear', 2021));
+    expect(posts.single, containsPair('vehicleFuel', 'PETROL_CNG'));
   });
 
   test('start route: every signed-in driver opens Home (verify banner until approved); a lost session is rethrown',

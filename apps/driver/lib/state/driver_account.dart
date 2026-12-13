@@ -129,12 +129,15 @@ class SignupDraft {
     this.workType = WorkType.rides,
     this.vehicle = VehicleKind.bike,
     this.name = 'Karthik S',
-    this.dob = '14 Mar 1994',
+    this.dateOfBirth,
     this.gender = Gender.male,
     this.emergencyContact = '+91 98940 66123',
     this.upiId = 'karthik@okaxis',
     this.hasPhoto = false,
+    this.vehicleMake,
     this.vehicleModel = '',
+    this.vehicleYear,
+    this.vehicleFuel,
     this.vehicleColor = '',
     this.plate = '',
     this.detailsSaved = false,
@@ -148,14 +151,21 @@ class SignupDraft {
   final WorkType workType;
   final VehicleKind vehicle;
   final String name;
-  final String dob;
+
+  /// D-06 (driver app 0.1.6): the day only, 18 or older.
+  final DateTime? dateOfBirth;
   final Gender gender;
   final String emergencyContact;
   final String upiId;
   final bool hasPhoto;
 
+  /// D-06b: the maker, from the list for [vehicle] or typed (null: not chosen yet).
+  final String? vehicleMake;
+
   /// Empty = the seed driver's vehicle for [vehicle] (mock) / not entered yet (live API).
   final String vehicleModel;
+  final int? vehicleYear;
+  final FuelType? vehicleFuel;
   final String vehicleColor;
   final String plate;
 
@@ -170,12 +180,15 @@ class SignupDraft {
     WorkType? workType,
     VehicleKind? vehicle,
     String? name,
-    String? dob,
+    DateTime? dateOfBirth,
     Gender? gender,
     String? emergencyContact,
     String? upiId,
     bool? hasPhoto,
+    String? vehicleMake,
     String? vehicleModel,
+    int? vehicleYear,
+    FuelType? vehicleFuel,
     String? vehicleColor,
     String? plate,
     bool? detailsSaved,
@@ -186,12 +199,15 @@ class SignupDraft {
         workType: workType ?? this.workType,
         vehicle: vehicle ?? this.vehicle,
         name: name ?? this.name,
-        dob: dob ?? this.dob,
+        dateOfBirth: dateOfBirth ?? this.dateOfBirth,
         gender: gender ?? this.gender,
         emergencyContact: emergencyContact ?? this.emergencyContact,
         upiId: upiId ?? this.upiId,
         hasPhoto: hasPhoto ?? this.hasPhoto,
+        vehicleMake: vehicleMake ?? this.vehicleMake,
         vehicleModel: vehicleModel ?? this.vehicleModel,
+        vehicleYear: vehicleYear ?? this.vehicleYear,
+        vehicleFuel: vehicleFuel ?? this.vehicleFuel,
         vehicleColor: vehicleColor ?? this.vehicleColor,
         plate: plate ?? this.plate,
         detailsSaved: detailsSaved ?? this.detailsSaved,
@@ -213,7 +229,8 @@ class SignupController extends Notifier<SignupDraft> {
   }
 
   /// Live, once the driver exists (after a restart or a log-in mid-registration the draft is blank): starts the draft
-  /// from what is saved, so D-06's Edit shows it and saving doesn't blank the name, plate and UPI or reset the gender.
+  /// from what is saved, so D-06's Edit shows it and saving doesn't blank the name, plate and UPI or reset the gender
+  /// (nor the date of birth, make, year and fuel).
   Future<void> loadSaved() async {
     final repo = ref.read(driverRepositoryProvider);
     if (!ref.read(isLiveApiProvider) || !repo.isLoggedIn) return;
@@ -230,8 +247,12 @@ class SignupController extends Notifier<SignupDraft> {
       vehicle: p.vehicleKind,
       name: p.name,
       gender: p.gender,
+      dateOfBirth: p.dateOfBirth,
       upiId: p.upiId,
+      vehicleMake: p.vehicleMake,
       vehicleModel: p.vehicleModel,
+      vehicleYear: p.vehicleYear,
+      vehicleFuel: p.vehicleFuel,
       vehicleColor: p.vehicleColor,
       plate: p.plate,
       cityId: p.cityId,
@@ -251,7 +272,7 @@ class SignupController extends Notifier<SignupDraft> {
     }
   }
 
-  /// D-06 Continue. Mock: writes the details to the seed profile. Live API: creates the driver
+  /// D-06b Save and continue (D-06's details and the vehicle). Mock: writes them to the seed profile. Live API: creates the driver
   /// ([DriverRepository.register]) or, when already created (back and Continue
   /// again), updates it; then saves the emergency contact. Throws [ApiException] with the API's message
   /// (e.g. "Enter a valid number plate").
@@ -271,6 +292,10 @@ class SignupController extends Notifier<SignupDraft> {
         upiId: state.upiId.trim(),
         gender: state.gender,
         cityId: state.cityId,
+        vehicleMake: state.vehicleMake?.trim(),
+        vehicleYear: state.vehicleYear,
+        vehicleFuel: state.vehicleFuel,
+        dateOfBirth: state.dateOfBirth,
       );
       if (repo.isLoggedIn) {
         await repo.updateProfile(profile);
@@ -310,6 +335,10 @@ class SignupController extends Notifier<SignupDraft> {
           vehicleColor: state.vehicleColor.isNotEmpty ? state.vehicleColor : null,
           plate: state.plate.isNotEmpty ? state.plate.toUpperCase() : (sameVehicle ? profile.plate : seedDriver.plate),
           gender: state.gender,
+          vehicleMake: state.vehicleMake,
+          vehicleYear: state.vehicleYear,
+          vehicleFuel: state.vehicleFuel,
+          dateOfBirth: state.dateOfBirth,
         ));
     state = state.copyWith(detailsSaved: true);
   }

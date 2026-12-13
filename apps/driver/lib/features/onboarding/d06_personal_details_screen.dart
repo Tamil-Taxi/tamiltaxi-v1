@@ -10,11 +10,11 @@ import '../../state/driver_account.dart';
 import '../../state/driver_location.dart';
 import '../../state/live_helpers.dart';
 import 'widgets/signup_widgets.dart';
+import 'widgets/vehicle_form.dart';
 
-/// D-06 Personal details: photo, name, gender, city (locked), the vehicle's model,
-/// colour and number plate, emergency contact and the UPI ID that receives fares. "Save and continue"
-/// → D-07. Live API: this is where the driver account (with its free trial) is created; the API's
-/// validation messages (plate, UPI ID) show in a snack bar.
+/// D-06 About you (step 3 of 4): photo (mock), name, date of birth (18 or older, as on the licence), gender, city,
+/// emergency contact and the UPI ID that receives fares. Continue keeps them in the sign-up draft and opens D-06b
+/// Your vehicle, which creates the driver account.
 class D06PersonalDetailsScreen extends ConsumerStatefulWidget {
   const D06PersonalDetailsScreen({super.key, this.showcase = false});
 
@@ -40,38 +40,19 @@ class _D06PersonalDetailsScreenState
   );
   late final bool _live = ref.read(isLiveApiProvider);
 
-  /// Mock: the seed driver's vehicle for the chosen type unless the driver typed one.
-  late final DriverProfile _seedDriver = _draft.vehicle.isGoods
-      ? Seed.selvam
-      : Seed.karthik;
-  late final TextEditingController _model = TextEditingController(
-    text: _draft.vehicleModel.isNotEmpty || _live
-        ? _draft.vehicleModel
-        : _seedDriver.vehicleModel,
-  );
-  late final TextEditingController _color = TextEditingController(
-    text: _draft.vehicleColor.isNotEmpty || _live
-        ? _draft.vehicleColor
-        : _seedDriver.vehicleColor,
-  );
-  late final TextEditingController _plate = TextEditingController(
-    text: _draft.plate.isNotEmpty || _live ? _draft.plate : _seedDriver.plate,
-  );
-
-  /// Live API: fields start empty, so errors show only after the first "Save and continue".
+  /// Live API: fields start empty, so errors show only after the first Continue.
   bool _tried = false;
   late Gender _gender = _draft.gender;
   late bool _hasPhoto = _draft.hasPhoto;
-  bool _saving = false;
+
+  /// Mock: a sample birthday until the driver picks one.
+  late DateTime? _birth = _draft.dateOfBirth ?? (_live ? null : DateTime(1994, 3, 14));
 
   @override
   void dispose() {
     _name.dispose();
     _emergency.dispose();
     _upi.dispose();
-    _model.dispose();
-    _color.dispose();
-    _plate.dispose();
     super.dispose();
   }
 
@@ -82,16 +63,13 @@ class _D06PersonalDetailsScreenState
     return at > 0 && at < v.length - 1;
   }
 
-  bool get _modelValid => _model.text.trim().length >= 2;
-  bool get _plateValid => kPlatePattern.hasMatch(_plate.text.trim());
   bool get _showErrors => !_live || _tried;
 
   bool get _valid =>
       _name.text.trim().length >= 2 &&
+      _birth != null &&
       _upiValid &&
       PhoneInput.digitsOf(_emergency.text).length == 10 &&
-      _modelValid &&
-      _plateValid &&
       _cityValid;
 
   String get _initials {
@@ -104,48 +82,29 @@ class _D06PersonalDetailsScreenState
     return parts.take(2).map((p) => p[0].toUpperCase()).join();
   }
 
-  Future<void> _save() async {
+  void _continue() {
     if (widget.showcase) return showTtSnack(context, kPreviewNote);
-    if (_saving) return;
     if (!_valid) {
       setState(() => _tried = true);
       return;
     }
     FocusScope.of(context).unfocus();
-    setState(() => _saving = true);
     final digits = PhoneInput.digitsOf(_emergency.text);
     ref
         .read(signupProvider.notifier)
         .update(
           (d) => d.copyWith(
             name: _name.text.trim(),
+            dateOfBirth: _birth,
             gender: _gender,
             emergencyContact:
                 '+91 ${digits.substring(0, 5)} ${digits.substring(5)}',
             upiId: _upi.text.trim(),
             hasPhoto: _hasPhoto,
-            vehicleModel: _model.text.trim(),
-            vehicleColor: _color.text.trim(),
-            plate: _plate.text.trim().toUpperCase(),
             cityId: _cityIdIn(_cities),
           ),
         );
-    try {
-      await ref.read(signupProvider.notifier).commit();
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _saving = false);
-      showTtSnack(
-        context,
-        e is Exception ? userMessage(e) : 'Something went wrong. Try again.',
-      );
-      return;
-    }
-    if (!mounted) return;
-    setState(() => _saving = false);
-    // The driver exists now: Home, where the verify banner leads to the documents (the Meter and the rest work
-    // meanwhile; Go online waits for the admin).
-    context.go(Routes.home);
+    context.push(Routes.yourVehicle);
   }
 
   /// Where the phone is (its last known position, no prompt; null until known): picks the City.
@@ -187,7 +146,7 @@ class _D06PersonalDetailsScreenState
     final t = context.type;
     return Scaffold(
       backgroundColor: TtColors.surface,
-      appBar: SignupAppBar(title: 'Personal details', step: 3, onBack: backOr(context, Routes.chooseVehicle)),
+      appBar: SignupAppBar(title: 'About you', step: 3, onBack: backOr(context, Routes.chooseVehicle)),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -214,51 +173,10 @@ class _D06PersonalDetailsScreenState
                         : null,
                   ),
                   const SizedBox(height: TtSpacing.l),
-                  _CityDropdown(
-                    cities: ref.watch(serviceCitiesProvider).value ?? const <ServiceCity>[],
-                    cityId: _cityIdIn(ref.watch(serviceCitiesProvider).value ?? const <ServiceCity>[]),
-                    showError: _showErrors && !_cityValid,
-                    onChanged: (id) => setState(() => _picked = id),
-                  ),
-                  const SizedBox(height: TtSpacing.l),
-                  TtTextField(
-                    label: 'Vehicle model',
-                    hint: _draft.vehicle.isGoods
-                        ? 'Bajaj Maxima Cargo'
-                        : 'Honda Activa',
-                    controller: _model,
-                    textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.next,
-                    onChanged: (_) => setState(() {}),
-                    errorText: _showErrors && !_modelValid
-                        ? 'Enter the vehicle model'
-                        : null,
-                  ),
-                  const SizedBox(height: TtSpacing.l),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: TtTextField(
-                          label: 'Number plate',
-                          hint: 'TN 37 AB 4521',
-                          controller: _plate,
-                          textCapitalization: TextCapitalization.characters,
-                          textInputAction: TextInputAction.next,
-                          onChanged: (_) => setState(() {}),
-                          errorText: _showErrors && !_plateValid ? 'Like TN 37 AB 4521' : null,
-                        ),
-                      ),
-                      const SizedBox(width: TtSpacing.m),
-                      Expanded(
-                        child: TtTextField(
-                          label: 'Colour',
-                          controller: _color,
-                          textCapitalization: TextCapitalization.words,
-                          textInputAction: TextInputAction.next,
-                        ),
-                      ),
-                    ],
+                  BirthDateField(
+                    value: _birth,
+                    showError: _showErrors && _birth == null,
+                    onChanged: (d) => setState(() => _birth = d),
                   ),
                   const SizedBox(height: TtSpacing.l),
                   Text('Gender', style: t.bodySmallMedium.copyWith(color: TtColors.navy700)),
@@ -272,6 +190,13 @@ class _D06PersonalDetailsScreenState
                     },
                     selected: {_gender},
                     onChanged: (g) => setState(() => _gender = g),
+                  ),
+                  const SizedBox(height: TtSpacing.l),
+                  _CityDropdown(
+                    cities: ref.watch(serviceCitiesProvider).value ?? const <ServiceCity>[],
+                    cityId: _cityIdIn(ref.watch(serviceCitiesProvider).value ?? const <ServiceCity>[]),
+                    showError: _showErrors && !_cityValid,
+                    onChanged: (id) => setState(() => _picked = id),
                   ),
                   const SizedBox(height: TtSpacing.l),
                   PhoneInput(
@@ -304,7 +229,7 @@ class _D06PersonalDetailsScreenState
           ),
           BottomActions(
             children: [
-              TtButton(label: 'Save and continue', loading: _saving, onPressed: _valid || _live ? _save : null),
+              TtButton(label: 'Continue', onPressed: _valid || _live ? _continue : null),
             ],
           ),
         ],

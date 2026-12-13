@@ -175,7 +175,18 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ### Next release: 0.1.6 (code 8)
 
-Nothing yet.
+- **Sign-up in two steps (needs the API from 13 Dec 2026):** D-06 "About you" asks name, date of birth (from a date
+  picker, 18 or older), gender, city, emergency contact and UPI; then D-06b "Your vehicle" (new, step 4 of 4) asks
+  the make and model from a list for the vehicle type (searchable, with Other), the year from a list, the fuel as
+  chips (Petrol + CNG, Petrol + LPG and Hybrid where the type has them), the colour as swatches with Other, and the
+  number plate, spaced as it's typed (`TN 38 DS 4313`). Riders see "Maruti Suzuki Wagon R".
+- **Gender "Other":** the third choice reads "Other" instead of "Prefer not to say" (same stored value).
+- **Account › Vehicle (D-25):** an overview of the vehicle (plate, make and model, year, fuel, colour, with "To add"
+  where something is missing), the RC and insurance status, and Change vehicle. Edit vehicle (D-25b) fixes the
+  details; a new plate asks first, takes the driver offline and asks for the new vehicle's RC.
+- **Asked once on Home (D-14g):** drivers who signed up before 0.1.6 get one "Add a few details" sheet for what's
+  missing (date of birth, make, year, fuel), never during a ride request or a job. Add now opens the form (D-25c);
+  Later closes it for good, and the details stay in Account › Vehicle.
 
 ### 0.1.5 (code 7) · 13 Dec 2026
 
