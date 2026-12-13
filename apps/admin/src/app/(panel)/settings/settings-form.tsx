@@ -22,6 +22,7 @@ import { SaveBar, SettingField, useSettingsDraft, type FieldDef } from "@/compon
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { isAppReleaseKey } from "@/lib/app-releases";
 import { isReminderKey } from "@/lib/automations";
 import { humanize } from "@/lib/format";
 import type { SettingsRecord } from "@/lib/types";
@@ -193,10 +194,10 @@ function matchFields(g: Group, query: string): readonly FieldDef[] {
 /**
  * Form over GET/PUT /admin/settings, one section at a time (?section=). Every key the API returns is rendered: known
  * ones in their sections, anything newer in "Other", so new settings never go missing; reminder keys are edited on
- * Engage › Automations instead. One draft for all sections, so switching never loses an edit; only changed keys are sent.
+ * Engage › Automations and app versions on Settings › Apps instead. One draft for all sections, so switching never loses an edit; only changed keys are sent.
  */
 export function SettingsForm({ initial, section: initialSection }: { initial: SettingsRecord; section?: string }) {
-  const [types] = useState(() => Object.fromEntries(Object.entries(initial).filter(([k]) => !isReminderKey(k))) as Record<string, SettingValue>);
+  const [types] = useState(() => Object.fromEntries(Object.entries(initial).filter(([k]) => !isReminderKey(k) && !isAppReleaseKey(k))) as Record<string, SettingValue>);
   const form = useSettingsDraft(types, saveSettings);
   const [find, setFind] = useState("");
 

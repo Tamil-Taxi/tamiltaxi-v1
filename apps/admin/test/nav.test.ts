@@ -49,6 +49,7 @@ describe("activeNav", () => {
       "/cities": "Cities & zones",
       "/cities/coimbatore": "Cities & zones",
       "/settings": "Settings",
+      "/settings/apps": "Settings",
       "/audit": "System",
       "/travel-speeds": "System",
     };
@@ -76,7 +77,8 @@ describe("NAV", () => {
     expect(new Set(NAV.map((i) => i.label)).size).toBe(NAV.length);
     expect(hrefOf(activeNav("/kyc"))).toBe("/drivers");
     expect(hasTabs(activeNav("/kyc"))).toBe(true);
-    expect(hasTabs(activeNav("/settings"))).toBe(false);
+    expect(hasTabs(activeNav("/settings"))).toBe(true);
+    expect(hrefOf(activeNav("/settings/apps"))).toBe("/settings");
   });
 
   it("keeps the per-page search hints", () => {

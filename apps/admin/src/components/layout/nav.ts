@@ -121,7 +121,14 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     label: "Setup",
     items: [
       { label: "Cities & zones", icon: HexagonIcon, pages: [{ href: "/cities", label: "Cities & zones" }] },
-      { label: "Settings", icon: SettingsIcon, pages: [{ href: "/settings", label: "Settings" }] },
+      {
+        label: "Settings",
+        icon: SettingsIcon,
+        pages: [
+          { href: "/settings", label: "Settings" },
+          { href: "/settings/apps", label: "Apps" },
+        ],
+      },
       {
         label: "Team",
         icon: UsersRoundIcon,

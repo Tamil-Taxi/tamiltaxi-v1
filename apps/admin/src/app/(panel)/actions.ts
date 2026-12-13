@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { emailError, newPasswordError } from "@/lib/admin-login";
+import { isAppReleaseKey, readAppReleases } from "@/lib/app-releases";
 import { ApiError, adminApi, type AnnouncementInput, type CityInput, type FareInput, type ZoneInput } from "@/lib/api";
 import { campaignInputError, isReminderKey, reminderMessageError, type CampaignInput, type ReminderMessageInput } from "@/lib/automations";
 import { formatDate } from "@/lib/format";
@@ -573,6 +574,18 @@ export async function saveSettings(input: SettingsInput): Promise<ActionResult> 
   if (first) return { ok: false, error: first };
   const res = await run(() => adminApi.updateSettings(input), "Settings saved", ["/settings", "/live"]);
   return plain(res);
+}
+
+/**
+ * Only the app version keys (Settings › Apps). Checked with the saved values filled in, so a minimum newer than the
+ * latest version is refused even when only the minimum changed.
+ */
+export async function saveAppSettings(input: SettingsInput): Promise<ActionResult> {
+  if (Object.keys(input).some((k) => !isAppReleaseKey(k))) return { ok: false, error: "Only app settings can be saved here" };
+  const saved = readAppReleases(await adminApi.settings()).values;
+  const first = Object.values(validateSettings({ ...saved, ...input }))[0];
+  if (first) return { ok: false, error: first };
+  return plain(await run(() => adminApi.updateSettings(input), "App settings saved", ["/settings/apps"]));
 }
 
 // Automations (reminders) and campaigns ------------------------------------------------------------------------------

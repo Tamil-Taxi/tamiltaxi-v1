@@ -1041,6 +1041,16 @@ export interface Promo {
 }
 
 /** Reminder pushes: keys of GET/PUT /admin/settings edited on Engage › Automations (older APIs: absent). */
+/** Settings › Apps: per app, the version on Google Play, the oldest version that may be used ('' = any) and the Play link. */
+export interface AppReleaseSettings {
+  readonly passengerLatestVersion: string;
+  readonly passengerMinVersion: string;
+  readonly passengerStoreUrl: string;
+  readonly driverLatestVersion: string;
+  readonly driverMinVersion: string;
+  readonly driverStoreUrl: string;
+}
+
 export interface ReminderSettings {
   /** "Didn't book": one push [searchReminderDelayMin] minutes after a fare check with no booking. */
   readonly searchReminderEnabled: boolean;

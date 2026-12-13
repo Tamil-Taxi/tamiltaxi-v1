@@ -373,6 +373,9 @@ Staging runs `466a028` (API) and `1210272` (admin).
 - **App versions (API):** new settings `passengerLatestVersion` / `passengerMinVersion` / `passengerStoreUrl` and the
   same for the driver (no minimum by default). `GET /app-config` sends each app its `apps.<app>.minVersion` and
   `storeUrl`; apps from rider 0.1.4 / driver 0.1.5 older than the minimum show "needs to be updated".
+- **Settings › Apps (admin):** a new tab next to Settings with a card per app (icon, package, Google Play link):
+  latest version on Google Play, minimum version and the Play link, with what the minimum does. A minimum newer than
+  the latest version, or one without a latest version, is refused. These keys no longer show on the main Settings page.
 
 ### 12 Dec 2026 · moved to a new AWS account
 

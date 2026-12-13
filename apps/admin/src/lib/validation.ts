@@ -1,3 +1,4 @@
+import { compareVersions } from "./app-releases";
 import type { Settings } from "./types";
 
 export type SettingValue = number | boolean | string;
@@ -7,6 +8,10 @@ export type SettingsErrors = Partial<Record<string, string>>;
 function inRange(v: unknown, min: number, max: number, isInteger = false): boolean {
   return typeof v === "number" && Number.isFinite(v) && v >= min && v <= max && (!isInteger || Number.isInteger(v));
 }
+
+const versionRule = (label: string) => (v: SettingValue) =>
+  typeof v === "string" && (v.trim() === "" || /^\d{1,4}(\.\d{1,4}){0,3}$/.test(v.trim())) ? null : `${label} must look like 0.1.4 (or stay empty)`;
+const storeUrlRule = (v: SettingValue) => (typeof v === "string" && /^https:\/\/\S+$/.test(v.trim()) ? null : "Enter the Google Play link (https://…)");
 
 /** Rules for the known settings keys (apps/api/src/modules/settings/settings.defaults.ts). */
 const RULES: Record<string, (v: SettingValue) => string | null> = {
@@ -72,6 +77,12 @@ const RULES: Record<string, (v: SettingValue) => string | null> = {
   reminderQuietStartHour: (v) => (inRange(v, 0, 23, true) ? null : "Quiet from must be an hour 0–23"),
   reminderQuietEndHour: (v) => (inRange(v, 0, 23, true) ? null : "Quiet until must be an hour 0–23"),
   reminderDailyCap: (v) => (inRange(v, 1, 10, true) ? null : "Daily cap must be 1–10 reminders"),
+  passengerLatestVersion: versionRule("Latest version"),
+  passengerMinVersion: versionRule("Minimum version"),
+  passengerStoreUrl: storeUrlRule,
+  driverLatestVersion: versionRule("Latest version"),
+  driverMinVersion: versionRule("Minimum version"),
+  driverStoreUrl: storeUrlRule,
   supportPhone: (v) => (typeof v === "string" && /^\+?[\d\s-]{8,20}$/.test(v.trim()) ? null : "Enter a phone number like +91 422 000 0000"),
 };
 
@@ -97,6 +108,15 @@ export function validateSettings(s: SettingsInput): SettingsErrors {
   const pause = s.cancelRateBlock;
   if (!e.cancelRateNudge && !e.cancelRateBlock && typeof nudge === "number" && typeof pause === "number" && nudge > pause) {
     e.cancelRateNudge = "Warn at can't be above Pause at";
+  }
+  // A minimum nobody can install would lock every rider or driver out: it needs the latest version and can't pass it.
+  for (const app of ["passenger", "driver"] as const) {
+    const minKey = `${app}MinVersion`;
+    const min = s[minKey];
+    const latest = s[`${app}LatestVersion`];
+    if (e[minKey] || e[`${app}LatestVersion`] || typeof min !== "string" || typeof latest !== "string" || !min.trim()) continue;
+    if (!latest.trim()) e[minKey] = "Set the latest version on Google Play first";
+    else if ((compareVersions(min, latest) ?? 0) > 0) e[minKey] = `Minimum can't be newer than the latest version (${latest.trim()})`;
   }
   return e;
 }
