@@ -62,7 +62,7 @@ class _P05ProfileSetupScreenState extends ConsumerState<P05ProfileSetupScreen> {
   String _label(Gender g) => switch (g) {
     Gender.female => 'Female',
     Gender.male => 'Male',
-    Gender.preferNotToSay => 'Prefer not to say',
+    Gender.preferNotToSay => 'Other',
   };
 
   Future<void> _submit() async {

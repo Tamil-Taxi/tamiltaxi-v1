@@ -32,6 +32,8 @@ pre-releases on GitHub.
 
 - **Notification icon from the current logo:** the status bar and notifications show the logo's car and pin in white
   instead of the old "தமிழ் Taxi" lettering from before the 13 Oct logo (unreadable that small).
+- **Gender "Other" (P-05):** the third choice reads "Other" instead of "Prefer not to say" (same stored value), as in
+  the driver app.
 
 ### 0.1.4 (code 5) · 13 Dec 2026
 
