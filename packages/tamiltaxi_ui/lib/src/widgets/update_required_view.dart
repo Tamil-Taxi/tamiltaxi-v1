@@ -7,9 +7,9 @@ import '../theme/tt_tokens.dart';
 import 'balanced_text.dart';
 import 'tt_button.dart';
 
-/// Shown instead of the whole app when its version is no longer supported (rider S-09, driver S-18): a coral download
-/// badge in soft rings, the app's [logo], [title] and [body], the version on the phone, and one "Update now" button at
-/// the bottom. Nothing else can be opened; Android's back closes the app.
+/// Shown instead of the whole app when its version is no longer supported (rider S-09, driver S-18): the app's [logo],
+/// [title] and [body], the version on the phone, and one "Update now" button at the bottom. Nothing else can be
+/// opened; Android's back closes the app.
 class TtUpdateRequiredView extends StatelessWidget {
   const TtUpdateRequiredView({
     super.key,
@@ -20,6 +20,7 @@ class TtUpdateRequiredView extends StatelessWidget {
     this.installedVersion,
   });
 
+  /// The app's logo, about 120 high.
   final Widget logo;
   final String title;
   final String body;
@@ -49,10 +50,8 @@ class TtUpdateRequiredView extends StatelessWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const _DownloadBadge(),
-                          const SizedBox(height: TtSpacing.xxl),
                           logo,
-                          const SizedBox(height: TtSpacing.xl),
+                          const SizedBox(height: TtSpacing.xxl),
                           BalancedText(title, style: t.h1, textAlign: TextAlign.center),
                           const SizedBox(height: TtSpacing.s),
                           BalancedText(body, style: t.body.copyWith(color: TtColors.navy700), textAlign: TextAlign.center),
@@ -73,31 +72,4 @@ class TtUpdateRequiredView extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A coral disc with a download arrow inside two soft coral rings.
-class _DownloadBadge extends StatelessWidget {
-  const _DownloadBadge();
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-        child: Container(
-          width: 168,
-          height: 168,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(color: TtColors.coral50, shape: BoxShape.circle),
-          child: Container(
-            width: 132,
-            height: 132,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(color: TtColors.coral100, shape: BoxShape.circle),
-            child: Container(
-              width: 100,
-              height: 100,
-              decoration: const BoxDecoration(color: TtColors.coral500, shape: BoxShape.circle),
-              child: const Icon(Symbols.download_rounded, size: 52, weight: 600, color: TtColors.surface),
-            ),
-          ),
-        ),
-      );
 }
