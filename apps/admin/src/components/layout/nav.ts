@@ -88,6 +88,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
           { href: "/drivers", label: "All drivers", searchHint: "Search drivers by name, phone or plate" },
           { href: "/drivers/approvals", label: "Approvals", searchHint: "Search approvals by name, phone or plate" },
           { href: "/kyc", label: "Documents" },
+          { href: "/drivers/vehicles", label: "Vehicles", searchHint: "Search vehicles by plate, make, model or driver" },
         ],
       },
       {

@@ -221,8 +221,8 @@ history.
   model from a list per vehicle type with Other, year from a list, fuel as chips with Petrol + CNG, Petrol + LPG and
   Hybrid, the plate spaced as it's typed);
   drivers already signed up are asked once for what's missing (13 Dec 2026)
-- [ ] Admin: a Driver card and a Vehicle card on the driver page, a Vehicles tab under Drivers, and gender, date of
-  birth, fuel and year shown
+- [x] Admin: a Driver card and a Vehicle card on the driver page, a Vehicles tab under Drivers, and gender, date of
+  birth, fuel and year shown (13 Dec 2026)
 
 ---
 

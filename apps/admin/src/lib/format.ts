@@ -1,4 +1,4 @@
-import { REQUIRED_DOC_TYPES, type IdentityStatus, type KycDocType, type KycDocument, type VehicleKind } from "./types";
+import { REQUIRED_DOC_TYPES, type FuelType, type Gender, type IdentityStatus, type KycDocType, type KycDocument, type VehicleKind } from "./types";
 
 /** Every date is shown in IST (Tamil Taxi runs in India) regardless of where the server runs. */
 export const TIME_ZONE = "Asia/Kolkata";
@@ -128,6 +128,52 @@ const VEHICLE_LABELS: Record<VehicleKind, string> = {
 
 export function vehicleLabel(kind: VehicleKind): string {
   return VEHICLE_LABELS[kind] ?? humanize(kind);
+}
+
+/**
+ * The name riders and admins read, as the API copies it onto the driver: "Honda Activa 6G" (the make not twice, as in
+ * models typed before driver app 0.1.6 like "Honda Activa").
+ */
+export function vehicleName(make: string | null | undefined, model: string): string {
+  const m = make?.trim() ?? "";
+  if (!m || model.toLowerCase().startsWith(m.toLowerCase())) return model;
+  return model ? `${m} ${model}` : m;
+}
+
+const FUEL_LABELS: Record<FuelType, string> = {
+  PETROL: "Petrol",
+  DIESEL: "Diesel",
+  CNG: "CNG",
+  LPG: "LPG",
+  ELECTRIC: "Electric",
+  PETROL_CNG: "Petrol + CNG",
+  PETROL_LPG: "Petrol + LPG",
+  HYBRID: "Hybrid",
+};
+
+export function fuelLabel(fuel: FuelType | null | undefined): string {
+  return fuel ? (FUEL_LABELS[fuel] ?? humanize(fuel)) : "–";
+}
+
+/** The apps offer Male, Female and Other; "Other" is stored as PREFER_NOT_TO_SAY. */
+const GENDER_LABELS: Record<Gender, string> = { MALE: "Male", FEMALE: "Female", PREFER_NOT_TO_SAY: "Other" };
+
+export function genderLabel(gender: Gender | null | undefined): string {
+  return gender ? (GENDER_LABELS[gender] ?? humanize(gender)) : "–";
+}
+
+/** Whole years from a date of birth ("1994-03-14…", a calendar date) to today in India. */
+export function ageOn(dateOfBirth: string, now: Date = new Date()): number {
+  const [y, m, d] = dateOfBirth.slice(0, 10).split("-").map(Number);
+  const [ty, tm, td] = istDayKey(now).split("-").map(Number);
+  return ty - y - (tm < m || (tm === m && td < d) ? 1 : 0);
+}
+
+/** "14 Mar 1994 · 32 years". */
+export function birthDateLabel(dateOfBirth: string | null | undefined, now: Date = new Date()): string {
+  if (!dateOfBirth) return "–";
+  const day = dateOfBirth.slice(0, 10);
+  return `${dateFmt.format(new Date(`${day}T12:00:00Z`))} · ${ageOn(day, now)} years`;
 }
 
 const DOC_LABELS: Record<KycDocType, string> = {

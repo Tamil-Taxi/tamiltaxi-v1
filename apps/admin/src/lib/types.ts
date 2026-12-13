@@ -27,6 +27,9 @@ export type VehicleKind =
   | "PICKUP"
   | "TRUCK";
 export type DriverStatus = "PENDING" | "APPROVED" | "REJECTED" | "ON_HOLD";
+/** The fuel on a vehicle's RC; bi-fuel vehicles (Petrol + CNG, Petrol + LPG) are their own value. */
+export type FuelType = "PETROL" | "DIESEL" | "CNG" | "LPG" | "ELECTRIC" | "PETROL_CNG" | "PETROL_LPG" | "HYBRID";
+export const FUEL_TYPES: readonly FuelType[] = ["PETROL", "DIESEL", "CNG", "LPG", "ELECTRIC", "PETROL_CNG", "PETROL_LPG", "HYBRID"];
 export type KycDocType = "DRIVING_LICENCE" | "AADHAAR" | "VEHICLE_RC" | "INSURANCE" | "POLICE_VERIFICATION" | "SELFIE";
 export type KycStatus = "NOT_UPLOADED" | "UNDER_REVIEW" | "VERIFIED" | "REJECTED";
 /** Drivers' identity check by hand: the licence and Aadhaar verified by an admin, with the profile photo. */
@@ -135,6 +138,8 @@ export interface User {
   readonly name: string | null;
   readonly email: string | null;
   readonly gender: Gender | null;
+  /** Drivers: "1994-03-14T00:00:00.000Z" (a calendar date); null until given (older APIs: absent). */
+  readonly dateOfBirth?: string | null;
   readonly role: Role;
   /** ADMIN: OWNER (everything) or SUPPORT (staff with a role in Team; older APIs: absent). */
   readonly adminLevel?: "OWNER" | "SUPPORT";
@@ -195,6 +200,39 @@ export interface DriverBase {
   readonly updatedAt: string;
   /** The driver's booking preferences; `shifting` / `helpers`: a goods-truck driver takes house shifting jobs. */
   readonly bookingPrefs?: { readonly shifting?: boolean; readonly helpers?: number; readonly parcels?: boolean } | null;
+}
+
+/**
+ * A vehicle on record (one per plate). The driver row keeps a copy of the one they drive; a vehicle they leave stays
+ * with its owner. [make], [year] and [fuel] are null on vehicles added before driver app 0.1.6.
+ */
+export interface Vehicle {
+  readonly id: string;
+  readonly kind: VehicleKind;
+  readonly make: string | null;
+  readonly model: string;
+  readonly year: number | null;
+  readonly fuel: FuelType | null;
+  readonly color: string;
+  readonly plate: string;
+  readonly ownerId?: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+/** GET /admin/vehicles item: who drives it now (with their RC) and who owns it. */
+export interface VehicleListItem extends Omit<Vehicle, "ownerId"> {
+  readonly driver: {
+    readonly id: string;
+    readonly user: { readonly name: string | null };
+    readonly documents: readonly Pick<KycDocument, "status" | "expiresOn">[];
+  } | null;
+  readonly owner: { readonly id: string; readonly user: { readonly name: string | null; readonly deletedAt: string | null } } | null;
+}
+
+/** GET /admin/vehicles: a page, with the driven / not driven counts (search and filters applied). */
+export interface VehiclesPage extends Paged<VehicleListItem> {
+  readonly counts: { readonly driven: number; readonly notDriven: number };
 }
 
 /** A driver with their user and documents. */
@@ -322,6 +360,9 @@ export interface DriverDetail extends Driver {
   readonly cancelRate?: DriverCancelRate;
   readonly blockedUntil?: string | null;
   readonly user: User;
+  /** The vehicle they drive now, and theirs they drove before (newest first, up to 10; older APIs: absent). */
+  readonly vehicle?: Vehicle | null;
+  readonly pastVehicles?: readonly Vehicle[];
   /** The newest GPS fix, also after going offline. */
   readonly lastLocation?: LastLocation | null;
 }
@@ -906,8 +947,14 @@ export interface DriverProfileInput {
   readonly workType?: WorkType;
   readonly vehicleModel?: string;
   readonly vehicleColor?: string;
+  readonly vehicleMake?: string;
+  readonly vehicleYear?: number;
+  readonly vehicleFuel?: FuelType;
   readonly plate?: string;
   readonly upiId?: string;
+  readonly gender?: Gender;
+  /** "YYYY-MM-DD", 18 to 100 years ago. */
+  readonly dateOfBirth?: string;
   /** Home city; null clears it. */
   readonly cityId?: string | null;
 }

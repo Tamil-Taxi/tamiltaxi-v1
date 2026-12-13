@@ -74,6 +74,7 @@ import type {
   Trip,
   ReminderMessage,
   ReminderMessageKind,
+  VehiclesPage,
 } from "./types";
 
 export { ApiError } from "./api-core";
@@ -174,6 +175,10 @@ export interface ListQuery {
   readonly vehicle?: string;
   /** Drivers: "true" | "false". */
   readonly online?: string;
+  /** Vehicles: one fuel. */
+  readonly fuel?: string;
+  /** Vehicles: "true" = being driven, "false" = nobody drives it now. */
+  readonly driven?: string;
   /** Drivers: FEMALE = women drivers. */
   readonly gender?: string;
   /** Drivers: home city id, or "none". */
@@ -202,6 +207,8 @@ function listQuery(q: ListQuery): QueryInput {
     vehicle: q.vehicle,
     online: q.online,
     gender: q.gender,
+    fuel: q.fuel,
+    driven: q.driven,
     women: q.women,
     signup: q.signup,
     from: q.from,
@@ -273,6 +280,7 @@ export const adminApi = {
   drivers: (q: ListQuery = {}) =>
     apiFetch<Paged<DriverListItem> & { counts?: Record<DriverStatus, number> }>("/admin/drivers", { query: listQuery(q) }),
   driver: (id: string) => orNotFound(apiFetch<DriverDetail>(`/admin/drivers/${encodeURIComponent(id)}`)),
+  vehicles: (q: ListQuery = {}) => apiFetch<VehiclesPage>("/admin/vehicles", { query: listQuery(q) }),
   driverOfferStats: (id: string) => apiFetch<DriverOfferStats>(`/admin/drivers/${encodeURIComponent(id)}/offer-stats`),
   liftDriverBlock: (id: string) => apiFetch<DriverBlock>(`/admin/drivers/${encodeURIComponent(id)}/lift-block`, { method: "POST" }),
   /** The reason (hold, reject) is pushed to the driver and kept in the audit log. */

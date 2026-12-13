@@ -454,11 +454,17 @@ export async function updateDriverProfile(driverId: string, userId: string, inpu
     return { ok: false, error: "Model must be 2–60 characters" };
   }
   if (input.vehicleColor !== undefined && input.vehicleColor.trim().length > 30) return { ok: false, error: "Colour is at most 30 characters" };
+  if (input.vehicleMake !== undefined && (input.vehicleMake.trim().length < 2 || input.vehicleMake.trim().length > 40)) {
+    return { ok: false, error: "Make must be 2–40 characters" };
+  }
+  if (input.vehicleYear !== undefined && !(Number.isInteger(input.vehicleYear) && input.vehicleYear >= 1980 && input.vehicleYear <= new Date().getFullYear() + 1)) {
+    return { ok: false, error: `Year must be 1980 to ${new Date().getFullYear() + 1}` };
+  }
   if (input.plate !== undefined && !PLATE.test(input.plate.trim())) return { ok: false, error: "Enter a valid number plate, e.g. TN 38 AB 1234" };
   if (input.upiId !== undefined && !UPI.test(input.upiId.trim())) return { ok: false, error: "Enter a valid UPI ID, e.g. name@okaxis" };
   const data = Object.fromEntries(Object.entries(input).map(([k, v]) => [k, typeof v === "string" ? v.trim() : v])) as DriverProfileInput;
   if (Object.keys(data).length === 0) return { ok: false, error: "Nothing changed" };
-  return plain(await run(() => adminApi.updateDriverProfile(driverId, data), "Driver details saved", [...personPaths(userId, driverId), "/drivers"]));
+  return plain(await run(() => adminApi.updateDriverProfile(driverId, data), "Driver details saved", [...personPaths(userId, driverId), "/drivers", "/drivers/vehicles"]));
 }
 
 export async function takeDriverOffline(driverId: string, userId: string): Promise<ActionResult> {

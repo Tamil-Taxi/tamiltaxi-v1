@@ -17,8 +17,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { vehicleLabel } from "@/lib/format";
-import { DRIVER_VEHICLE_KINDS, type DriverProfileInput, type VehicleKind, type WorkType } from "@/lib/types";
+import { fuelLabel, genderLabel, istDayKey, vehicleLabel } from "@/lib/format";
+import { DRIVER_VEHICLE_KINDS, FUEL_TYPES, type DriverProfileInput, type FuelType, type Gender, type VehicleKind, type WorkType } from "@/lib/types";
 
 import { deleteUserAccount, setUserBlocked, takeDriverOffline, updateDriverProfile, updateUserDetails, type ActionResult } from "@/app/(panel)/actions";
 
@@ -30,10 +30,17 @@ export interface DriverFields {
   readonly isOnline: boolean;
   readonly vehicleKind: VehicleKind;
   readonly workType: WorkType;
+  /** The vehicle record's model (without the make), and its make, year and fuel (null = not given yet). */
   readonly vehicleModel: string;
+  readonly vehicleMake?: string | null;
+  readonly vehicleYear?: number | null;
+  readonly vehicleFuel?: FuelType | null;
   readonly vehicleColor: string;
   readonly plate: string;
   readonly upiId: string;
+  readonly gender?: Gender | null;
+  /** "1994-03-14T00:00:00.000Z" or null. */
+  readonly dateOfBirth?: string | null;
   /** Home city (null = none yet) and the cities to choose from. */
   readonly cityId: string | null;
   readonly cities: readonly { readonly id: string; readonly name: string }[];
@@ -173,6 +180,17 @@ function EditDialog({
         }
       : null,
   );
+  // Left empty = not given yet: the API keeps what it has (none of these can be cleared).
+  const [details, setDetails] = useState({
+    vehicleMake: driver?.vehicleMake ?? "",
+    vehicleYear: driver?.vehicleYear ? String(driver.vehicleYear) : "",
+    vehicleFuel: driver?.vehicleFuel ?? "",
+    gender: driver?.gender ?? "",
+    dateOfBirth: driver?.dateOfBirth?.slice(0, 10) ?? "",
+  });
+  const today = istDayKey();
+  const yearsAgo = (n: number) => `${Number(today.slice(0, 4)) - n}${today.slice(4)}`;
+  const newestYear = Number(today.slice(0, 4)) + 1;
   const [isPending, startTransition] = useTransition();
 
   function save() {
@@ -180,11 +198,17 @@ function EditDialog({
       const accountChanges: { name?: string; email?: string } = {};
       if (account.name.trim() !== (personName ?? "")) accountChanges.name = account.name;
       if (account.email.trim() !== (email ?? "")) accountChanges.email = account.email;
-      const driverChanges: Record<string, string | null> = {};
+      const driverChanges: Record<string, string | number | null> = {};
       if (driver && vehicle) {
         const { cityId, ...rest } = vehicle;
         for (const [k, v] of Object.entries(rest)) if (v !== driver[k as keyof DriverFields]) driverChanges[k] = v;
         if (cityId !== (driver.cityId ?? "")) driverChanges.cityId = cityId || null;
+        const make = details.vehicleMake.trim();
+        if (make && make !== (driver.vehicleMake ?? "")) driverChanges.vehicleMake = make;
+        if (details.vehicleYear && Number(details.vehicleYear) !== driver.vehicleYear) driverChanges.vehicleYear = Number(details.vehicleYear);
+        if (details.vehicleFuel && details.vehicleFuel !== driver.vehicleFuel) driverChanges.vehicleFuel = details.vehicleFuel;
+        if (details.gender && details.gender !== driver.gender) driverChanges.gender = details.gender;
+        if (details.dateOfBirth && details.dateOfBirth !== (driver.dateOfBirth?.slice(0, 10) ?? "")) driverChanges.dateOfBirth = details.dateOfBirth;
       }
       if (Object.keys(accountChanges).length === 0 && Object.keys(driverChanges).length === 0) {
         toast.message("Nothing changed");
@@ -198,7 +222,7 @@ function EditDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <form
           className="grid gap-4"
           onSubmit={(e) => {
@@ -228,6 +252,36 @@ function EditDialog({
               />
             </div>
           </div>
+          {driver && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-1.5">
+                <Label htmlFor="edit-gender">Gender</Label>
+                <Select value={details.gender} onValueChange={(v) => setDetails((x) => ({ ...x, gender: v as Gender }))}>
+                  <SelectTrigger id="edit-gender" className="w-full">
+                    <SelectValue placeholder="Not given" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(["MALE", "FEMALE", "PREFER_NOT_TO_SAY"] as const).map((g) => (
+                      <SelectItem key={g} value={g}>
+                        {genderLabel(g)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="edit-dob">Date of birth</Label>
+                <Input
+                  id="edit-dob"
+                  type="date"
+                  value={details.dateOfBirth}
+                  min={yearsAgo(100)}
+                  max={yearsAgo(18)}
+                  onChange={(e) => setDetails((x) => ({ ...x, dateOfBirth: e.target.value }))}
+                />
+              </div>
+            </div>
+          )}
           {driver && vehicle && (
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="grid gap-1.5">
@@ -259,8 +313,46 @@ function EditDialog({
                 </Select>
               </div>
               <div className="grid gap-1.5">
+                <Label htmlFor="edit-make">Make</Label>
+                <Input
+                  id="edit-make"
+                  value={details.vehicleMake}
+                  maxLength={40}
+                  placeholder="e.g. Maruti Suzuki"
+                  onChange={(e) => setDetails((x) => ({ ...x, vehicleMake: e.target.value }))}
+                />
+              </div>
+              <div className="grid gap-1.5">
                 <Label htmlFor="edit-model">Model</Label>
                 <Input id="edit-model" value={vehicle.vehicleModel} maxLength={60} onChange={(e) => setVehicle((x) => x && { ...x, vehicleModel: e.target.value })} />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="edit-year">Year</Label>
+                <Input
+                  id="edit-year"
+                  type="number"
+                  inputMode="numeric"
+                  min={1980}
+                  max={newestYear}
+                  value={details.vehicleYear}
+                  placeholder="Not given"
+                  onChange={(e) => setDetails((x) => ({ ...x, vehicleYear: e.target.value }))}
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="edit-fuel">Fuel</Label>
+                <Select value={details.vehicleFuel} onValueChange={(v) => setDetails((x) => ({ ...x, vehicleFuel: v as FuelType }))}>
+                  <SelectTrigger id="edit-fuel" className="w-full">
+                    <SelectValue placeholder="Not given" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {FUEL_TYPES.map((f) => (
+                      <SelectItem key={f} value={f}>
+                        {fuelLabel(f)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="edit-colour">Colour</Label>

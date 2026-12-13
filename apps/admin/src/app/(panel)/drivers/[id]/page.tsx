@@ -12,6 +12,7 @@ import { LastLocationValue } from "@/components/people/last-location";
 import { PersonMenu } from "@/components/people/person-menu";
 import { PersonRecord } from "@/components/people/person-record";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { DocumentReviewer } from "@/components/people/document-reviewer";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,17 +21,21 @@ import { can } from "@/lib/access";
 import { getAccess } from "@/lib/access-server";
 import { adminApi, docFileHref } from "@/lib/api";
 import {
+  birthDateLabel,
   displayName,
   docLabel,
   formatDate,
   formatDateTime,
   formatInr,
   formatPhone,
+  fuelLabel,
+  genderLabel,
   humanize,
   initials,
   kycProgress,
   shortId,
   vehicleLabel,
+  vehicleName,
 } from "@/lib/format";
 import { GOODS_TRUCKS, KYC_DOC_TYPES, REQUIRED_DOC_TYPES, type GoodsTruck, type KycDocument } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -70,6 +75,20 @@ export default async function DriverPage({ params }: PageProps<"/drivers/[id]">)
     ),
     ...d.documents.filter((doc) => KYC_DOC_TYPES.includes(doc.type) && !REQUIRED_DOC_TYPES.includes(doc.type)),
   ];
+  // The vehicle record (API from 13 Dec 2026); older APIs and load-test seeds: the copy on the driver row.
+  const v = d.vehicle ?? null;
+  const vehicle = {
+    kind: v?.kind ?? d.vehicleKind,
+    name: v ? vehicleName(v.make, v.model) : d.vehicleModel,
+    year: v?.year ?? null,
+    fuel: v?.fuel ?? null,
+    color: v?.color ?? d.vehicleColor,
+    plate: v?.plate ?? d.plate,
+  };
+  const pastVehicles = d.pastVehicles ?? [];
+  const rc = docs.find((doc) => doc.type === "VEHICLE_RC");
+  const insurance = docs.find((doc) => doc.type === "INSURANCE");
+  const cityName = d.cityId ? (cities.find((c) => c.id === d.cityId)?.name ?? "–") : "No city yet";
   const rate = d.cancelRate;
   const blocks = d.blocks ?? [];
   const pausedUntil = rate?.blockedUntil ?? null;
@@ -113,10 +132,15 @@ export default async function DriverPage({ params }: PageProps<"/drivers/[id]">)
                   isOnline: d.isOnline,
                   vehicleKind: d.vehicleKind,
                   workType: d.workType,
-                  vehicleModel: d.vehicleModel,
+                  vehicleModel: v?.model ?? d.vehicleModel,
+                  vehicleMake: v?.make ?? null,
+                  vehicleYear: v?.year ?? null,
+                  vehicleFuel: v?.fuel ?? null,
                   vehicleColor: d.vehicleColor,
                   plate: d.plate,
                   upiId: d.upiId,
+                  gender: d.user.gender,
+                  dateOfBirth: d.user.dateOfBirth ?? null,
                   cityId: d.cityId ?? null,
                   cities: cities.map((c) => ({ id: c.id, name: c.name })),
                 }}
@@ -162,15 +186,24 @@ export default async function DriverPage({ params }: PageProps<"/drivers/[id]">)
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle className="font-semibold">Profile</CardTitle>
+            <CardTitle className="font-semibold">Driver</CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="grid grid-cols-2 gap-4">
-              <Field label="Name">{d.user.name ?? "–"}</Field>
               <Field label="Phone">{formatPhone(d.user.phone)}</Field>
               <Field label="Email">{d.user.email ?? "–"}</Field>
-              <Field label="Gender">{humanize(d.user.gender)}</Field>
+              <Field label="Gender">{genderLabel(d.user.gender)}</Field>
+              <Field label="Date of birth">
+                {d.user.dateOfBirth ? birthDateLabel(d.user.dateOfBirth) : <span className="text-muted-foreground">Not given yet</span>}
+              </Field>
               <Field label="Works on">{d.workType === "RIDES" ? "Rides" : "Deliveries"}</Field>
+              <Field label="City">{cityName}</Field>
+              <Field label="UPI ID">
+                <span className="font-mono text-[13px] break-all">{d.upiId}</span>
+              </Field>
+              <Field label="Identity check">
+                <StatusBadge status={d.user.identityStatus ?? "NOT_STARTED"} />
+              </Field>
               {d.lastLocation !== undefined && (
                 <Field label="Last location (GPS, kept 30 days)" className="col-span-2">
                   <LastLocationValue location={d.lastLocation} />
@@ -182,26 +215,62 @@ export default async function DriverPage({ params }: PageProps<"/drivers/[id]">)
 
         <Card>
           <CardHeader>
-            <CardTitle className="font-semibold">Vehicle &amp; payout</CardTitle>
+            <CardTitle className="font-semibold">Vehicle</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="grid grid-cols-2 gap-4">
-              <Field label="Vehicle">{vehicleLabel(d.vehicleKind)}</Field>
-              <Field label="Plate">
-                <PlateBadge plate={d.plate} />
+            <PlateBadge plate={vehicle.plate} className="text-xs" />
+            <p className="mt-2 font-heading text-base font-semibold text-navy-900">{vehicle.name}</p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              <VehicleChip>{vehicleLabel(vehicle.kind)}</VehicleChip>
+              <VehicleChip isMissing={!vehicle.year}>{vehicle.year ?? "Year not given"}</VehicleChip>
+              <VehicleChip isMissing={!vehicle.fuel}>{vehicle.fuel ? fuelLabel(vehicle.fuel) : "Fuel not given"}</VehicleChip>
+              {vehicle.color && <VehicleChip>{vehicle.color}</VehicleChip>}
+            </div>
+            <dl className="mt-4 grid grid-cols-2 gap-4">
+              {[rc, insurance].map(
+                (doc) =>
+                  doc && (
+                    <Field key={doc.type} label={doc.type === "VEHICLE_RC" ? "RC" : "Insurance"}>
+                      <StatusBadge status={doc.status} />
+                      {doc.status === "VERIFIED" && <ExpiryNote expiresOn={doc.expiresOn} className="mt-1 flex" />}
+                    </Field>
+                  ),
+              )}
+              <Field label="Owner" className="col-span-2">
+                {!v?.ownerId ? (
+                  <span className="text-muted-foreground">Not on record</span>
+                ) : v.ownerId === d.id ? (
+                  name
+                ) : (
+                  <Link href={`/drivers/${v.ownerId}`} className="text-coral-600 hover:underline">
+                    Another driver
+                  </Link>
+                )}
               </Field>
-              <Field label="Model">{d.vehicleModel}</Field>
-              <Field label="Colour">{d.vehicleColor || "–"}</Field>
-              {GOODS_TRUCKS.includes(d.vehicleKind as GoodsTruck) && (
+              {GOODS_TRUCKS.includes(vehicle.kind as GoodsTruck) && (
                 <Field label="Packers & Movers" className="col-span-2">
                   {d.bookingPrefs?.shifting
                     ? `Takes moves · brings ${d.bookingPrefs.helpers ?? 2} helper${(d.bookingPrefs.helpers ?? 2) === 1 ? "" : "s"}`
                     : "Not taking moves (switched off in the driver app)"}
                 </Field>
               )}
-              <Field label="UPI ID" className="col-span-2">
-                <span className="font-mono text-[13px]">{d.upiId}</span>
-              </Field>
+              {pastVehicles.length > 0 && (
+                <Field label="Drove before" className="col-span-2">
+                  <ul className="mt-1 space-y-1.5">
+                    {pastVehicles.map((p) => (
+                      <li key={p.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <Link href={`/drivers/vehicles?q=${encodeURIComponent(p.plate)}`} className="hover:opacity-80">
+                          <PlateBadge plate={p.plate} />
+                        </Link>
+                        <span>{vehicleName(p.make, p.model)}</span>
+                        <span className="text-xs text-muted-foreground">
+                          · {vehicleLabel(p.kind)} · added {formatDate(p.createdAt)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </Field>
+              )}
             </dl>
           </CardContent>
         </Card>
@@ -439,5 +508,14 @@ export default async function DriverPage({ params }: PageProps<"/drivers/[id]">)
         <PersonRecord userId={d.user.id} driverId={d.id} />
       </Suspense>
     </>
+  );
+}
+
+/** Type, year, fuel and colour under the vehicle's name; dashed when the driver hasn't given it yet. */
+function VehicleChip({ children, isMissing = false }: { children: React.ReactNode; isMissing?: boolean }) {
+  return (
+    <Badge variant="outline" className={cn("rounded-full font-normal", isMissing ? "border-dashed text-muted-foreground" : "text-navy-900")}>
+      {children}
+    </Badge>
   );
 }

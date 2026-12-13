@@ -16,7 +16,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { adminApi } from "@/lib/api";
-import { displayName, formatDate, formatDateTime, formatInr, formatPhone, humanize, initials, shortId } from "@/lib/format";
+import { displayName, formatDate, formatDateTime, formatInr, formatPhone, genderLabel, humanize, initials, shortId } from "@/lib/format";
 import { can, isOwner } from "@/lib/access";
 import { getAccess } from "@/lib/access-server";
 import { getSessionUser } from "@/lib/session";
@@ -128,7 +128,7 @@ export default async function UserPage({ params }: PageProps<"/users/[id]">) {
               <Field label="Name">{u.name ?? "–"}</Field>
               <Field label="Phone">{formatPhone(u.phone)}</Field>
               <Field label="Email">{u.email ?? "–"}</Field>
-              <Field label="Gender">{humanize(u.gender)}</Field>
+              <Field label="Gender">{genderLabel(u.gender)}</Field>
               <Field label="Women drivers">{u.preferWomenDriver ? "Preferred" : "No preference"}</Field>
               <Field label="Auto-share trips">{u.autoShareTrips ? "On" : "Off"}</Field>
               {!isDeleted && (

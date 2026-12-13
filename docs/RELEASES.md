@@ -415,6 +415,14 @@ Staging runs `63966ae` (API) and `fea4cf8` (admin).
   can fix a driver's make, year, fuel, gender and date of birth.
 - **Make and model together for riders (API):** a vehicle saved with its make (driver app 0.1.6) shows riders and
   the drivers list as "Maruti Suzuki Wagon R", not just "Wagon R".
+- **Driver and vehicle apart on the driver page (admin):** a Driver card (phone, email, gender, date of birth with the
+  age, works on, city, UPI, identity check, last location) and a Vehicle card (plate, make and model, type, year,
+  fuel and colour, RC and insurance with their dates, the owner, Packers & Movers for trucks, and the vehicles they
+  drove before). More › Edit details also fixes the make, year, fuel, gender and date of birth.
+- **Drivers › Vehicles (admin, new):** every vehicle on record, searchable by plate, make, model or driver; tabs for
+  All, Being driven and Nobody driving, filters for fuel and type. Vehicles from before driver app 0.1.6 show "Not
+  given" for year and fuel until their driver adds them.
+- **Gender "Other" (admin):** the third gender shows as "Other" (as the driver app asks it), not "Prefer not to say".
 
 ### 13 Dec 2026 (third) · API at `63966ae`
 

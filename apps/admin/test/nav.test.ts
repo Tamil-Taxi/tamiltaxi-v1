@@ -37,6 +37,7 @@ describe("activeNav", () => {
       "/drivers": "Drivers",
       "/drivers/cm123": "Drivers",
       "/drivers/approvals": "Drivers",
+      "/drivers/vehicles": "Drivers",
       "/kyc": "Drivers",
       "/passengers": "Riders",
       "/users": "Riders",
@@ -85,7 +86,7 @@ describe("NAV", () => {
 
   it("keeps the per-page search hints", () => {
     const hinted = NAV_PAGES.filter((p) => p.page.searchHint).map((p) => p.page.href);
-    expect(hinted).toEqual(["/trips", "/drivers", "/drivers/approvals", "/passengers", "/users", "/audit"]);
+    expect(hinted).toEqual(["/trips", "/drivers", "/drivers/approvals", "/drivers/vehicles", "/passengers", "/users", "/audit"]);
     expect(DEFAULT_SEARCH.href).toBe("/drivers");
   });
 });

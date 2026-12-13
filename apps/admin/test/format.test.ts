@@ -1,6 +1,22 @@
 import { describe, expect, it } from "vitest";
 
-import { displayName, expiryInfo, formatAgo, formatDate, formatInr, formatPhone, humanize, istDayKey, kycProgress, shortId } from "@/lib/format";
+import {
+  ageOn,
+  birthDateLabel,
+  displayName,
+  expiryInfo,
+  formatAgo,
+  formatDate,
+  formatInr,
+  formatPhone,
+  fuelLabel,
+  genderLabel,
+  humanize,
+  istDayKey,
+  kycProgress,
+  shortId,
+  vehicleName,
+} from "@/lib/format";
 import type { KycDocument } from "@/lib/types";
 
 describe("formatInr", () => {
@@ -77,5 +93,33 @@ describe("expiryInfo", () => {
     expect(expiryInfo("2026-11-02T00:00:00.000Z", now)?.label).toBe("Valid until 2 Nov 2026 · 1 day left");
     expect(expiryInfo("2026-11-01T00:00:00.000Z", now)?.label).toBe("Valid until 1 Nov 2026 · last day");
     expect(expiryInfo("2026-10-31T00:00:00.000Z", now)).toEqual({ label: "Expired 31 Oct 2026", tone: "expired" });
+  });
+});
+
+describe("vehicle and driver details", () => {
+  it("puts the make before the model once", () => {
+    expect(vehicleName("Maruti Suzuki", "Wagon R")).toBe("Maruti Suzuki Wagon R");
+    expect(vehicleName("Honda", "Honda Activa")).toBe("Honda Activa");
+    expect(vehicleName(null, "Activa 6G")).toBe("Activa 6G");
+  });
+
+  it("names fuels, bi-fuel included, and shows Other for the third gender", () => {
+    expect(fuelLabel("PETROL_CNG")).toBe("Petrol + CNG");
+    expect(fuelLabel(null)).toBe("–");
+    expect(genderLabel("PREFER_NOT_TO_SAY")).toBe("Other");
+    expect(genderLabel("FEMALE")).toBe("Female");
+    expect(genderLabel(null)).toBe("–");
+  });
+
+  it("counts the age in whole years, the birthday counted in India", () => {
+    // 13 Dec 2026, 8 pm in India (14:30 UTC).
+    const now = new Date("2026-12-13T14:30:00Z");
+    expect(ageOn("1994-03-14T00:00:00.000Z", now)).toBe(32);
+    expect(ageOn("2008-12-13", now)).toBe(18);
+    expect(ageOn("2008-12-14", now)).toBe(17);
+    // 13 Dec, 11 pm UTC is already 14 Dec in India.
+    expect(ageOn("2008-12-14", new Date("2026-12-13T23:00:00Z"))).toBe(18);
+    expect(birthDateLabel("1994-03-14T00:00:00.000Z", now)).toBe("14 Mar 1994 · 32 years");
+    expect(birthDateLabel(null, now)).toBe("–");
   });
 });
