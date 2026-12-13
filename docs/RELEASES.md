@@ -444,7 +444,17 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `ed8df2f` (API and admin).
+Staging runs `ed8df2f` (API and admin; the admin rebuilt with the Map IDs).
+
+### 13 Dec 2026 (seventh) · admin at `ed8df2f`, rebuilt with the Map IDs
+
+Release: `staging-2026-12-13.7` at `ed8df2f`
+
+- **Admin maps look as before again:** the sixth deploy's admin was built without the two Google Map IDs, so every
+  admin map (Live map, Heatmap, city Zones) fell back to the built-in style, with no city boundary and no Places
+  switch. Same code, rebuilt with them; the deploy steps now check the Map IDs in the build, not only the Maps key.
+
+Backup, rollback image and checks: [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 13 Dec 2026 (sixth) · API and admin at `ed8df2f`
 
