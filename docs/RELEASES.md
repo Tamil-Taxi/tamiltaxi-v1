@@ -50,8 +50,8 @@ pre-releases on GitHub.
 
 Release: `passenger-v0.1.3+4` at `63888a0`
 
-- **Track:** Production (India). **Status:** bundle built 14 Nov 2026, `dist/tamiltaxi-passenger-0.1.3-4.aab` (upload
-  key, 64.9 MB); to upload in Play Console. No new permissions; Data safety unchanged (Google Play's in-app review
+- **Track:** Production (India). **Status:** live on Google Play (the owner confirmed it on 13 Dec 2026). Bundle built
+  14 Nov 2026, `dist/tamiltaxi-passenger-0.1.3-4.aab` (upload key, 64.9 MB). No new permissions; Data safety unchanged (Google Play's in-app review
   sheet sends us nothing). The API it needs (place search from the first letter, popular places) is on staging
   since 14 Nov. The store screenshots still show the older Choose a ride and map; retake them when convenient.
 - **Built from** `63888a0`.
@@ -176,8 +176,8 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 Release: `driver-v0.1.4+6` at `63888a0`
 
-- **Track:** Production (India). **Status:** bundle built 14 Nov 2026, `dist/tamiltaxi-driver-0.1.4-6.aab` (upload key,
-  64.9 MB); to upload in Play Console. No new permissions or plugins since 0.1.3; Data safety unchanged. If 0.1.3
+- **Track:** Production (India). **Status:** live on Google Play (the owner confirmed it on 13 Dec 2026). Bundle built
+  14 Nov 2026, `dist/tamiltaxi-driver-0.1.4-6.aab` (upload key, 64.9 MB). No new permissions or plugins since 0.1.3; Data safety unchanged. If 0.1.3
   was never uploaded, this one carries its changes too: add the 0.1.3 notes.
 - **Built from** `63888a0`.
 - **Release notes:** "Maps in Google's own look, with a darker route that is easier to see on every trip. A cleaner
