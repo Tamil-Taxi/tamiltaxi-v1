@@ -22,6 +22,58 @@ void main() {
     expect(AppConfig.fallback.hasSupportPhone, isFalse, reason: 'no fake number when the API is unreachable');
   });
 
+  test('compares versions part by part, ignoring the build; anything unreadable is null', () {
+    expect(compareVersions('0.1.10', '0.1.9'), 1);
+    expect(compareVersions('0.1.3', '0.1.4'), -1);
+    expect(compareVersions('0.1.4+6', '0.1.4'), 0);
+    expect(compareVersions('0.2', '0.2.0'), 0);
+    expect(compareVersions('1.0.0', '0.9.9'), 1);
+    expect(compareVersions('0.1.4', ''), isNull);
+    expect(compareVersions('v0.1', '0.1'), isNull);
+  });
+
+  test("reads each app's minimum version; older servers and odd values ask for no update", () {
+    final c = AppConfig.fromJson({
+      'apps': {
+        'passenger': {'minVersion': ' 0.1.4 ', 'storeUrl': 'https://play.google.com/store/apps/details?id=com.tamiltaxi.passenger'},
+        'driver': {'minVersion': 5},
+      },
+    });
+    expect(c.releaseOf(PushApp.passenger).minVersion, '0.1.4');
+    expect(c.releaseOf(PushApp.passenger).requiresUpdate('0.1.3'), isTrue);
+    expect(c.releaseOf(PushApp.passenger).requiresUpdate('0.1.4'), isFalse);
+    expect(c.releaseOf(PushApp.passenger).requiresUpdate('0.2.0'), isFalse);
+    expect(c.releaseOf(PushApp.driver).requiresUpdate('0.0.1'), isFalse, reason: 'a minimum that is not text');
+    expect(AppConfig.fromJson(const {}).releaseOf(PushApp.driver).requiresUpdate('0.0.1'), isFalse);
+    expect(AppConfig.fallback.releaseOf(PushApp.passenger).requiresUpdate('0.0.1'), isFalse, reason: 'API unreachable');
+    expect(const AppRelease(minVersion: '0.1.4').requiresUpdate('unknown'), isFalse);
+  });
+
+  test("an update is required only for this app, below its minimum, with the Play listing as the default link", () async {
+    Future<AppRelease?> required(InstalledApp? installed, AppConfig config) async {
+      final container = ProviderContainer(overrides: [
+        installedAppProvider.overrideWithValue(installed),
+        appConfigProvider.overrideWith((ref) => config),
+      ]);
+      await container.read(appConfigProvider.future);
+      final update = container.read(requiredUpdateProvider);
+      container.dispose();
+      return update;
+    }
+
+    const config = AppConfig(supportPhone: '', driverRelease: AppRelease(minVersion: '0.1.5'));
+    const old = InstalledApp(app: PushApp.driver, version: '0.1.4', packageName: 'com.tamiltaxi.driver');
+    final update = await required(old, config);
+    expect(update?.minVersion, '0.1.5');
+    expect(update?.storeUrl, 'https://play.google.com/store/apps/details?id=com.tamiltaxi.driver');
+    expect(await required(const InstalledApp(app: PushApp.driver, version: '0.1.5'), config), isNull);
+    expect(await required(const InstalledApp(app: PushApp.passenger, version: '0.1.0'), config), isNull,
+        reason: "the driver's minimum is not the rider's");
+    expect(await required(null, config), isNull, reason: 'mock mode: no installed version, no check');
+    const linked = AppConfig(supportPhone: '', driverRelease: AppRelease(minVersion: '0.1.5', storeUrl: 'https://x.test'));
+    expect((await required(old, linked))?.storeUrl, 'https://x.test');
+  });
+
   testWidgets('a failed app config or city list is fetched again, not kept for the session', (tester) async {
     final calls = <String, int>{};
     SharedPreferences.setMockInitialValues({});
