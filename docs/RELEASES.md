@@ -398,7 +398,9 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `90480cc` (API and admin).
+Staging runs `90480cc` (API) and `fea4cf8` (admin).
+
+### 13 Dec 2026 (second) · admin at `fea4cf8`
 
 - **Settings in tabs by use case (admin):** Fares & fees, Dispatch, Trips, Drivers, Safety & support and Apps, each
   its own page using the whole window. Each section shows its explanation beside its fields (two or three columns);
@@ -406,6 +408,8 @@ Staging runs `90480cc` (API and admin).
   moving / Long trips). "Rides for later: search from" (`scheduledDispatchLeadMin`) gets a place under Dispatch (it
   was under "Other"). Find a setting searches every tab; leaving a page with unsaved edits asks first; old
   `?section=` links open the right tab.
+- Admin only, no API change. Checked: healthy, `/login` 200, every Settings tab and an old `?section=` link redirect
+  to sign-in when signed out, no errors. Full record in [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 13 Dec 2026 · API and admin at `90480cc`
 

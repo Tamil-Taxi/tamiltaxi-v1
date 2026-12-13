@@ -3109,6 +3109,15 @@ laptop's IP allowed, then removed. Checked: both healthy, `/health` 200 on both 
 Play links and no minimum, `GET /v1/admin/settings` 401 without a token, 112 users and 48 trips as before, no errors
 in the logs. No sign-in code was sent and no trips were booked.
 
+**Deployed 13 Dec 2026 (second):** admin only at `fea4cf8` (`90480cc..fea4cf8`; API unchanged): Settings in tabs by
+use case, full width (see "Settings" in 6b). No package, Dockerfile or compose change: slim release
+`releases/fea4cf8` (2.8 MB, the standalone admin over the running image). Backup `/opt/tamiltaxi/backups/20261213-fea4cf8`
+(database dump, compose files, Caddyfile, `.env`; files 600); rollback image `tamiltaxi-admin:rollback-20261213-90480cc`
+(tag it back to `:local`, then `up -d --no-build admin`). `DEPLOYED_REVISION` now `90480cc (api), fea4cf8 (admin)`.
+SSH from this laptop's IP allowed, then removed. Checked: admin healthy, `/login` 200, `/settings`, the five other
+Settings tabs and `/settings?section=dispatch-eta` 307 to sign-in when signed out, API `/health` 200, no errors in
+the logs.
+
 - **Slow upload (mobile data, ~100 KB/s):** when no `package.json`, `package-lock.json`, Dockerfile or migration changed
   since the deployed build, ship only the build outputs (~3 MB instead of ~450 MB): copy `apps/api/dist`,
   `apps/api/prisma` and `apps/api/src/generated` out of the new API image and `/app/apps/admin` out of the new admin
