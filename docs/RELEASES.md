@@ -41,6 +41,10 @@ pre-releases on GitHub.
 - **Home opens where you are:** the map no longer starts in another city (Virudhunagar) and slides to the rider.
   The app keeps the last located point on the phone and opens Home there; on a first start it uses the first
   service city. The phone's first GPS fix moves the map at once, without waiting for the address.
+- **Update needed (S-09):** when this version is older than the rider app's minimum (admin Settings › Apps), the app
+  shows only "Tamil Taxi needs to be updated" with the logo, the version on the phone and **Update now** (opens the
+  Google Play listing), checked at start-up. The version is read from the installed build, so it can't drift.
+  Versions before this one can't show the screen and keep working.
 
 ### 0.1.3 (code 4) · 14 Nov 2026
 

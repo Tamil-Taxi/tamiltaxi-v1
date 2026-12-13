@@ -61,6 +61,7 @@ import '../states/s06_empty_activity_screen.dart';
 import '../states/s07_loading_skeletons.dart';
 import '../states/s07b_activity_skeleton.dart';
 import '../states/s08_service_unavailable_screen.dart';
+import '../states/s09_update_required_screen.dart';
 
 /// Whether a frame can be reached in the normal app flow.
 enum GalleryTag {
@@ -166,6 +167,8 @@ final List<GalleryEntry> galleryEntries = [
   _e('S-07a', 'Loading · Home sheet skeleton', _p7, (_) => const S07aHomeSkeletonScreen(showcase: true)),
   _e('S-07b', 'Loading · Activity skeleton', _p7, (_) => const S07bActivitySkeletonScreen(showcase: true)),
   _e('S-08', 'Service not available', _p7, (_) => const S08ServiceUnavailableScreen(showcase: true)),
+  _e('S-09', 'Update needed', _p7,
+      (_) => const S09UpdateRequiredScreen(release: AppRelease(minVersion: '0.1.4'), showcase: true)),
 ];
 
 /// Looks up a frame by its ID ("P-10"); null when unknown.

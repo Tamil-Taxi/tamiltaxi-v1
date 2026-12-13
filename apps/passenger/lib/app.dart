@@ -9,6 +9,7 @@ import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
 import 'common/trip_routes.dart';
 import 'features/ride/p18_share_trip_sheet.dart';
 import 'features/ride/safety_check_sheet.dart';
+import 'features/states/s09_update_required_screen.dart';
 import 'router/app_router.dart';
 import 'router/routes.dart';
 import 'state/app_notice.dart';
@@ -181,12 +182,15 @@ class _TtPassengerAppState extends ConsumerState<TtPassengerApp> {
     ref.listen(appNoticeProvider, (_, next) {
       if (next != null) _showNotice(next);
     });
+    final update = ref.watch(requiredUpdateProvider);
     return MaterialApp.router(
       title: 'Tamil Taxi',
       debugShowCheckedModeBanner: false,
       theme: TtTheme.light(),
       themeMode: ThemeMode.light,
       routerConfig: _router,
+      // Older than the minimum version (admin Settings › Apps): S-09 instead of every screen, until it is updated.
+      builder: (context, child) => update == null ? child ?? const SizedBox.shrink() : S09UpdateRequiredScreen(release: update),
     );
   }
 }
