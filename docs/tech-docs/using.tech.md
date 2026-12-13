@@ -402,9 +402,9 @@ Never commit real `.env` files.
     RC: PETROL, DIESEL, CNG, LPG, ELECTRIC, bi-fuel PETROL_CNG / PETROL_LPG, HYBRID = petrol + electric (migration
     `20261213140000_bi_fuel`), colour, plate: one record per plate) is kept apart from the driver, with its own
     `ownerId` (the driver who owns it; the owner is separate from who drives it so others, a fleet, can own vehicles
-    later). `Driver.vehicleId` is the vehicle they drive now (one driver per vehicle); its kind, model, colour and
-    plate are still copied onto the driver row, which dispatch and trip payloads read, and `saveDriverVehicle()` writes
-    both. Same plate: the vehicle changes in place. A new plate (driver or admin) is another vehicle: the driver moves
+    later). `Driver.vehicleId` is the vehicle they drive now (one driver per vehicle); its kind, name (`vehicleName()`:
+    make and model, "Honda Activa 6G"), colour and plate are still copied onto the driver row, which dispatch, trip
+    payloads and the riders' app read, and `saveDriverVehicle()` writes both. Same plate: the vehicle changes in place. A new plate (driver or admin) is another vehicle: the driver moves
     to the record with that plate (new, or one nobody drives now, which becomes theirs, e.g. a bought bike) and the
     one they leave stays theirs on record. `POST /drivers` and `PATCH /drivers/me` also take `vehicleMake` (2–40),
     `vehicleYear` (1980 to next year), `vehicleFuel` and `dateOfBirth` (`YYYY-MM-DD`, 18 to 100 years old, stored on

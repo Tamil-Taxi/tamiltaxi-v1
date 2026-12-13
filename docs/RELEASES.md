@@ -402,6 +402,8 @@ Staging runs `63966ae` (API) and `fea4cf8` (admin).
 - **Vehicles for the admin panel (API):** a driver's page gets the vehicle they drive and the ones they drove
   before; a new vehicles list (search by plate, make, model or name; filter by type, fuel, driven or not); support
   can fix a driver's make, year, fuel, gender and date of birth.
+- **Make and model together for riders (API):** a vehicle saved with its make (driver app 0.1.6) shows riders and
+  the drivers list as "Maruti Suzuki Wagon R", not just "Wagon R".
 
 ### 13 Dec 2026 (third) · API at `63966ae`
 

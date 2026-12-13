@@ -316,6 +316,8 @@ describe('Tamil Taxi features (e2e)', () => {
 
       const page = (await http.get(`/v1/admin/drivers/${d.driverId}`).set(admin).expect(200)).body;
       expect(page.vehicle).toMatchObject({ plate, make: 'Piaggio', model: 'Ape City', fuel: 'CNG' });
+      // Riders and the drivers list read the make and model together from the driver row.
+      expect(page.vehicleModel).toBe('Piaggio Ape City');
       expect(page.pastVehicles.map((v: { plate: string }) => v.plate)).toEqual([d.plate]);
       expect(page.ownedVehicles).toBeUndefined();
 

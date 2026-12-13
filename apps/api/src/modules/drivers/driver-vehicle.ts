@@ -17,10 +17,21 @@ export interface VehicleFields {
 }
 
 /**
+ * The name riders and admins read: "Honda Activa 6G" (make and model; the make not twice, as in models typed before
+ * driver app 0.1.6 like "Honda Activa").
+ */
+export function vehicleName(make: string | null | undefined, model: string): string {
+  const m = make?.trim() ?? '';
+  if (!m || model.toLowerCase().startsWith(m.toLowerCase())) return model;
+  return model ? `${m} ${model}` : m;
+}
+
+/**
  * Saves [driverId]'s vehicle (call inside a transaction). Same plate: their vehicle changes in place. A new plate is
  * another vehicle: the driver moves to the vehicle with that plate (a new record, or one nobody drives now, which
  * becomes theirs) and the one they leave stays on record, still theirs. Someone else's current plate → 409. Copies
- * kind, model, colour and plate onto the driver row, which dispatch and trip payloads read.
+ * kind, the name ([vehicleName]: make and model), colour and plate onto the driver row, which dispatch and trip
+ * payloads read.
  */
 export async function saveDriverVehicle(tx: Prisma.TransactionClient, driverId: string, fields: VehicleFields): Promise<void> {
   const driver = await tx.driver.findUniqueOrThrow({
@@ -53,6 +64,6 @@ export async function saveDriverVehicle(tx: Prisma.TransactionClient, driverId: 
   }
   await tx.driver.update({
     where: { id: driverId },
-    data: { vehicleKind: details.kind, vehicleModel: details.model, vehicleColor: details.color, plate },
+    data: { vehicleKind: details.kind, vehicleModel: vehicleName(details.make, details.model), vehicleColor: details.color, plate },
   });
 }
