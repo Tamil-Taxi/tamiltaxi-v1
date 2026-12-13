@@ -20,6 +20,14 @@ ARG NEXT_PUBLIC_GOOGLE_MAP_ID=
 ENV NEXT_PUBLIC_GOOGLE_MAP_ID=${NEXT_PUBLIC_GOOGLE_MAP_ID}
 ARG NEXT_PUBLIC_GOOGLE_MAP_ID_NO_PLACES=
 ENV NEXT_PUBLIC_GOOGLE_MAP_ID_NO_PLACES=${NEXT_PUBLIC_GOOGLE_MAP_ID_NO_PLACES}
+# Staging builds pass REQUIRE_MAP_IDS=1: without the key and both Map IDs the admin maps lose their style, city
+# boundaries and Places switch (13 Dec 2026). Local and contributor builds leave it empty.
+ARG REQUIRE_MAP_IDS=
+RUN [ "$REQUIRE_MAP_IDS" != "1" ] || { \
+      [ -n "$NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY" ] && [ -n "$NEXT_PUBLIC_GOOGLE_MAP_ID" ] && \
+      [ -n "$NEXT_PUBLIC_GOOGLE_MAP_ID_NO_PLACES" ]; } || { \
+      echo "REQUIRE_MAP_IDS=1 but the Maps key or a Map ID is empty: source .env and apps/admin/.env.local, then rebuild" >&2; \
+      exit 1; }
 COPY apps/admin apps/admin
 WORKDIR /repo/apps/admin
 RUN npx next build

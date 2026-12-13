@@ -446,6 +446,9 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `ed8df2f` (API and admin; the admin rebuilt with the Map IDs).
 
+- Admin build: staging builds pass `REQUIRE_MAP_IDS=1` and stop at once if the Google Maps key or a Map ID is
+  missing, so a deploy can't silently drop the admin maps' style, city boundaries and Places switch again.
+
 ### 13 Dec 2026 (seventh) · admin at `ed8df2f`, rebuilt with the Map IDs
 
 Release: `staging-2026-12-13.7` at `ed8df2f`
