@@ -5,12 +5,13 @@ import Link from "next/link";
 import { ListFilters } from "@/components/common/list-filters";
 import { EmptyState, PageHeader } from "@/components/common/page";
 import { Pager } from "@/components/common/pager";
+import { PhoneReveal } from "@/components/common/phone-reveal";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { adminApi } from "@/lib/api";
-import { formatCount, formatDate, formatPhone, initials } from "@/lib/format";
+import { formatCount, formatDate, initials } from "@/lib/format";
 import { param, pageSizeParam, parsePage, parsePageSize } from "@/lib/paging";
 
 export const metadata: Metadata = { title: "Riders" };
@@ -82,7 +83,7 @@ export default async function PassengersPage({ searchParams }: PageProps<"/passe
             </TableHeader>
             <TableBody>
               {data.items.map((u) => (
-                <TableRow key={u.id} className="relative">
+                <TableRow key={u.id} className="group/row relative">
                   <TableCell className="pl-4">
                     <Link
                       href={`/users/${u.id}`}
@@ -105,7 +106,9 @@ export default async function PassengersPage({ searchParams }: PageProps<"/passe
                       </span>
                     </Link>
                   </TableCell>
-                  <TableCell className="tabular-nums text-navy-700">{formatPhone(u.phone)}</TableCell>
+                  <TableCell className="text-navy-700">
+                    <PhoneReveal phone={u.phone} />
+                  </TableCell>
                   <TableCell className="text-navy-700">{u.email ?? "–"}</TableCell>
                   <TableCell className="text-right font-medium tabular-nums">{formatCount(u._count.trips)}</TableCell>
                   <TableCell>

@@ -448,6 +448,8 @@ Staging runs `a6cca1f` (API) and `a6f7f24` (admin).
 
 - API: `GET /admin/drivers/:id/earnings?period=today|week|month`, a driver's earnings as their app shows them, for the
   admin driver page's Earnings tab.
+- Admin: All drivers, Riders and All accounts show only a phone's last 4 digits, with an eye button on the hovered
+  row for the full number; the drivers list shows initials instead of photos (no storage reads for a list page).
 
 ### 13 Dec 2026 (fifth) · API at `a6cca1f`
 

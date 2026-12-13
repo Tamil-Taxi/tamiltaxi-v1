@@ -6,13 +6,14 @@ import { LinkTabs } from "@/components/common/link-tabs";
 import { ListFilters } from "@/components/common/list-filters";
 import { EmptyState, PageHeader } from "@/components/common/page";
 import { Pager } from "@/components/common/pager";
+import { PhoneReveal } from "@/components/common/phone-reveal";
 import { PlateBadge, StatusBadge } from "@/components/common/status";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ApiError, adminApi } from "@/lib/api";
-import { formatCount, formatDate, formatPhone, humanize, initials } from "@/lib/format";
+import { formatCount, formatDate, humanize, initials } from "@/lib/format";
 import { param, pageSizeParam, parsePage, parsePageSize, withQuery } from "@/lib/paging";
 import { ROLES, type AdminUser, type Paged, type Role } from "@/lib/types";
 
@@ -92,7 +93,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/users">) {
             </TableHeader>
             <TableBody>
               {data.items.map((u) => (
-                <TableRow key={u.id} className="relative">
+                <TableRow key={u.id} className="group/row relative">
                   <TableCell className="pl-4">
                     <Link
                       href={u.driver ? `/drivers/${u.driver.id}` : `/users/${u.id}`}
@@ -111,7 +112,9 @@ export default async function UsersPage({ searchParams }: PageProps<"/users">) {
                       </span>
                     </Link>
                   </TableCell>
-                  <TableCell className="tabular-nums text-navy-700">{formatPhone(u.phone)}</TableCell>
+                  <TableCell className="text-navy-700">
+                    <PhoneReveal phone={u.phone} />
+                  </TableCell>
                   <TableCell>
                     <Badge variant="outline">{humanize(u.role)}</Badge>
                   </TableCell>

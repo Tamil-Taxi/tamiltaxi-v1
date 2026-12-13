@@ -9,6 +9,7 @@ import {
   formatDate,
   formatInr,
   formatPhone,
+  maskPhone,
   fuelLabel,
   genderLabel,
   humanize,
@@ -54,6 +55,14 @@ describe("other formatters", () => {
     expect(formatPhone(null)).toBe("–");
     expect(formatPhone("deleted:ckxyz")).toBe("Deleted account");
     expect(displayName({ name: null, phone: "deleted:ckxyz" })).toBe("Deleted account");
+  });
+
+  it("masks a phone number down to its last 4 digits", () => {
+    expect(maskPhone("+919894066123")).toBe("+91 ••••• •6123");
+    expect(maskPhone("98765432")).toBe("••••5432");
+    expect(maskPhone("123")).toBe("123");
+    expect(maskPhone(null)).toBe("–");
+    expect(maskPhone("deleted:ckxyz")).toBe("Deleted account");
   });
 
   it("formats dates in IST", () => {

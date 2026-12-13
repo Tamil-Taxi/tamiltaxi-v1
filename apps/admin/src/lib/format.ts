@@ -98,6 +98,14 @@ export function formatPhone(phone: string | null | undefined): string {
   return m ? `+91 ${m[1]} ${m[2]}` : phone;
 }
 
+/** Only the last 4 digits, for lists seen over a shoulder: "+91 ••••• •6123" (the full number one tap away). */
+export function maskPhone(phone: string | null | undefined): string {
+  if (!phone || phone.startsWith("deleted:")) return formatPhone(phone);
+  const m = /^\+91(\d{6})(\d{4})$/.exec(phone);
+  if (m) return `+91 ••••• •${m[2]}`;
+  return phone.length > 4 ? `${"•".repeat(phone.length - 4)}${phone.slice(-4)}` : phone;
+}
+
 /** Last 8 characters of a cuid, upper-cased: good enough to tell trips apart in a table. */
 export function shortId(id: string): string {
   return id.slice(-8).toUpperCase();

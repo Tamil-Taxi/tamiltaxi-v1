@@ -1,12 +1,12 @@
 import { BanIcon, StarIcon } from "lucide-react";
 import Link from "next/link";
 
+import { PhoneReveal } from "@/components/common/phone-reveal";
 import { KycProgress, OnlineDot, PlateBadge, StatusBadge } from "@/components/common/status";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { docFileHref } from "@/lib/api";
-import { displayName, formatCount, formatDate, formatPhone, initials, kycProgress, vehicleLabel } from "@/lib/format";
+import { displayName, formatCount, formatDate, initials, kycProgress, vehicleLabel } from "@/lib/format";
 import type { DriverListItem } from "@/lib/types";
 
 /** Paused for too many cancellations right now. */
@@ -16,7 +16,8 @@ function isPausedNow(until: string | null | undefined): boolean {
 
 /**
  * The drivers table of All drivers and a city's Drivers tab: one row per driver, linking to their page.
- * [cityNames]: a City column (id → name).
+ * [cityNames]: a City column (id → name). Initials instead of photos (each photo is a storage read) and only the last
+ * 4 digits of the phone, the full number on hover.
  */
 export function DriversTable({
   items,
@@ -45,14 +46,13 @@ export function DriversTable({
             const kyc = kycProgress(d.documents, d.user.identityStatus ?? "NOT_STARTED");
             const isPaused = isPausedNow(d.blockedUntil);
             return (
-              <TableRow key={d.id} className="relative">
+              <TableRow key={d.id} className="group/row relative">
                 <TableCell className="pl-4">
                   <Link
                     href={`/drivers/${d.id}`}
                     className="flex items-center gap-2.5 font-medium text-navy-900 after:absolute after:inset-0 hover:text-coral-600"
                   >
                     <Avatar className="size-8">
-                      {d.photoFile && <AvatarImage src={docFileHref(d.photoFile)} alt="" className="object-cover" />}
                       <AvatarFallback className="bg-coral-50 text-xs font-semibold text-coral-600">{initials(d.user.name)}</AvatarFallback>
                     </Avatar>
                     <span className="min-w-0">
@@ -77,7 +77,9 @@ export function DriversTable({
                     </span>
                   </Link>
                 </TableCell>
-                <TableCell className="text-navy-700 tabular-nums">{formatPhone(d.user.phone)}</TableCell>
+                <TableCell className="text-navy-700">
+                  <PhoneReveal phone={d.user.phone} />
+                </TableCell>
                 <TableCell>
                   <span className="flex flex-col items-start gap-1">
                     <span className="text-xs text-muted-foreground">

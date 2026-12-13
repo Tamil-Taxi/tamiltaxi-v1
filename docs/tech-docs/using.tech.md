@@ -1164,6 +1164,10 @@ loaded, or if it can't be made, it falls back to a Google Maps link to the vehic
   then up to 5 drivers (name, phone ignoring spaces and +91, plate), accounts without a driver profile and trips (the
   `#E0TVH8TX` short id, a full id, pickup or drop) from `GET /v1/admin/search?q=` (≥ 2 chars) through the
   `/api/search` route handler. Arrow keys + Enter, results debounced 200 ms. Items built in `lib/palette.ts`.
+- **Phones and photos in lists (13 Dec 2026):** All drivers (and a city's Drivers tab), Riders and All accounts show
+  only a phone's last 4 digits (`+91 ••••• •6123`, `maskPhone()`); an eye button on the hovered row (always on touch
+  screens) shows the full number (`PhoneReveal`). The drivers table shows initials, not profile photos, so a list
+  page costs no storage reads; photos stay on the driver page and in Approvals.
 - **Driver and rider pages kept apart (9 Nov 2026; first linked by tabs, 1 Oct 2026, `src/components/people/`):** the
   driver page `/drivers/[id]` shows only the driving side and the rider page `/users/[id]` only the riding side, with
   no tabs or links between them, even when one phone number is both. The rider page has no Driver profile card, no
