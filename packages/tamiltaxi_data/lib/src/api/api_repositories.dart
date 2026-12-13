@@ -435,9 +435,18 @@ class ApiDriverRepository implements DriverRepository {
             'plate': profile.plate,
             'upiId': profile.upiId,
             'cityId': ?profile.cityId,
+            ..._vehicleDetails(profile),
           }),
         ),
       );
+
+  /// Driver app 0.1.6's details, sent once given (never cleared: older servers ignore them).
+  static Map<String, Object> _vehicleDetails(DriverProfile p) => {
+        'vehicleMake': ?p.vehicleMake,
+        'vehicleYear': ?p.vehicleYear,
+        if (p.vehicleFuel case final fuel?) 'vehicleFuel': enumToApi(fuel),
+        if (p.dateOfBirth case final day?) 'dateOfBirth': dayToApi(day),
+      };
 
   @override
   Future<DriverProfile> register(
@@ -455,6 +464,7 @@ class ApiDriverRepository implements DriverRepository {
         'plate': profile.plate,
         'upiId': profile.upiId,
         'cityId': ?profile.cityId,
+        ..._vehicleDetails(profile),
       }),
     );
     // 201 for a new driver; 200 with the same driver and a fresh token when the first answer was lost and the

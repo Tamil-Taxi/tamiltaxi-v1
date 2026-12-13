@@ -7,6 +7,7 @@ import '../models/people.dart';
 import '../models/place.dart';
 import '../models/trip.dart';
 import '../models/vehicle.dart';
+import '../models/vehicle_details.dart';
 import '../ride_modes.dart';
 import '../seed.dart';
 import 'service_cities.dart';
@@ -122,9 +123,23 @@ FareQuote quoteFromJson(Json j) => FareQuote(
       extraTimeCharge: _i(j['extraTimeCharge']),
     );
 
-/// A driver (`Driver` with its `user`).
+/// "1990-05-20" or "1990-05-20T00:00:00.000Z" → that day (a date with no time zone); null otherwise.
+DateTime? dayFromApi(Object? raw) {
+  if (raw is! String || raw.length < 10) return null;
+  final d = DateTime.tryParse(raw.substring(0, 10));
+  return d == null ? null : DateTime(d.year, d.month, d.day);
+}
+
+/// [day] as the API takes a date: "1990-05-20".
+String dayToApi(DateTime day) =>
+    '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+
+/// A driver (`Driver` with its `user`, and from API 13 Dec 2026 its `vehicle`).
 DriverProfile driverFromJson(Json j) {
   final user = (j['user'] as Map?)?.cast<String, dynamic>() ?? const {};
+  final vehicle = (j['vehicle'] as Map?)?.cast<String, dynamic>() ?? const {};
+  final make = vehicle['make'];
+  final year = vehicle['year'];
   return DriverProfile(
     id: _s(j['id']),
     name: _s(user['name'], 'Tamil Taxi driver'),
@@ -142,6 +157,10 @@ DriverProfile driverFromJson(Json j) {
     hasPendingPhoto: j['pendingPhotoFile'] is String,
     photoRejectReason: j['photoRejectReason'] as String?,
     cityId: j['cityId'] as String?,
+    vehicleMake: make is String && make.isNotEmpty ? make : null,
+    vehicleYear: year is num ? year.toInt() : null,
+    vehicleFuel: _enumOrNull(FuelType.values, vehicle['fuel']),
+    dateOfBirth: dayFromApi(user['dateOfBirth']),
   );
 }
 

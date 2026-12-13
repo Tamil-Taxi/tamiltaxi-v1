@@ -202,6 +202,27 @@ void main() {
     expect(driverFromJson({'id': 'd2', 'vehicleKind': 'BIKE', 'user': {}}).photoPath, isNull);
   });
 
+  test('driver details of driver app 0.1.6: make, year and fuel from the vehicle, the date of birth as a day', () {
+    final d = driverFromJson({
+      'id': 'd1',
+      'vehicleKind': 'CAB',
+      'vehicleModel': 'Wagon R',
+      'vehicle': {'make': 'Maruti Suzuki', 'model': 'Wagon R', 'year': 2021, 'fuel': 'PETROL_CNG'},
+      'user': {'name': 'Karthik S', 'dateOfBirth': '1990-05-20T00:00:00.000Z'},
+    });
+    expect(d.vehicleMake, 'Maruti Suzuki');
+    expect(d.vehicleYear, 2021);
+    expect(d.vehicleFuel, FuelType.petrolCng);
+    expect(d.dateOfBirth, DateTime(1990, 5, 20));
+    expect(d.vehicleTitle, 'Maruti Suzuki Wagon R');
+    expect(d.isMissingDetails, isFalse);
+    // Signed up before 0.1.6 (or an older server): nothing given yet.
+    final old = driverFromJson({'id': 'd2', 'vehicleKind': 'BIKE', 'vehicleModel': 'Honda Activa', 'user': {}});
+    expect((old.vehicleMake, old.vehicleYear, old.vehicleFuel, old.dateOfBirth), (null, null, null, null));
+    expect(old.isMissingDetails, isTrue);
+    expect(dayToApi(DateTime(1990, 5, 2)), '1990-05-02');
+  });
+
   test('cancel codes: API names round-trip; a cancelled update says who and why', () {
     for (final c in CancelCode.values) {
       expect(CancelCode.fromApi(c.api), c);

@@ -8,6 +8,8 @@ export 'src/api/api_config.dart';
 export 'src/api/api_mappers.dart'
     show
         apiPhone,
+        dayFromApi,
+        dayToApi,
         parcelFromJson,
         enumToApi,
         knownVehicleKind,
@@ -46,6 +48,7 @@ export 'src/models/people.dart';
 export 'src/models/place.dart';
 export 'src/models/trip.dart';
 export 'src/models/vehicle.dart';
+export 'src/models/vehicle_details.dart';
 export 'src/pricing.dart';
 export 'src/rate_card.dart';
 export 'src/providers.dart';

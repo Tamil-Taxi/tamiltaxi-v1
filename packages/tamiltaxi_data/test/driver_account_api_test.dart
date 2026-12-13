@@ -72,4 +72,36 @@ void main() {
     expect(api.session.token, 'fresh');
     expect(repo.isLoggedIn, isTrue);
   });
+
+  test('sign-up and profile saves send make, year, fuel and date of birth once given', () async {
+    final bodies = <String, Map<String, dynamic>>{};
+    final client = MockClient((req) async {
+      if (req.method != 'GET') bodies['${req.method} ${req.url.path}'] = jsonDecode(req.body) as Map<String, dynamic>;
+      if (req.method == 'POST' && req.url.path == '/v1/drivers') {
+        return http.Response('{"driver":{"id":"d9"},"accessToken":"fresh"}', 201, headers: {'content-type': 'application/json'});
+      }
+      return http.Response('{"id":"d9","user":{"name":"Anbu"},"vehicleKind":"CAB","plate":"TN 37 AB 4521"}', 200,
+          headers: {'content-type': 'application/json'});
+    });
+    SharedPreferences.setMockInitialValues({'tamiltaxi.accessToken': 'phone-only'});
+    final api = ApiClient(baseUrl: 'http://api.test/v1', session: await ApiSession.load(), client: client);
+    final repo = ApiDriverRepository(api);
+    final profile = DriverProfile(
+        id: '', name: 'Anbu', phone: '+919843012345', vehicleKind: VehicleKind.cab, vehicleModel: 'Wagon R',
+        vehicleColor: 'White', plate: 'TN 37 AB 4521', rating: 5, rides: 0, upiId: 'anbu@okaxis',
+        vehicleMake: 'Maruti Suzuki', vehicleYear: 2021, vehicleFuel: FuelType.petrolCng, dateOfBirth: DateTime(1990, 5, 20));
+    await repo.register(profile, WorkType.rides);
+    expect(bodies['POST /v1/drivers'], containsPair('vehicleFuel', 'PETROL_CNG'));
+    expect(bodies['POST /v1/drivers'], containsPair('dateOfBirth', '1990-05-20'));
+    expect(bodies['POST /v1/drivers'], containsPair('vehicleMake', 'Maruti Suzuki'));
+    expect(bodies['POST /v1/drivers'], containsPair('vehicleYear', 2021));
+    // Not given yet (signed up before 0.1.6): left out, not sent as null.
+    await repo.updateProfile(const DriverProfile(
+        id: 'd9', name: 'Anbu', phone: '+919843012345', vehicleKind: VehicleKind.cab, vehicleModel: 'Wagon R',
+        vehicleColor: 'White', plate: 'TN 37 AB 4521', rating: 5, rides: 0, upiId: 'anbu@okaxis'));
+    final patch = bodies['PATCH /v1/drivers/me']!;
+    for (final key in ['vehicleMake', 'vehicleYear', 'vehicleFuel', 'dateOfBirth']) {
+      expect(patch.containsKey(key), isFalse, reason: key);
+    }
+  });
 }
