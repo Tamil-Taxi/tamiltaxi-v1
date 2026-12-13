@@ -32,9 +32,11 @@ Must fix, or the upload or review fails:
    release › App integrity, then:
    - add it (and the upload key's SHA-1) to the Android restriction of the Google Maps key, or maps stay blank in
      installs from Play;
-3. **Privacy policy.** `apps/web/src/lib/legal.ts` must name who sends sign-in codes (StartMessaging, by SMS,
-   since 3 Dec 2026) and mention reminder and offer notifications. Fix both and redeploy the website before you
-   fill in Data safety; the two must agree.
+   - update the app hash in both WATX WhatsApp templates (`using.tech.md`, "WhatsApp autofill"), or code autofill
+     from WhatsApp stops working.
+3. **Privacy policy.** `apps/web/src/lib/legal.ts` must name who sends sign-in codes (WATX on WhatsApp, and
+   StartMessaging by SMS as the backup, since 9 Dec 2026) and mention reminder and offer notifications. Fix both and
+   redeploy the website before you fill in Data safety; the two must agree.
 4. **Support mailbox.** `support@tamiltaxi.co.in` is the public contact on the listing, the website and the apps.
    It must exist and be read.
 5. **Plain HTTP exception: done (16 Oct 2026).** Release builds of both apps allow HTTPS only.

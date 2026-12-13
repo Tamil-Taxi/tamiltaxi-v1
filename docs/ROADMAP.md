@@ -351,10 +351,11 @@ Since 9 Dec 2026 the API sends login codes on WhatsApp first (SMS only as the ba
 0.1.3 / driver 0.1.4. Main's next releases (rider 0.1.4, driver 0.1.5) still say "OTP by SMS" and only fill codes in
 from SMS (`packages/tamiltaxi_sms_otp`). Before those uploads:
 
-- [ ] P-03 / P-04 and D-03 / D-03b: "WhatsApp number" and "OTP on WhatsApp" again
-- [ ] Bring back the WhatsApp autofill (`packages/tamiltaxi_whatsapp_otp`, in git before `d9f9446`); keep the SMS
-  one too for the backup
-- [ ] Privacy text (website and both apps' legal screens): name WATX for codes on WhatsApp next to StartMessaging
+- [x] P-03 / P-04 and D-03 / D-03b: "WhatsApp number" and "OTP on WhatsApp" again (13 Dec 2026)
+- [x] Bring back the WhatsApp autofill (`packages/tamiltaxi_whatsapp_otp`, in git before `d9f9446`); keep the SMS
+  one too for the backup (13 Dec 2026)
+- [x] Privacy text (website and both apps' legal screens): name WATX for codes on WhatsApp next to StartMessaging
+  (13 Dec 2026)
 
 ### Cost plan: self-hosted routing and the P-10 ETA change
 

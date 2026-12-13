@@ -30,11 +30,11 @@ pre-releases on GitHub.
 
 ### Next release: 0.1.4 (code 5)
 
-- **Login codes by SMS:** P-03 asks for your mobile number (was "WhatsApp number") and says the 6-digit OTP comes by
-  SMS; P-04 says "We sent a 6-digit OTP by SMS" and Resend "OTP resent by SMS". When the SMS arrives, Android asks
-  "Allow Tamil Taxi to read this message?" and one tap fills the code and signs in (Google's SMS User Consent, no SMS
-  permission; plugin `packages/tamiltaxi_sms_otp`, was `tamiltaxi_whatsapp_otp`). The privacy text names
-  StartMessaging for sign-in codes instead of WATX.
+- **Login codes by SMS, as the backup:** codes still come on WhatsApp (P-03 "WhatsApp number", P-04 "OTP on
+  WhatsApp", filled in from WhatsApp as before). When WhatsApp can't take a code and it comes by SMS instead, Android
+  asks "Allow Tamil Taxi to read this message?" and one tap fills the code and signs in (Google's SMS User Consent, no
+  SMS permission; new plugin `packages/tamiltaxi_sms_otp` next to `tamiltaxi_whatsapp_otp`). The privacy text names
+  StartMessaging for those SMS next to WATX (dated 13 December 2026).
 - **Support's replies:** My tickets (Help & support) shows support's message under a ticket ("Reply: …") and in full
   when it is opened ("Reply from Tamil Taxi"). Tapping the reply's notification opens Help & support (not during a
   trip). Older versions get the notification but don't show the reply on the ticket.
@@ -159,11 +159,11 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ### Next release: 0.1.5 (code 7)
 
-- **Login codes by SMS:** D-03 asks for your mobile number (was "WhatsApp number"; logging in: "your registered mobile number") and says the 6-digit OTP comes by
-  SMS; D-03b says "We sent a 6-digit OTP by SMS" and Resend "OTP resent by SMS". When the SMS arrives, Android asks
-  "Allow Tamil Taxi Driver to read this message?" and one tap fills the code and signs in (Google's SMS User Consent, no SMS
-  permission; plugin `packages/tamiltaxi_sms_otp`, was `tamiltaxi_whatsapp_otp`). The privacy text names
-  StartMessaging for sign-in codes instead of WATX.
+- **Login codes by SMS, as the backup:** codes still come on WhatsApp (D-03 "WhatsApp number", D-03b "OTP on
+  WhatsApp", filled in from WhatsApp as before). When WhatsApp can't take a code and it comes by SMS instead, Android
+  asks "Allow Tamil Taxi Driver to read this message?" and one tap fills the code and signs in (Google's SMS User
+  Consent, no SMS permission; new plugin `packages/tamiltaxi_sms_otp` next to `tamiltaxi_whatsapp_otp`). The privacy
+  text names StartMessaging for those SMS next to WATX (dated 13 December 2026).
 - **Support's replies:** My tickets (Account › Help & support) shows support's message under a ticket ("Reply: …")
   and in full when it is opened ("Reply from Tamil Taxi"). Tapping the reply's notification opens Help & support (not
   during a job). Older versions get the notification but don't show the reply on the ticket.
@@ -342,8 +342,8 @@ so it has no versions: changes wait here until the next push.
   Rider app and Driver app (to each Google Play listing) and Contribute, stacked on phones. A Contribute band lower on
   the home page, a Contribute link in the top bar and a Contributors link in the footer.
 - The "Coimbatore" badges are gone from the hero and the footer; the top bar still names the city.
-- Privacy policy and terms dated 3 December 2026: sign-in codes come by SMS through StartMessaging (it was WATX on
-  WhatsApp), with the same date and wording on the apps' legal screens.
+- Privacy policy and terms dated 13 December 2026: sign-in codes come on WhatsApp through WATX, or by SMS through
+  StartMessaging when WhatsApp can't take them, with the same date and wording on the apps' legal screens.
 - `338de20` Home page redesigned after uber.com/in and cumta.tn.gov.in: dark header and hero, service cards with the
   vehicle art, How to ride, Deliver, Safety and Pink Taxi, the Government's vision (the 2026 manifesto's "Tamil Taxi
   app" promise, photo slot empty until the owner supplies an official photo), Drive, FAQ, Get the app, a full footer,

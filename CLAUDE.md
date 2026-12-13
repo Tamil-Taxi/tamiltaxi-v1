@@ -183,6 +183,7 @@ packages/
   tamiltaxi_data/    @tamiltaxi/data       models, seed, fare engine, repositories (mock + api), simulator
   flutter_overlay_window/        vendored plugin for the driver floating bubble
   tamiltaxi_sms_otp/             Android plugin: SMS OTP autofill (Google's SMS User Consent, one tap on Allow) in both apps
+  tamiltaxi_whatsapp_otp/        Android plugin: WhatsApp OTP autofill (Meta's zero-tap / one-tap handshake) in both apps
 docs/tech-docs/using.tech.md     technical reference (source of truth)
 docs/COST_AND_SCALING.md         running cost per trip, free tiers, P-10 ETA + OSRM plans, scaling stages
 docs/tech-docs/system-design-notes.md  design learnings vs our system + optimization backlog (SD-n)
@@ -304,3 +305,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 11 Dec 2026 | Repo map: the website has a Links page (the Instagram bio link) |
 | 12 Dec 2026 | Repo map: `scripts/loadtest/` (load test: simulated driver and rider apps against a throwaway copy of the stack) |
 | 12 Dec 2026 | Repo map: `scripts/backup_db.sh`; rule 1.4 + key facts: staging in a new AWS account (t3a.small, `tamiltaxi-web`), `:3000` / `:3001` closed |
+| 13 Dec 2026 | Repo map: `packages/tamiltaxi_whatsapp_otp` back (codes on WhatsApp first, SMS autofill kept for the backup) |

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
 import 'package:tamiltaxi_sms_otp/tamiltaxi_sms_otp.dart';
+import 'package:tamiltaxi_whatsapp_otp/tamiltaxi_whatsapp_otp.dart';
 
 import '../../common/showcase.dart';
 import '../../router/routes.dart';
@@ -48,7 +49,9 @@ class _D03PhoneScreenState extends ConsumerState<D03PhoneScreen> {
     final formatted = '${_digits.substring(0, 5)} ${_digits.substring(5)}';
     setState(() => _sending = true);
     try {
-      // Play services offers D-03b the code from the SMS (one tap on Allow).
+      // The code comes on WhatsApp, which hands it straight to D-03b once it knows the app is waiting for one; when
+      // WhatsApp can't take it, the API sends it by SMS and Play services offers it (one tap on Allow).
+      await WhatsAppOtp.expectCode();
       await SmsOtp.expectCode();
       // The API wants +91 and 10 digits; the seed repository takes the formatted number.
       await ref.read(driverRepositoryProvider).sendOtp(ref.read(isLiveApiProvider) ? apiPhone(formatted) : formatted);
@@ -75,11 +78,11 @@ class _D03PhoneScreenState extends ConsumerState<D03PhoneScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AuthHeader(
-            title: widget.signup ? 'Enter your mobile number' : 'Welcome back',
+            title: widget.signup ? 'Enter your WhatsApp number' : 'Welcome back',
             subtitle: Text(
               widget.signup
-                  ? "We'll send you a 6-digit OTP by SMS"
-                  : "Log in with your registered mobile number. We'll send a 6-digit OTP by SMS",
+                  ? "We'll send you a 6-digit OTP on WhatsApp"
+                  : "Log in with your registered WhatsApp number. We'll send a 6-digit OTP on WhatsApp",
               style: t.body.copyWith(color: TtColors.navy300),
             ),
           ),
@@ -91,7 +94,7 @@ class _D03PhoneScreenState extends ConsumerState<D03PhoneScreen> {
                 children: [
                   PhoneInput(
                     controller: _phone,
-                    label: 'Mobile number',
+                    label: 'WhatsApp number',
                     autofocus: !widget.showcase,
                     onChanged: (_) => setState(() {}),
                     onSubmitted: (_) => _send(),
