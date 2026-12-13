@@ -444,10 +444,20 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `ed8df2f` (API and admin; the admin rebuilt with the Map IDs).
+Staging runs `ed8df2f` (API and admin; the admin rebuilt with the Map IDs; login codes by SMS only).
 
 - Admin build: staging builds pass `REQUIRE_MAP_IDS=1` and stop at once if the Google Maps key or a Map ID is
   missing, so a deploy can't silently drop the admin maps' style, city boundaries and Places switch again.
+
+### 13 Dec 2026 (eighth) · setting: login codes by SMS only
+
+Release: `staging-2026-12-13.8` at `ed8df2f`
+
+- **Login codes by SMS:** every sign-in code now comes by SMS (StartMessaging) instead of WhatsApp, a server setting
+  (WhatsApp's key turned off), no new code. The installed apps fill an SMS code in with one tap (rider 0.1.4, driver
+  0.1.5 and later), but their sign-in screens still say "WhatsApp number" and "OTP on WhatsApp".
+
+Backup and checks: [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 13 Dec 2026 (seventh) · admin at `ed8df2f`, rebuilt with the Map IDs
 
