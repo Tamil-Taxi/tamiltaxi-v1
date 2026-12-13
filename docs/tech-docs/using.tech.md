@@ -398,8 +398,9 @@ Never commit real `.env` files.
     series letters needs a 4-digit number, `TN 38 1234`; Bharat series `22 BH 1234 AA`); anything else is a 400
     "Enter a valid number plate, like TN 38 DS 4313". Two spellings of one plate are the same plate (409, and no RC
     reset). Migration `20261213120000_canonical_plates` rewrote stored plates, leaving one that would clash as typed.
-  - Vehicle records (13 Dec 2026, `drivers/driver-vehicle.ts`): a `Vehicle` (kind, make, model, year, fuel
-    PETROL/DIESEL/CNG/LPG/ELECTRIC, colour, plate: one record per plate) is kept apart from the driver, with its own
+  - Vehicle records (13 Dec 2026, `drivers/driver-vehicle.ts`): a `Vehicle` (kind, make, model, year, fuel as on the
+    RC: PETROL, DIESEL, CNG, LPG, ELECTRIC, bi-fuel PETROL_CNG / PETROL_LPG, HYBRID = petrol + electric (migration
+    `20261213140000_bi_fuel`), colour, plate: one record per plate) is kept apart from the driver, with its own
     `ownerId` (the driver who owns it; the owner is separate from who drives it so others, a fleet, can own vehicles
     later). `Driver.vehicleId` is the vehicle they drive now (one driver per vehicle); its kind, model, colour and
     plate are still copied onto the driver row, which dispatch and trip payloads read, and `saveDriverVehicle()` writes

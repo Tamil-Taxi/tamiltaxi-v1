@@ -218,7 +218,8 @@ history.
 - [ ] API: dispatch, trips and admin read `driver.vehicle`; then drop the copied kind, model, colour and plate on the
   driver row
 - [ ] Driver app 0.1.6: sign-up in two steps, "About you" (name, gender, date of birth) and "Your vehicle" (make and
-  model from a list per vehicle type with Other, year from a list, fuel as chips, the plate spaced as it's typed);
+  model from a list per vehicle type with Other, year from a list, fuel as chips with Petrol + CNG, Petrol + LPG and
+  Hybrid, the plate spaced as it's typed);
   drivers already signed up are asked once for what's missing
 - [ ] Admin: a Driver card and a Vehicle card on the driver page, a Vehicles tab under Drivers, and gender, date of
   birth, fuel and year shown

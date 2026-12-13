@@ -408,9 +408,10 @@ Staging runs `90480cc` (API) and `fea4cf8` (admin).
 - **Vehicles kept apart from drivers (API):** each vehicle is its own record (type, make, model, year, fuel, colour,
   plate) with an owner, and a driver points to the one they drive now. A new plate is another vehicle: the one left
   behind stays on record, and a plate nobody drives any more (a sold bike) can be registered by its next driver.
-  Sign-up and profile edits also take make, year, fuel and the driver's date of birth (18 or older; set once, then
-  through support), for driver app 0.1.6. A migration copies every driver's vehicle into a record. Deleting an
-  account clears the date of birth and lets the vehicle go. Apps already installed work as before.
+  Sign-up and profile edits also take make, year, fuel (as on the RC, bi-fuel Petrol + CNG / Petrol + LPG and hybrid
+  too) and the driver's date of birth (18 or older; set once, then through support), for driver app 0.1.6. A
+  migration copies every driver's vehicle into a record. Deleting an account clears the date of birth and lets the
+  vehicle go. Apps already installed work as before.
 
 ### 13 Dec 2026 (second) · admin at `fea4cf8`
 

@@ -257,10 +257,10 @@ describe('Tamil Taxi features (e2e)', () => {
     it('sign-up makes a vehicle record owned by the driver, with make, year and fuel; date of birth on the user', async () => {
       const { auth } = await login();
       const plate = randomPlate();
-      const extra = { vehicleMake: 'Bajaj', vehicleYear: 2022, vehicleFuel: 'CNG', dateOfBirth: '1990-05-20' };
+      const extra = { vehicleMake: 'Bajaj', vehicleYear: 2022, vehicleFuel: 'PETROL_CNG', dateOfBirth: '1990-05-20' };
       const res = await http.post('/v1/drivers').set(auth).send({ ...registration(plate.replace(/\s+/g, '-')), ...extra }).expect(201);
       const me = (await http.get('/v1/drivers/me').set({ Authorization: `Bearer ${res.body.accessToken as string}` }).expect(200)).body;
-      expect(me.vehicle).toMatchObject({ id: me.vehicleId, kind: 'AUTO', make: 'Bajaj', model: 'Bajaj RE', year: 2022, fuel: 'CNG', color: 'Green', plate, ownerId: me.id });
+      expect(me.vehicle).toMatchObject({ id: me.vehicleId, kind: 'AUTO', make: 'Bajaj', model: 'Bajaj RE', year: 2022, fuel: 'PETROL_CNG', color: 'Green', plate, ownerId: me.id });
       expect(me.plate).toBe(plate);
       expect(me.user.dateOfBirth).toMatch(/^1990-05-20/);
     });

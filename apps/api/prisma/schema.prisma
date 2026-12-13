@@ -73,12 +73,16 @@ enum DriverStatus {
   ON_HOLD
 }
 
+/// As on the RC: bi-fuel vehicles have one value of their own (Petrol + CNG, Petrol + LPG); HYBRID = petrol + electric.
 enum FuelType {
   PETROL
   DIESEL
   CNG
   LPG
   ELECTRIC
+  PETROL_CNG
+  PETROL_LPG
+  HYBRID
 }
 
 enum KycDocType {
