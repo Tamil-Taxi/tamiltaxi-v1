@@ -1009,7 +1009,7 @@ describe('Tamil Taxi API (e2e)', () => {
   }
 
   it('the driver records how the rider paid: receipt and earnings say UPI', async () => {
-    const { trip, driver, pax } = await assignedBikeTrip({ lat: 11.0185, lng: 76.9727 });
+    const { trip, driver, driverId, pax } = await assignedBikeTrip({ lat: 11.0185, lng: 76.9727 });
     const pay = (mode: string, as = driver) => http.post(`/v1/trips/${trip.id}/payment`).set(as).send({ mode });
     // Not before the trip has ended; not by the rider, another driver, or with a made-up mode.
     expect((await pay('UPI').expect(400)).body.message).toBe('End the trip before collecting the payment');
@@ -1030,6 +1030,12 @@ describe('Tamil Taxi API (e2e)', () => {
     expect((await http.get(`/v1/trips/${trip.id}`).set(pax).expect(200)).body.paymentMode).toBe('UPI');
     const earnings = (await http.get('/v1/drivers/me/earnings?period=today').set(driver).expect(200)).body;
     expect(earnings.trips.find((t: { id: string }) => t.id === trip.id)).toMatchObject({ paymentMode: 'UPI' });
+    // The admin driver page's Earnings tab gets the same numbers; a made-up period is refused.
+    const admin = await adminAuth();
+    const seen = (await http.get(`/v1/admin/drivers/${driverId}/earnings?period=today`).set(admin).expect(200)).body;
+    expect(seen).toMatchObject({ total: earnings.total, rides: earnings.rides, trips: earnings.trips });
+    await http.get(`/v1/admin/drivers/${driverId}/earnings?period=year`).set(admin).expect(400);
+    await http.get(`/v1/admin/drivers/${driverId}/earnings`).set(driver).expect(403);
     // A wrong tap can be corrected.
     expect((await pay('CASH').expect(200)).body.paymentMode).toBe('CASH');
     for (const d of [driver, { Authorization: `Bearer ${other}` }]) await http.post('/v1/drivers/me/offline').set(d);

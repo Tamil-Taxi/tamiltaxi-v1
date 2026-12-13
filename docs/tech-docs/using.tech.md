@@ -545,7 +545,9 @@ Never commit real `.env` files.
       paused; cancels the job; audit logged like every admin POST). `GET /admin/drivers/:id` adds `blocks` and
       `cancelRate`. Settings › Driver cancellations. The driver page also shows **Offers (7 days)** from `GET
       /v1/admin/drivers/:id/offer-stats` → `{days, offered, accepted, declined, ignored, cancelled, acceptRate,
-      isRanked, minOffers}` (the ranking counters). Settings › Driver ranking.
+      isRanked, minOffers}` (the ranking counters). Settings › Driver ranking. Its **Earnings** tab (13 Dec 2026)
+      reads `GET /v1/admin/drivers/:id/earnings?period=today|week|month` (`drivers.view`): the same `Earnings` as the
+      driver app's `GET /drivers/me/earnings` (D-23).
     - **Passengers are never paused:** `GET /admin/users/:id` adds `cancelRate` (last 30 days: `booked` trips,
       `cancelled` by them, `atFault` = verdict PASSENGER, `rate`, `faultRate`), shown on the admin user page.
     - Driver app: D-13 banner (warning at NUDGE; "You're paused until …" with Details while paused), the 403 opens

@@ -446,6 +446,9 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `a6cca1f` (API) and `a6f7f24` (admin).
 
+- API: `GET /admin/drivers/:id/earnings?period=today|week|month`, a driver's earnings as their app shows them, for the
+  admin driver page's Earnings tab.
+
 ### 13 Dec 2026 (fifth) · API at `a6cca1f`
 
 - **Driver map follows the driver (API):** the demand map, zones and suggested busy area are for the city the

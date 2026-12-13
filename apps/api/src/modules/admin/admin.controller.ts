@@ -6,6 +6,8 @@ import { Roles } from '../../core/auth/roles.decorator.js';
 import { Needs } from '../../core/auth/permissions.js';
 import type { Driver, DriverBlock, KycDocument, SupportTicket, Trip, User } from '../../generated/prisma/client.js';
 import { KycDocType, Role } from '../../generated/prisma/enums.js';
+import { DriverEarningsService, type Earnings } from '../drivers/driver-earnings.service.js';
+import { EarningsQueryDto } from '../drivers/dto/earnings-query.dto.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { DriverBlocksService } from '../trips/driver-blocks.service.js';
 import { DriverOfferStatsService } from '../trips/driver-offer-stats.service.js';
@@ -43,6 +45,7 @@ export class AdminController {
     private readonly people: AdminPeopleService,
     private readonly searcher: AdminSearchService,
     private readonly dispatch: AdminDispatchService,
+    private readonly earnings: DriverEarningsService,
   ) {}
 
   @Get('stats')
@@ -97,6 +100,13 @@ export class AdminController {
   async driverOfferStats(@Param('id') id: string): Promise<DriverOfferStats> {
     const [stats, s] = await Promise.all([this.offerStats.forDriver(id), this.settings.all()]);
     return driverOfferStats(stats, s);
+  }
+
+  /** The driver's earnings as their app shows them (D-23): ?period=today (default) | week | month. */
+  @Get('drivers/:id/earnings')
+  @Needs('drivers.view')
+  driverEarnings(@Param('id') id: string, @Query() q: EarningsQueryDto): Promise<Earnings> {
+    return this.earnings.summary(id, q.period ?? 'today');
   }
 
   /** Ends the driver's current cancellation pause now (audit logged). 409 when they aren't paused. */
