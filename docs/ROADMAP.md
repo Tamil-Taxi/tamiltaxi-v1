@@ -196,6 +196,32 @@ tickets, one-tap fill of the backup SMS code and the Update needed screen.
 
 ---
 
+## Driver 0.1.6
+
+> The Tamil Taxi Driver upload after 0.1.5
+
+### Drivers and vehicles kept apart
+
+Labels: plan, api, admin, driver
+
+Each vehicle becomes its own record instead of fields on the driver, the way other ride apps keep them, and sign-up
+asks for the details they ask for (13 Dec 2026). The vehicle's owner is its own field, so a vehicle can later belong to
+someone other than the person driving it (a fleet), and one driver can change vehicles without losing the old one's
+history.
+
+- [x] Number plates in one form (`TN 38 DS 4313`, Bharat `22 BH 1234 AA`) on every save; saved plates rewritten;
+  duplicates checked on that form (13 Dec 2026)
+- [ ] API: a `Vehicle` record (type, make, model, year, fuel, colour, plate, RC and insurance) with an owner; the
+  driver points to the vehicle they drive now; old vehicles stay with their documents; today's driver fields copied in
+- [ ] API: the driver's date of birth (18 or older) next to the gender already asked
+- [ ] Driver app 0.1.6: sign-up in two steps, "About you" (name, gender, date of birth) and "Your vehicle" (make and
+  model from a list per vehicle type with Other, year from a list, fuel as chips, the plate spaced as it's typed);
+  drivers already signed up are asked once for what's missing
+- [ ] Admin: a Driver card and a Vehicle card on the driver page, a Vehicles tab under Drivers, and gender, date of
+  birth, fuel and year shown
+
+---
+
 ## Production launch
 
 > Both apps on Google Play production in India, with launch-grade operations

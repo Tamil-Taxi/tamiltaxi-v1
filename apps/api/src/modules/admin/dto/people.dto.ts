@@ -1,6 +1,7 @@
 import { IsEnum, IsIn, IsOptional, IsString, Length, Matches, ValidateIf } from 'class-validator';
 
 import { VehicleKind, WorkType } from '../../../generated/prisma/enums.js';
+import { IsPlate } from '../../drivers/plate.js';
 import { DRIVER_VEHICLE_KINDS } from '../../drivers/vehicle-match.js';
 
 /** POST /admin/users/:id/notes body. */
@@ -55,7 +56,7 @@ export class AdminDriverProfileDto {
   vehicleColor?: string;
 
   @IsOptional()
-  @Matches(/^[A-Z]{2}\s?\d{1,2}\s?[A-Z]{0,3}\s?\d{1,4}$/i, { message: 'Enter a valid number plate' })
+  @IsPlate()
   plate?: string;
 
   @IsOptional()

@@ -42,6 +42,7 @@ import { NotifierService } from '../notifications/notifier.service.js';
 import { DriverApprovalService } from '../kyc/driver-approval.service.js';
 import { IDENTITY_DOCS, REQUIRED_DOCS, UPLOAD_DOCS } from '../kyc/driver-approval.js';
 import { SettingsService } from '../settings/settings.service.js';
+import { canonicalPlate, samePlate } from './plate.js';
 
 const PLATE_TAKEN = 'This number plate is already registered';
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -51,10 +52,6 @@ export type DriverProfile = Driver;
 /** A driver on one of these is on a trip. */
 export const ON_TRIP: TripStatus[] = [TripStatus.DRIVER_ASSIGNED, TripStatus.DRIVER_ARRIVED, TripStatus.IN_PROGRESS, TripStatus.PICKED_UP];
 
-/** "TN 37 AB 4521" and "tn37ab4521" are the same plate. */
-export function samePlate(a: string, b: string): boolean {
-  return a.toUpperCase().replace(/\s+/g, '') === b.toUpperCase().replace(/\s+/g, '');
-}
 export const ADMIN_CANT_REGISTER = "An admin account can't register as a driver. Use another number";
 
 /** Driver registration, KYC and online status. */
@@ -100,7 +97,7 @@ export class DriversService {
     if (user.driver) return this.registered(userId, user.driver, user.role);
     await this.assertServiceCity(dto.cityId);
     const { name, gender, ...vehicle } = dto;
-    const plate = vehicle.plate.toUpperCase();
+    const plate = canonicalPlate(vehicle.plate) ?? vehicle.plate.toUpperCase();
     if (await this.prisma.driver.count({ where: { plate } })) throw new ConflictException(PLATE_TAKEN);
     let driver: Driver;
     try {
@@ -179,7 +176,7 @@ export class DriversService {
       }
     }
     // The same plate typed with other spacing is not a change.
-    const plate = vehicle.plate && !samePlate(vehicle.plate, current.plate) ? vehicle.plate.toUpperCase() : undefined;
+    const plate = vehicle.plate && !samePlate(vehicle.plate, current.plate) ? (canonicalPlate(vehicle.plate) ?? vehicle.plate.toUpperCase()) : undefined;
     const leavesApproval = plate !== undefined && (current.status === DriverStatus.APPROVED || current.status === DriverStatus.ON_HOLD);
     const isRcUploaded = current.documents.some((d) => d.status !== KycStatus.NOT_UPLOADED);
     const resetsRc = plate !== undefined && (leavesApproval || isRcUploaded);

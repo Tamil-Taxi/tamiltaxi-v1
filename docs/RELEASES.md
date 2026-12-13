@@ -400,6 +400,12 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `90480cc` (API) and `fea4cf8` (admin).
 
+- **Number plates in one form (API):** a plate is stored as `TN 38 DS 4313` (Bharat series `22 BH 1234 AA`) however
+  it's typed, with or without spaces, dashes or capitals, so the drivers list reads the same everywhere and one plate
+  typed two ways counts as taken. A plate that isn't a valid Indian plate gets "Enter a valid number plate, like TN 38
+  DS 4313"; Bharat-series plates, refused before, are accepted. A migration rewrites the plates already saved (one
+  that would clash with another driver's stays as typed).
+
 ### 13 Dec 2026 (second) · admin at `fea4cf8`
 
 - **Settings in tabs by use case (admin):** Fares & fees, Dispatch, Trips, Drivers, Safety & support and Apps, each

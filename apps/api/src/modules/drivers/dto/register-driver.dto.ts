@@ -1,6 +1,7 @@
 import { IsEnum, IsIn, IsOptional, IsString, Length, Matches } from 'class-validator';
 
 import { Gender, VehicleKind, WorkType } from '../../../generated/prisma/enums.js';
+import { IsPlate } from '../plate.js';
 import { DRIVER_VEHICLE_KINDS } from '../vehicle-match.js';
 
 /** POST /drivers body (D-04 … D-06). */
@@ -24,8 +25,8 @@ export class RegisterDriverDto {
   @Length(0, 30)
   vehicleColor: string;
 
-  /** Indian plate, e.g. "TN 37 AB 4521". */
-  @Matches(/^[A-Z]{2}\s?\d{1,2}\s?[A-Z]{0,3}\s?\d{1,4}$/i, { message: 'Enter a valid number plate' })
+  /** Indian plate in any spacing, e.g. "tn37ab4521"; stored as "TN 37 AB 4521" (plate.ts). */
+  @IsPlate()
   plate: string;
 
   @Matches(/^[\w.-]{2,}@[a-z]{2,}$/i, { message: 'Enter a valid UPI ID' })

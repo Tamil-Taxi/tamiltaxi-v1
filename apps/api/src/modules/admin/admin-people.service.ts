@@ -7,6 +7,7 @@ import { AppKind, Role } from '../../generated/prisma/enums.js';
 import { PushService } from '../notifications/push.service.js';
 import { describeAudit } from './activity.js';
 import { DriverStatusSync } from './driver-status-sync.service.js';
+import { canonicalPlate } from '../drivers/plate.js';
 import type { AdminDriverProfileDto, MessageDto } from './dto/people.dto.js';
 
 type Person = { id: string; name: string | null; phone: string } | null;
@@ -101,7 +102,7 @@ export class AdminPeopleService {
     }
     if (dto.cityId && !(await this.prisma.city.count({ where: { id: dto.cityId } }))) throw new BadRequestException('Unknown city');
     try {
-      const updated = await this.prisma.driver.update({ where: { id: driverId }, data: { ...dto, plate: dto.plate?.toUpperCase().replace(/\s+/g, ' ').trim() } });
+      const updated = await this.prisma.driver.update({ where: { id: driverId }, data: { ...dto, plate: dto.plate === undefined ? undefined : (canonicalPlate(dto.plate) ?? dto.plate.toUpperCase()) } });
       await this.driverState.invalidate(driverId);
       return updated;
     } catch (e) {
