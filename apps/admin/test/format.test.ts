@@ -10,6 +10,7 @@ import {
   formatInr,
   formatPhone,
   maskPhone,
+  vehicleArt,
   fuelLabel,
   genderLabel,
   humanize,
@@ -55,6 +56,13 @@ describe("other formatters", () => {
     expect(formatPhone(null)).toBe("–");
     expect(formatPhone("deleted:ckxyz")).toBe("Deleted account");
     expect(displayName({ name: null, phone: "deleted:ckxyz" })).toBe("Deleted account");
+  });
+
+  it("points each vehicle type at the apps' picture of it", () => {
+    expect(vehicleArt("CAB")).toBe("/vehicles/mini.webp");
+    expect(vehicleArt("SCOOTY_PARCEL")).toBe("/vehicles/goods_scooty.webp");
+    expect(vehicleArt("AUTO_PARCEL")).toBe("/vehicles/auto.webp");
+    expect(vehicleArt("THREE_WHEELER")).toBe("/vehicles/three_wheeler.webp");
   });
 
   it("masks a phone number down to its last 4 digits", () => {

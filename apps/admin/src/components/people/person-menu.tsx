@@ -53,9 +53,9 @@ function notify(res: ActionResult): boolean {
 }
 
 /**
- * "More" on a person's page (driver or account): edit details, send a push, take a driver offline, block / unblock.
- * The same menu on both pages, so a driver and their account are looked after in one place. A blocked person also
- * gets a visible Unblock button.
+ * "More" on a person's page (driver or account): edit details (the driver page has an Edit button on its Driver and
+ * Vehicle cards instead, [EditDetailsButton]), send a push, take a driver offline, block / unblock. A blocked person
+ * also gets a visible Unblock button.
  */
 export function PersonMenu({
   userId,
@@ -104,9 +104,11 @@ export function PersonMenu({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
-          <DropdownMenuItem onSelect={() => setDialog("edit")}>
-            <PencilIcon /> Edit details
-          </DropdownMenuItem>
+          {!driver && (
+            <DropdownMenuItem onSelect={() => setDialog("edit")}>
+              <PencilIcon /> Edit details
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onSelect={() => setDialog("message")}>
             <SendIcon /> Send a push
           </DropdownMenuItem>
@@ -151,12 +153,39 @@ export function PersonMenu({
   );
 }
 
+/**
+ * Edit on the driver page's Driver or Vehicle card: the same dialog as the menu's Edit details, showing only that
+ * card's fields.
+ */
+export function EditDetailsButton({
+  part,
+  ...props
+}: {
+  part: "driver" | "vehicle";
+  userId: string;
+  name: string;
+  email: string | null;
+  personName: string | null;
+  driver: DriverFields;
+}) {
+  const [isOpen, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)} aria-label={part === "driver" ? "Edit the driver's details" : "Edit the vehicle"}>
+        <PencilIcon /> Edit
+      </Button>
+      {isOpen && <EditDialog {...props} part={part} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
 function EditDialog({
   userId,
   name,
   email,
   personName,
   driver,
+  part,
   onClose,
 }: {
   userId: string;
@@ -164,8 +193,12 @@ function EditDialog({
   email: string | null;
   personName: string | null;
   driver?: DriverFields;
+  /** Only the Driver card's or the Vehicle card's fields (default: all). */
+  part?: "driver" | "vehicle";
   onClose: () => void;
 }) {
+  const showPerson = part !== "vehicle";
+  const showVehicle = part !== "driver";
   const [account, setAccount] = useState({ name: personName ?? "", email: email ?? "" });
   const [vehicle, setVehicle] = useState(
     driver
@@ -231,28 +264,32 @@ function EditDialog({
           }}
         >
           <DialogHeader>
-            <DialogTitle>Edit {name}</DialogTitle>
+            <DialogTitle>{part === "vehicle" ? `Edit ${name}'s vehicle` : `Edit ${name}`}</DialogTitle>
             <DialogDescription>
-              Fix details for them, e.g. a typo in the plate or UPI ID. Each change is kept in their history.
+              {part === "vehicle"
+                ? "Fix the vehicle's details, e.g. a typo in the plate. Each change is kept in their history."
+                : "Fix details for them, e.g. a typo in the name or UPI ID. Each change is kept in their history."}
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="grid gap-1.5">
-              <Label htmlFor="edit-name">Name</Label>
-              <Input id="edit-name" value={account.name} maxLength={60} onChange={(e) => setAccount((a) => ({ ...a, name: e.target.value }))} />
+          {showPerson && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-1.5">
+                <Label htmlFor="edit-name">Name</Label>
+                <Input id="edit-name" value={account.name} maxLength={60} onChange={(e) => setAccount((a) => ({ ...a, name: e.target.value }))} />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="edit-email">Email</Label>
+                <Input
+                  id="edit-email"
+                  type="email"
+                  value={account.email}
+                  placeholder="Optional"
+                  onChange={(e) => setAccount((a) => ({ ...a, email: e.target.value }))}
+                />
+              </div>
             </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="edit-email">Email</Label>
-              <Input
-                id="edit-email"
-                type="email"
-                value={account.email}
-                placeholder="Optional"
-                onChange={(e) => setAccount((a) => ({ ...a, email: e.target.value }))}
-              />
-            </div>
-          </div>
-          {driver && (
+          )}
+          {driver && vehicle && showPerson && (
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="grid gap-1.5">
                 <Label htmlFor="edit-gender">Gender</Label>
@@ -280,9 +317,41 @@ function EditDialog({
                   onChange={(e) => setDetails((x) => ({ ...x, dateOfBirth: e.target.value }))}
                 />
               </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="edit-work">Works on</Label>
+                <Select value={vehicle.workType} onValueChange={(v) => setVehicle((x) => x && { ...x, workType: v as WorkType })}>
+                  <SelectTrigger id="edit-work" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="RIDES">Rides</SelectItem>
+                    <SelectItem value="DELIVERIES">Deliveries</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="edit-city">Home city</Label>
+                <Select value={vehicle.cityId || "none"} onValueChange={(v) => setVehicle((x) => x && { ...x, cityId: v === "none" ? "" : v })}>
+                  <SelectTrigger id="edit-city" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">No city yet</SelectItem>
+                    {driver.cities.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="edit-upi">UPI ID</Label>
+                <Input id="edit-upi" value={vehicle.upiId} className="font-mono" onChange={(e) => setVehicle((x) => x && { ...x, upiId: e.target.value })} />
+              </div>
             </div>
           )}
-          {driver && vehicle && (
+          {driver && vehicle && showVehicle && (
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="grid gap-1.5">
                 <Label htmlFor="edit-kind">Vehicle</Label>
@@ -299,18 +368,6 @@ function EditDialog({
                   </SelectContent>
                 </Select>
                 {driver.isOnline && <p className="text-xs text-muted-foreground">Take them offline to change the vehicle.</p>}
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="edit-work">Works on</Label>
-                <Select value={vehicle.workType} onValueChange={(v) => setVehicle((x) => x && { ...x, workType: v as WorkType })}>
-                  <SelectTrigger id="edit-work" className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="RIDES">Rides</SelectItem>
-                    <SelectItem value="DELIVERIES">Deliveries</SelectItem>
-                  </SelectContent>
-                </Select>
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="edit-make">Make</Label>
@@ -367,26 +424,6 @@ function EditDialog({
                   className="font-mono uppercase"
                   onChange={(e) => setVehicle((x) => x && { ...x, plate: e.target.value.toUpperCase() })}
                 />
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="edit-upi">UPI ID</Label>
-                <Input id="edit-upi" value={vehicle.upiId} className="font-mono" onChange={(e) => setVehicle((x) => x && { ...x, upiId: e.target.value })} />
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="edit-city">Home city</Label>
-                <Select value={vehicle.cityId || "none"} onValueChange={(v) => setVehicle((x) => x && { ...x, cityId: v === "none" ? "" : v })}>
-                  <SelectTrigger id="edit-city" className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">No city yet</SelectItem>
-                    {driver.cities.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
               </div>
             </div>
           )}

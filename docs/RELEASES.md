@@ -450,6 +450,8 @@ Staging runs `a6cca1f` (API) and `a6f7f24` (admin).
   admin driver page's Earnings tab.
 - Admin: All drivers, Riders and All accounts show only a phone's last 4 digits, with an eye button on the hovered
   row for the full number; the drivers list shows initials instead of photos (no storage reads for a list page).
+- Admin: the driver page in tabs (Overview, Trips, Documents, Earnings, Activity) as in the approved mockup: Driver and
+  Vehicle cards with label-and-value rows and an Edit button each, the vehicle's picture, and the driver's earnings.
 
 ### 13 Dec 2026 (fifth) · API at `a6cca1f`
 

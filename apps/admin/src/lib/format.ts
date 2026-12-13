@@ -138,6 +138,27 @@ export function vehicleLabel(kind: VehicleKind): string {
   return VEHICLE_LABELS[kind] ?? humanize(kind);
 }
 
+const VEHICLE_ART: Record<VehicleKind, string> = {
+  BIKE: "bike",
+  SCOOTY: "scooty",
+  AUTO: "auto",
+  CAB: "mini",
+  SEDAN: "sedan",
+  SUV: "suv",
+  GOODS_BIKE: "goods_bike",
+  SCOOTY_PARCEL: "goods_scooty",
+  AUTO_PARCEL: "auto",
+  THREE_WHEELER: "three_wheeler",
+  MINI_TRUCK: "mini_truck",
+  PICKUP: "pickup",
+  TRUCK: "truck",
+};
+
+/** The apps' picture of a vehicle type (copied from packages/tamiltaxi_ui/assets/vehicles into public/vehicles). */
+export function vehicleArt(kind: VehicleKind): string {
+  return `/vehicles/${VEHICLE_ART[kind] ?? "mini"}.webp`;
+}
+
 /**
  * The name riders and admins read, as the API copies it onto the driver: "Honda Activa 6G" (the make not twice, as in
  * models typed before driver app 0.1.6 like "Honda Activa").

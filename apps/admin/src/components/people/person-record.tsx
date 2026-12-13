@@ -3,6 +3,7 @@ import { HistoryIcon, StickyNoteIcon } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { adminApi } from "@/lib/api";
 import { displayName, formatDateTime } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 import { NotesPanel } from "./notes-panel";
 
@@ -11,13 +12,23 @@ import { NotesPanel } from "./notes-panel";
  * leaves the driver profile's changes out, [riderOnly]). Older APIs without these endpoints show the cards empty
  * rather than breaking the page.
  */
-export async function PersonRecord({ userId, driverId, riderOnly = false }: { userId: string; driverId?: string; riderOnly?: boolean }) {
+export async function PersonRecord({
+  userId,
+  driverId,
+  riderOnly = false,
+  className,
+}: {
+  userId: string;
+  driverId?: string;
+  riderOnly?: boolean;
+  className?: string;
+}) {
   const [notes, activity] = await Promise.all([
     adminApi.notes(userId).catch(() => null),
     adminApi.activity(userId, undefined, riderOnly ? "rider" : undefined).catch(() => null),
   ]);
   return (
-    <div className="mt-4 grid gap-4 xl:grid-cols-2">
+    <div className={cn("mt-4 grid gap-4 xl:grid-cols-2", className)}>
       <Card className="gap-0">
         <CardHeader className="border-b">
           <CardTitle className="flex items-center gap-2 font-semibold">

@@ -294,6 +294,36 @@ export interface DriverOfferStats {
   readonly minOffers: number;
 }
 
+export type EarningsPeriod = "today" | "week" | "month";
+
+/** GET /admin/drivers/:id/earnings: the driver's earnings as their app shows them (D-23). */
+export interface DriverEarnings {
+  readonly period: EarningsPeriod;
+  readonly total: number;
+  readonly rides: number;
+  readonly onlineHours: number;
+  readonly rating: number;
+  /** What a 30% commission would have taken from the booked trips. */
+  readonly commissionSaved: number;
+  /** Today: 2-hour buckets; week: days; month: weeks (W1 oldest). */
+  readonly bars: readonly { readonly label: string; readonly amount: number; readonly rides: number }[];
+  /** Newest first, up to 50 booked trips plus meter trips. */
+  readonly trips: readonly {
+    readonly id: string;
+    readonly at: string;
+    readonly from: string;
+    readonly to: string;
+    readonly fare: number;
+    readonly paymentMode: string;
+    readonly distanceKm: number;
+    readonly durationMin: number;
+    readonly passengerName: string;
+    readonly isDelivery: boolean;
+    /** A passenger picked up off the app (driver app Meter): no drop, no rider, no trip page. */
+    readonly isMeter: boolean;
+  }[];
+}
+
 /** A passenger's cancellations over the last 30 days (shown only; passengers are never blocked). */
 export interface PassengerCancelRate {
   readonly since: string;

@@ -60,7 +60,9 @@ import type {
   Driver,
   DriverDetail,
   DriverListItem,
+  DriverEarnings,
   DriverOfferStats,
+  EarningsPeriod,
   DriverStatus,
   KycDocType,
   KycDocument,
@@ -282,6 +284,8 @@ export const adminApi = {
   driver: (id: string) => orNotFound(apiFetch<DriverDetail>(`/admin/drivers/${encodeURIComponent(id)}`)),
   vehicles: (q: ListQuery = {}) => apiFetch<VehiclesPage>("/admin/vehicles", { query: listQuery(q) }),
   driverOfferStats: (id: string) => apiFetch<DriverOfferStats>(`/admin/drivers/${encodeURIComponent(id)}/offer-stats`),
+  driverEarnings: (id: string, period: EarningsPeriod) =>
+    apiFetch<DriverEarnings>(`/admin/drivers/${encodeURIComponent(id)}/earnings`, { query: { period } }),
   liftDriverBlock: (id: string) => apiFetch<DriverBlock>(`/admin/drivers/${encodeURIComponent(id)}/lift-block`, { method: "POST" }),
   /** The reason (hold, reject) is pushed to the driver and kept in the audit log. */
   setDriverStatus: (id: string, status: DriverStatus, reason?: string) =>

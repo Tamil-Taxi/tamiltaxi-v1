@@ -1164,6 +1164,14 @@ loaded, or if it can't be made, it falls back to a Google Maps link to the vehic
   then up to 5 drivers (name, phone ignoring spaces and +91, plate), accounts without a driver profile and trips (the
   `#E0TVH8TX` short id, a full id, pickup or drop) from `GET /v1/admin/search?q=` (≥ 2 chars) through the
   `/api/search` route handler. Arrow keys + Enter, results debounced 200 ms. Items built in `lib/palette.ts`.
+- **Driver page in tabs (13 Dec 2026, after the approved mockup):** breadcrumb, then the driver's name with status and
+  online badges over "Mini · Coimbatore · joined … · ★ 4.8 · 212 rides", and link tabs (`?tab=`, only the open tab's
+  data loads): **Overview** (a Driver card and a Vehicle card of label-and-value rows, each with Edit; the vehicle's
+  picture from the apps (`public/vehicles/`, `vehicleArt()`), plate, make and model, chips, RC, insurance, owner and
+  past vehicles; then Performance and Pauses), **Trips** (the last 20), **Documents** (KYC documents, identity check,
+  profile photo; the tab shows a count of what waits for review), **Earnings** (`GET /admin/drivers/:id/earnings`:
+  today / 7 days / 4 weeks, earned, trips, online hours, commission saved, a bar chart and the paid trips) and
+  **Activity** (notes and history).
 - **Phones and photos in lists (13 Dec 2026):** All drivers (and a city's Drivers tab), Riders and All accounts show
   only a phone's last 4 digits (`+91 ••••• •6123`, `maskPhone()`); an eye button on the hovered row (always on touch
   screens) shows the full number (`PhoneReveal`). The drivers table shows initials, not profile photos, so a list
@@ -1179,7 +1187,9 @@ loaded, or if it can't be made, it falls back to a Google Maps link to the vehic
   shows `done` by default (a name or at least one trip, not deleted); `unfinished` = no name, no trips, not deleted;
   `deleted` = deleted accounts. The Dashboard's Riders count (`GET /admin/stats` `passengers`) counts `done`
   passengers only. Both pages keep the **More** menu
-  (Edit details: name, email and, on the driver page, vehicle (offline only), work type, model, colour, plate, UPI ID;
+  (Edit details: name and email on the rider page; the driver page has an **Edit** button on its Driver card (name,
+  email, gender, date of birth, work type, home city, UPI ID) and its Vehicle card (type (offline only), make, model,
+  year, fuel, colour, plate) instead;
   Send a push (driver app, rider app or both; "Not sent" when no phone is registered); Take offline (online drivers);
   Block / Unblock with a reason, which covers both apps) and the **Notes** card, which is still shared (notes are
   stored per user). Rider pages go back to All riders, admin accounts to All accounts. Approvals › Waiting on driver
