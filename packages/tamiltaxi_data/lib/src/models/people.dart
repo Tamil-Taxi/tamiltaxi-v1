@@ -137,8 +137,8 @@ class DriverProfile {
     return (parts[0].substring(0, 1) + parts[1].substring(0, 1)).toUpperCase();
   }
 
-  /// "Honda Activa · Grey"
-  String get vehicleLabel => vehicleColor.isEmpty ? vehicleModel : '$vehicleModel · $vehicleColor';
+  /// "Honda Activa 6G · Grey"
+  String get vehicleLabel => vehicleColor.isEmpty ? vehicleTitle : '$vehicleTitle · $vehicleColor';
 
   /// "Honda Activa 6G": make and model ([vehicleName]).
   String get vehicleTitle => vehicleName(make: vehicleMake, model: vehicleModel);

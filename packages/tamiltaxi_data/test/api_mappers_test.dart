@@ -206,7 +206,8 @@ void main() {
     final d = driverFromJson({
       'id': 'd1',
       'vehicleKind': 'CAB',
-      'vehicleModel': 'Wagon R',
+      'vehicleModel': 'Maruti Suzuki Wagon R',
+      'vehicleColor': 'White',
       'vehicle': {'make': 'Maruti Suzuki', 'model': 'Wagon R', 'year': 2021, 'fuel': 'PETROL_CNG'},
       'user': {'name': 'Karthik S', 'dateOfBirth': '1990-05-20T00:00:00.000Z'},
     });
@@ -214,7 +215,9 @@ void main() {
     expect(d.vehicleYear, 2021);
     expect(d.vehicleFuel, FuelType.petrolCng);
     expect(d.dateOfBirth, DateTime(1990, 5, 20));
+    expect(d.vehicleModel, 'Wagon R');
     expect(d.vehicleTitle, 'Maruti Suzuki Wagon R');
+    expect(d.vehicleLabel, 'Maruti Suzuki Wagon R · White');
     expect(d.isMissingDetails, isFalse);
     // Signed up before 0.1.6 (or an older server): nothing given yet.
     final old = driverFromJson({'id': 'd2', 'vehicleKind': 'BIKE', 'vehicleModel': 'Honda Activa', 'user': {}});

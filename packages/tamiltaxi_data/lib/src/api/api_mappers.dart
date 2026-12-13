@@ -145,7 +145,8 @@ DriverProfile driverFromJson(Json j) {
     name: _s(user['name'], 'Tamil Taxi driver'),
     phone: _s(user['phone']),
     vehicleKind: vehicleKindFromApi(j['vehicleKind']),
-    vehicleModel: _s(j['vehicleModel']),
+    // The vehicle record's model ("Wagon R"); the driver row has the make and model together, for riders.
+    vehicleModel: vehicle['model'] is String ? vehicle['model'] as String : _s(j['vehicleModel']),
     vehicleColor: _s(j['vehicleColor']),
     plate: _s(j['plate']),
     rating: _d(j['rating'], 5),
