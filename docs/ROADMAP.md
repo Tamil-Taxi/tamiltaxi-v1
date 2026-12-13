@@ -493,12 +493,17 @@ Issue: #11 · Labels: plan, api, infra
 The two planned cost changes in [COST_AND_SCALING.md](COST_AND_SCALING.md): the P-10 ETA change (§5) and self-hosted
 OSRM routing (§6).
 
+- [x] P-10 ETA change: the vehicle list's "3 min away" without Google (`useRoadEtaQuotes`, off), 13 Dec 2026
+- [ ] Self-hosted OSRM routing (§6)
+
 ### Follow-ups to shipped features
 
 Issue: #12 · Labels: plan, api, admin
 
 - [ ] e2e: the driver-ranking test ("ranks equidistant drivers…") sometimes fails when it runs after the other test
   files (passes alone and on clean state); make it independent of the drivers and stats the earlier files leave
+- [ ] e2e: on a busy laptop a full run times out (10 s) in 1–5 dispatch tests, different ones each run (offer
+  timeouts, hand offers, cancellation fee, pauses, safety net); all pass alone (13 Dec 2026)
 - [ ] GPS path: admin settings for the thresholds, snap-to-road for a nicer path, a per-driver mock-GPS count
 - [ ] Cancellations: decide the fee policy (then show it before riders cancel), a way to waive a due, per-city
   thresholds, a pause appeal flow

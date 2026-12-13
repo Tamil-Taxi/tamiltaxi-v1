@@ -3,7 +3,7 @@
 What it costs to run Tamil Taxi, how long the free tiers last, and what to change as trips grow. Tamil Taxi is free for
 drivers and riders (0% commission, no subscription), so running cost per trip is the number that matters.
 
-Last updated: 12 Dec 2026 (Stage 3 in two zones with services that scale on their own, and what that costs, §7; server capacity from the load test). Earlier, 29 Sep 2026. Prices are list prices at $1 = ₹88. Recheck them before acting on this.
+Last updated: 13 Dec 2026 (the P-10 ETA change is live, §5). Earlier, 12 Dec 2026 (Stage 3 in two zones with services that scale on their own, and what that costs, §7; server capacity from the load test). Earlier, 29 Sep 2026. Prices are list prices at $1 = ₹88. Recheck them before acting on this.
 
 ---
 
@@ -14,7 +14,8 @@ Last updated: 12 Dec 2026 (Stage 3 in two zones with services that scale on thei
   Self-hosted routing (OSRM) brings that down to about ₹19k.
 - **The free tiers are about trips per day, not a date.** Google's free monthly calls reset every month. The first
   one to run out is the Route Matrix, at about 90 trips/day.
-- Two changes keep costs low: the **P-10 ETA change** (small, §5) and **self-hosted OSRM** (§6).
+- Two changes keep costs low: the **P-10 ETA change** (small, §5, live since 13 Dec 2026) and **self-hosted OSRM**
+  (§6).
 
 ---
 
@@ -127,17 +128,18 @@ other ride-hailing apps.
 
 ## 5. Change 1: P-10 ETAs without Google
 
-**Status:** planned. **Size:** small, about an hour.
+**Status:** done (13 Dec 2026): setting `useRoadEtaQuotes`, off; admin Settings › Driver ETA › "Road ETA on Choose a
+ride" turns Google back on for P-10. **Size:** small, about an hour.
 
 P-10 (the vehicle list) shows "3 min away" for each vehicle type. It measures the nearest 3 drivers per type with
 `EtaService.minutesMany` ([fares.service.ts](../apps/api/src/modules/fares/fares.service.ts)), which is also
 what dispatch uses ([dispatch.service.ts](../apps/api/src/modules/trips/dispatch.service.ts)). Both pass
-`useRoad: s.useRoadEta`, so each search can make a Route Matrix call.
+`useRoad: s.useRoadEta`, so each search could make a Route Matrix call (before the change).
 
 **The change**
 
 - Add a setting `useRoadEtaQuotes`, default `false`, separate from `useRoadEta`, which stays on for dispatch.
-- `withPickupEta` passes `useRoad: s.useRoadEtaQuotes`.
+- `withPickupEta` passes `useRoad: s.useRoadEta && s.useRoadEtaQuotes` (Road ETA off still stops Google everywhere).
 - P-10 then uses, in order:
   1. the learned hex-pair speed (`HexStatsService`), when there is enough trip data;
   2. otherwise the straight-line estimate (× 1.3 at 20 km/h).
@@ -275,7 +277,7 @@ to move at its 1,000–5,000.
 - [ ] Real domain; set `API_HOST` / `ADMIN_HOST`, rebuild the apps with `TT_API_URL`.
 - [ ] SMS provider in `OtpService.deliver`, then `OTP_DEV_MODE=false`.
 - [ ] Automated Postgres backups to S3.
-- [ ] P-10 change (§5).
+- [x] P-10 change (§5), 13 Dec 2026.
 
 ### How to track real cost
 

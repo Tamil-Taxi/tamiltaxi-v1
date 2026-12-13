@@ -467,6 +467,9 @@ Staging runs `ed8df2f` (API and admin; the admin rebuilt with the Map IDs; login
 
 - Admin build: staging builds pass `REQUIRE_MAP_IDS=1` and stop at once if the Google Maps key or a Map ID is
   missing, so a deploy can't silently drop the admin maps' style, city boundaries and Places switch again.
+- API: the vehicle list's "3 min away" (P-10) no longer asks Google: learned speed or the estimate, setting
+  `useRoadEtaQuotes` (off). About half the Google cost of a fare search; dispatch still ranks drivers by Google's road
+  ETA, so who gets the ride doesn't change.
 
 ### 13 Dec 2026 (eighth) · setting: login codes by SMS only
 

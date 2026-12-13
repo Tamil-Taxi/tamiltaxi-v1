@@ -90,6 +90,12 @@ export const SETTING_DEFAULTS = {
   batchWindowMs: 2000,
   /** Rank candidates by road ETA (Google Routes, cached per hex pair) instead of straight-line estimate. */
   useRoadEta: true,
+  /**
+   * Google Routes ETAs for P-10's "3 min away" too (needs useRoadEta). Off: P-10 uses learned speeds or the
+   * straight-line estimate and never calls Google, about half the Google cost of a fare search; dispatch still
+   * ranks by road ETA (COST_AND_SCALING.md §5).
+   */
+  useRoadEtaQuotes: false,
   /** Automatic surge from live demand vs free drivers per H3 cell (res 7). */
   dynamicSurgeEnabled: true,
   /** Extra multiplier per unit of (requests ÷ free drivers) above 1, e.g. 0.1 → ratio 3 = 1.2x. */

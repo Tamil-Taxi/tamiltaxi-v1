@@ -85,4 +85,18 @@ describe('FaresService', () => {
     // Bike's drivers are origins 0-1, auto's 2-3 (nearest first); nobody near for a cab.
     expect(byKind).toEqual({ [VehicleKind.BIKE]: 10, [VehicleKind.AUTO]: 12, [VehicleKind.CAB]: null });
   });
+
+  it("asks Google for P-10's ETAs only with Road ETA on Choose a ride switched on", async () => {
+    const quotes = (await service().fares.quoteAll({ pickup, drop, kind: TripKind.RIDE })).filter((q) => q.vehicleKind === VehicleKind.AUTO);
+    const nearby = vi.fn(async () => [{ driverId: 'auto-1', lat: 11.0, lng: 77.0, distanceKm: 2 }]);
+    const useRoad = async (overrides: Partial<Record<'useRoadEta' | 'useRoadEtaQuotes', boolean>>): Promise<boolean> => {
+      const minutesMany = vi.fn(async (p: { froms: unknown[]; useRoad: boolean }) => p.froms.map(() => 4));
+      const settings = { all: vi.fn(async () => ({ ...SETTING_DEFAULTS, ...overrides })) } as unknown as SettingsService;
+      await new FaresService({} as never, {} as never, { nearby } as never, { minutesMany } as never, settings, {} as never).withPickupEta(quotes, pickup, { womenOnly: false });
+      return minutesMany.mock.calls[0][0].useRoad;
+    };
+    expect(await useRoad({})).toBe(false); // the default: no Google calls for a search
+    expect(await useRoad({ useRoadEtaQuotes: true })).toBe(true);
+    expect(await useRoad({ useRoadEta: false, useRoadEtaQuotes: true })).toBe(false); // Road ETA off stops it everywhere
+  });
 });

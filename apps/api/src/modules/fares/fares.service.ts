@@ -122,7 +122,8 @@ export class FaresService {
   /**
    * Adds each vehicle's pickup ETA (P-10 "3 min away", "Drop 9:24 PM", Fastest). [womenOnly]: Butterfly "only".
    * Every vehicle's nearest drivers are measured together: one [EtaService.minutesMany] (so at most one Route Matrix
-   * call) per travel mode, which is one for all vehicles today (all DRIVE).
+   * call) per travel mode, which is one for all vehicles today (all DRIVE). Google is asked only with both
+   * `useRoadEta` and `useRoadEtaQuotes` on; otherwise learned speeds or the estimate, which cost nothing.
    */
   async withPickupEta(quotes: readonly FareQuote[], pickup: GeoPoint, opts: { womenOnly: boolean }): Promise<QuoteWithEta[]> {
     const s = await this.settings.all();
@@ -140,7 +141,7 @@ export class FaresService {
     );
     const etas = await etasByMode(
       quotes.flatMap((q, i) => nearestPer[i].map((d) => ({ at: d, vehicleKind: q.vehicleKind }))),
-      (froms, vehicleKind) => this.eta.minutesMany({ froms, to: pickup, vehicleKind, useRoad: s.useRoadEta }),
+      (froms, vehicleKind) => this.eta.minutesMany({ froms, to: pickup, vehicleKind, useRoad: s.useRoadEta && s.useRoadEtaQuotes }),
     );
     let next = 0;
     return quotes.map((q, i): QuoteWithEta => {
