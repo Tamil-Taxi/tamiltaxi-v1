@@ -166,10 +166,15 @@ _Label _zoneLabel(MapZone z, {required double zoom, required bool short, LatLng?
   );
 }
 
-/// A high-demand hex's label, on its top edge: "High demand", with its live surge.
+/// A high-demand hex's label, on top of what the map draws for it: the hex, or zoomed in its busiest nested hex (the
+/// nested hexes take its place, [demandPolygons]). "High demand", with its live surge.
 _Label _hotLabel(Hotspot h, {required double zoom, LatLng? near}) {
+  final busiest = zoom >= kNestedMinZoom
+      ? h.nested.where((n) => n.boundary.isNotEmpty).fold<NestedHex?>(null, (a, n) => a == null || n.score > a.score ? n : a)
+      : null;
+  final centre = busiest == null ? h.centre : _middle(busiest.boundary);
   return (
-    at: _spot(hexTop(h), h.centre, zoom, near),
+    at: _spot(busiest == null ? hexTop(h) : _topOf(busiest.boundary, centre), centre, zoom, near),
     text: h.isSurging ? 'High demand · ${multiplierLabel(h.multiplier)}' : 'High demand',
     icon: Symbols.local_fire_department_rounded,
     color: TtColors.coral600,
@@ -270,9 +275,17 @@ LatLng _unworld(Offset w, double zoom) {
 }
 
 /// A demand hex's top edge, straight above its centre.
-LatLng hexTop(Hotspot h) => h.boundary.isEmpty
-    ? h.centre
-    : LatLng(h.boundary.map((p) => p.latitude).reduce(math.max), h.centre.longitude);
+LatLng hexTop(Hotspot h) => _topOf(h.boundary, h.centre);
+
+/// [ring]'s top edge, straight above [centre].
+LatLng _topOf(List<LatLng> ring, LatLng centre) =>
+    ring.isEmpty ? centre : LatLng(ring.map((p) => p.latitude).reduce(math.max), centre.longitude);
+
+/// The middle of a hex's corners (non-empty [ring]).
+LatLng _middle(List<LatLng> ring) => LatLng(
+      ring.map((p) => p.latitude).reduce((a, b) => a + b) / ring.length,
+      ring.map((p) => p.longitude).reduce((a, b) => a + b) / ring.length,
+    );
 
 /// Distance between [a] and [b] on screen at [zoom], in logical px.
 double screenDistance(LatLng a, LatLng b, double zoom) => (_world(a, zoom) - _world(b, zoom)).distance;

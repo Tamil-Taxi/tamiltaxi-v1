@@ -2009,7 +2009,8 @@ suggestion's name.
   stored address before the city / state / PIN, e.g. "Gandhipuram"). No Google calls.
 - **Driver app:** `demandMapProvider` (refresh every 2 min while Home shows it, live mode only) → `demand_layer.dart`:
   service-area edge at zoom ≤ 12.8, demand hexes from 10.5 (coral high / amber busy / yellow some), nested hexes from
-  13.2 shaded by their share, "High demand" (· surge) labels on the top 4. Hidden during a job. Home's bottom panel (online or offline, no job, GPS OK) leads with the
+  13.2 shaded by their share, "High demand" (· surge) labels on the top 4 (on the hex's top edge; from 13.2 on its busiest nested hex, since the
+  hex itself is no longer drawn). Hidden during a job. Home's bottom panel (online or offline, no job, GPS OK) leads with the
   **nearest busy area** (`nearestHotspot()`: nearest `high`, else nearest `busy`; `NearestDemandChip`): "HIGH DEMAND
   · 1.2x", the area name, and a directions button with the distance that opens Google Maps ("You're here" within
   1.2 km of its centre).

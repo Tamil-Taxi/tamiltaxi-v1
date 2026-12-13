@@ -189,6 +189,8 @@ Release: `passenger-v0.1.0+1` at `42008b6`
   details; a new plate asks first, takes the driver offline and asks for the new vehicle's RC.
 - **Notification icon from the current logo:** the status bar and notifications (pushes, location sharing, ride
   requests) show the logo's car and pin in white instead of the old "தமிழ் Taxi" lettering.
+- **"High demand" label on the right spot:** zoomed in, where the demand hex gives way to its smaller busy hexes, the
+  label now sits on the busiest of them instead of floating where the big hex's top edge was.
 - **Asked once on Home (D-14g):** drivers who signed up before 0.1.6 get one "Add a few details" sheet for what's
   missing (date of birth, make, year, fuel), never during a ride request or a job. Add now opens the form (D-25c);
   Later closes it for good, and the details stay in Account › Vehicle.

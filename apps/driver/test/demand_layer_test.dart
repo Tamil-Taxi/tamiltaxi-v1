@@ -6,6 +6,9 @@ import 'package:tamiltaxi_driver/features/home/widgets/demand_layer.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
 
 const _ring = [LatLng(11, 76.9), LatLng(11.1, 76.9), LatLng(11.1, 77)];
+/// Two nested hexes inside [_ring]: the busy one low on the left, a quiet one on the right.
+const _busyRing = [LatLng(11.02, 76.92), LatLng(11.04, 76.92), LatLng(11.04, 76.94), LatLng(11.02, 76.94)];
+const _quietRing = [LatLng(11.06, 76.96), LatLng(11.08, 76.96), LatLng(11.08, 76.98), LatLng(11.06, 76.98)];
 
 DemandMap _map() => DemandMap(
       at: DateTime(2026, 9, 26),
@@ -18,7 +21,7 @@ DemandMap _map() => DemandMap(
           multiplier: 1.2,
           centre: LatLng(11.05, 76.95),
           boundary: _ring,
-          nested: [NestedHex(cell: 'a1', score: 1, boundary: _ring), NestedHex(cell: 'a2', score: 0.2, boundary: _ring)],
+          nested: [NestedHex(cell: 'a1', score: 1, boundary: _busyRing), NestedHex(cell: 'a2', score: 0.2, boundary: _quietRing)],
         ),
         Hotspot(cell: 'b', level: HotspotLevel.some, score: 0.2, multiplier: 1, centre: LatLng(11, 77), boundary: _ring),
       ],
@@ -39,10 +42,16 @@ void main() {
   });
 
   test("labels only on high-demand hexes, with the surge, on the hex's top edge above its centre", () {
-    final labels = demandLabels(_map());
+    final labels = demandLabels(_map(), zoom: 13);
     expect(labels, hasLength(1));
     expect(labels.single.point, const LatLng(11.1, 76.95));
     expect(labels.single.alignment, Alignment.topCenter);
+  });
+
+  test('zoomed in, the label sits on the busiest nested hex (the demand hex is no longer drawn)', () {
+    final label = demandLabels(_map()).single.point;
+    expect(label.latitude, closeTo(11.04, 1e-9));
+    expect(label.longitude, closeTo(76.93, 1e-9));
   });
 
   test('labels: none zoomed out to the city; neighbouring ones never overlap', () {
