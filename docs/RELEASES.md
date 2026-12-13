@@ -28,7 +28,23 @@ pre-releases on GitHub.
 
 ## Tamil Taxi (rider) · `com.tamiltaxi.passenger`
 
-### Next release: 0.1.4 (code 5)
+### Next release: 0.1.5 (code 6)
+
+Nothing yet.
+
+### 0.1.4 (code 5) · 13 Dec 2026
+
+Release: `passenger-v0.1.4+5` at `ea418fb`
+
+- **Track:** Production (India). **Status:** bundle built 13 Dec 2026, `dist/tamiltaxi-passenger-0.1.4-5.aab` (upload
+  key, 65.0 MB); to upload in Play Console. No new permissions (the SMS autofill uses Google's SMS User Consent, which
+  needs none); Data safety unchanged (see [play-store/passenger.md](play-store/passenger.md), "Not collected"). The API
+  it needs (`GET /app-config` `apps`) is on staging since 13 Dec. The website's privacy text (WATX and StartMessaging)
+  goes live with the next push.
+- **Built from** `ea418fb` (app code as at `cc059f2`).
+- **Release notes:** "Home's map now opens where you are, not in another city. Replies from support show on your
+  tickets in Help & support, and their notification opens it. If WhatsApp can't deliver your login code, it comes by
+  SMS and fills in with one tap. And when an update is needed, the app tells you and opens Google Play."
 
 - **Login codes by SMS, as the backup:** codes still come on WhatsApp (P-03 "WhatsApp number", P-04 "OTP on
   WhatsApp", filled in from WhatsApp as before). When WhatsApp can't take a code and it comes by SMS instead, Android
@@ -157,7 +173,21 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ## Tamil Taxi Driver · `com.tamiltaxi.driver`
 
-### Next release: 0.1.5 (code 7)
+### Next release: 0.1.6 (code 8)
+
+Nothing yet.
+
+### 0.1.5 (code 7) · 13 Dec 2026
+
+Release: `driver-v0.1.5+7` at `ea418fb`
+
+- **Track:** Production (India). **Status:** bundle built 13 Dec 2026, `dist/tamiltaxi-driver-0.1.5-7.aab` (upload
+  key, 65.0 MB); to upload in Play Console. No new permissions (the SMS autofill uses Google's SMS User Consent, which needs
+  none); Data safety unchanged. The API it needs (`GET /app-config` `apps`) is on staging since 13 Dec.
+- **Built from** `ea418fb` (app code as at `4a4f1b8`; `kDriverAppVersion` 0.1.5).
+- **Release notes:** "Replies from support show on your tickets in Help & support, and their notification opens it.
+  If WhatsApp can't deliver your login code, it comes by SMS and fills in with one tap. And when an update is needed,
+  the app tells you and opens Google Play."
 
 - **Login codes by SMS, as the backup:** codes still come on WhatsApp (D-03 "WhatsApp number", D-03b "OTP on
   WhatsApp", filled in from WhatsApp as before). When WhatsApp can't take a code and it comes by SMS instead, Android

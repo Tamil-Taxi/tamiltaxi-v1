@@ -218,8 +218,10 @@ and SOS go to contacts the rider picks), and disclosures the law requires.
 **Not collected:** Health and fitness, Financial › User payment info (the rider pays in their own UPI app), Credit
 score, Other financial info, Videos, Audio (from 0.1.2 the app has no microphone permission),
 Files and docs, Calendar, Web browsing, Installed apps (the app only checks whether WhatsApp is installed, for code
-autofill, and sends nothing), App interactions, Other actions, Crash logs, Diagnostics (no analytics or crash SDK in
-the app).
+autofill, and sends nothing), Messages › SMS or MMS (from rider 0.1.4 / driver 0.1.5, after a tap on Allow, the app
+reads one login SMS on the phone to fill in its 6-digit code, through Google's SMS User Consent with no SMS
+permission; only the code goes to our server, as if typed), App interactions, Other actions, Crash logs, Diagnostics
+(no analytics or crash SDK in the app).
 
 > From 0.1.2 (4 Nov 2026) the rider app has no identity check (Didit removed): update the store description and the
 > Data safety form (Other info, Photos) when that release goes up.

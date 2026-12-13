@@ -118,7 +118,7 @@ sheet.
 
 ### Ship Tamil Taxi (rider) 0.1.3 to Google Play
 
-Issue: #26 · Labels: rider, release
+Issue: #26 · Labels: rider, release · Status: done
 
 What goes in it is listed under **Tamil Taxi (rider) › 0.1.3** in [RELEASES.md](RELEASES.md): Choose a ride like
 Namma Yatri's, place search from the first letter with other towns offering outstation, popular places for new
@@ -127,7 +127,7 @@ riders, Google's own map look, same-day outstation round trips and the location 
 - [x] Raise `version:` in `apps/passenger/pubspec.yaml` to `0.1.3+4` (and the Account version line)
 - [x] Build the bundle: `cd apps/passenger && ../../scripts/flutter.sh build appbundle` (upload key)
 - [x] Deploy the API it needs to staging first (place search from the first letter): `63888a0`, 14 Nov 2026
-- [ ] Upload it to Production (India) with the release notes in RELEASES.md
+- [x] Upload it to Production (India) with the release notes in RELEASES.md (live; confirmed 13 Dec 2026)
 - [ ] On a Play install: "Ooty" in Where are you going offers outstation; one letter searches after a pause; maps
   are not blank
 - [ ] Retake the store screenshots that show Choose a ride or the map (both changed since 10 Nov)
@@ -141,16 +141,58 @@ riders, Google's own map look, same-day outstation round trips and the location 
 
 ### Ship Tamil Taxi Driver 0.1.4 to Google Play
 
-Issue: #27 · Labels: driver, release
+Issue: #27 · Labels: driver, release · Status: done
 
 What goes in it is listed under **Tamil Taxi Driver › 0.1.4** in [RELEASES.md](RELEASES.md): Google's own map look,
 the darker trip route, the clean demand honeycomb, Add an area from the first letter and no plan screens.
 
 - [x] Raise `version:` in `apps/driver/pubspec.yaml` to `0.1.4+6` (and `kDriverAppVersion`)
 - [x] Build the bundle: `cd apps/driver && ../../scripts/flutter.sh build appbundle` (upload key)
-- [ ] Upload it to Production (India) with the release notes in RELEASES.md (with 0.1.3's if 0.1.3 never went up)
+- [x] Upload it to Production (India) with the release notes in RELEASES.md (live; confirmed 13 Dec 2026)
 - [ ] On a Play install: the Home map's demand hexes, a trip route, and Add an area from one letter
 - [x] In RELEASES.md, turn "Next release" into the 0.1.4 entry with its `Release:` line
+
+---
+
+## Rider 0.1.4
+
+> The next Tamil Taxi (rider) upload to Google Play
+
+### Ship Tamil Taxi (rider) 0.1.4 to Google Play
+
+Labels: rider, release
+
+What goes in it is listed under **Tamil Taxi (rider) › 0.1.4** in [RELEASES.md](RELEASES.md): Home opens where the
+rider is, support's replies on tickets, one-tap fill of the backup SMS code and the Update needed screen.
+
+- [x] Raise `version:` in `apps/passenger/pubspec.yaml` to `0.1.4+5`
+- [x] Deploy the API it needs to staging first (`GET /app-config` `apps`): `90480cc`, 13 Dec 2026
+- [x] Build the bundle: `cd apps/passenger && ../../scripts/flutter.sh build appbundle` (upload key)
+- [ ] Push `main` so the website's privacy text (WATX and StartMessaging) is live
+- [ ] Upload it to Production (India) with the release notes in RELEASES.md
+- [ ] Once live: Latest version `0.1.4` in admin Settings › Apps (minimum stays empty)
+- [ ] On a Play install: Home opens where you are; a support reply shows on its ticket
+- [x] In RELEASES.md, turn "Next release" into the 0.1.4 entry with its `Release:` line
+
+---
+
+## Driver 0.1.5
+
+> The next Tamil Taxi Driver upload to Google Play
+
+### Ship Tamil Taxi Driver 0.1.5 to Google Play
+
+Labels: driver, release
+
+What goes in it is listed under **Tamil Taxi Driver › 0.1.5** in [RELEASES.md](RELEASES.md): support's replies on
+tickets, one-tap fill of the backup SMS code and the Update needed screen.
+
+- [x] Raise `version:` in `apps/driver/pubspec.yaml` to `0.1.5+7` (and `kDriverAppVersion`)
+- [x] Build the bundle: `cd apps/driver && ../../scripts/flutter.sh build appbundle` (upload key)
+- [ ] Upload it to Production (India) with the release notes in RELEASES.md
+- [ ] Once live: Latest version `0.1.5` in admin Settings › Apps (minimum stays empty)
+- [ ] On a Play install: a support reply shows on its ticket
+- [x] In RELEASES.md, turn "Next release" into the 0.1.5 entry with its `Release:` line
 
 ---
 
