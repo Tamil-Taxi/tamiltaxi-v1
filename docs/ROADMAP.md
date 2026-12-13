@@ -209,7 +209,7 @@ from the current logo and gender "Other" on P-05.
 
 - [x] Raise `version:` in `apps/passenger/pubspec.yaml` to `0.1.5+6`
 - [x] Build the bundle: `cd apps/passenger && ../../scripts/flutter.sh build appbundle` (upload key)
-- [ ] Upload it to Production (India) with the release notes in RELEASES.md
+- [x] Upload it to Production (India) with the release notes in RELEASES.md (live 13 Dec 2026)
 - [ ] Once live: Latest version `0.1.5` in admin Settings › Apps (minimum stays empty)
 - [ ] On a Play install: the status bar shows the car and pin; P-05's third choice reads "Other"
 - [x] In RELEASES.md, turn "Next release" into the 0.1.5 entry with its `Release:` line
@@ -233,7 +233,7 @@ icon from the current logo and the "High demand" label on the busiest hex.
 - [x] Build the bundle: `cd apps/driver && ../../scripts/flutter.sh build appbundle` (upload key)
 - [ ] Data safety: add date of birth and the vehicle's make, year and fuel to Personal info › Other info
   ([play-store/driver.md](play-store/driver.md))
-- [ ] Upload it to Production (India) with the release notes in RELEASES.md
+- [x] Upload it to Production (India) with the release notes in RELEASES.md (live 13 Dec 2026)
 - [ ] Once live: Latest version `0.1.6` in admin Settings › Apps (minimum stays empty)
 - [ ] On a Play install: sign up through Your vehicle; Account › Vehicle; an older account gets "Add a few details"
   once

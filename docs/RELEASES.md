@@ -47,8 +47,9 @@ pre-releases on GitHub.
 
 Release: `passenger-v0.1.5+6` at `ede8f8e`
 
-- **Track:** Production (India). **Status:** bundle built 13 Dec 2026, `dist/tamiltaxi-passenger-0.1.5-6.aab` (upload
-  key, 65.0 MB); not uploaded yet. No new permissions or plugins; Data safety unchanged.
+- **Track:** Production (India). **Status:** live on Google Play 13 Dec 2026 (Play Console: the production track's
+  latest release, Active). Bundle built 13 Dec 2026, `dist/tamiltaxi-passenger-0.1.5-6.aab` (upload key, 65.0 MB). No
+  new permissions or plugins; Data safety unchanged.
 - **Built from** `ede8f8e` (app code as at `86c8d3d`).
 - **Release notes:** "Notifications now show Tamil Taxi's car and pin, easy to spot in the status bar. The third
   gender choice reads "Other"."
@@ -210,8 +211,9 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 Release: `driver-v0.1.6+8` at `ede8f8e`
 
-- **Track:** Production (India). **Status:** bundle built 13 Dec 2026, `dist/tamiltaxi-driver-0.1.6-8.aab` (upload
-  key, 65.5 MB); not uploaded yet. No new permissions or plugins. **Data safety:** add date of birth and the
+- **Track:** Production (India). **Status:** live on Google Play 13 Dec 2026 (Play Console: the production track's
+  latest release, Active). Bundle built 13 Dec 2026, `dist/tamiltaxi-driver-0.1.6-8.aab` (upload key, 65.5 MB). No new
+  permissions or plugins. **Data safety:** add date of birth and the
   vehicle's make, year and fuel to Personal info › Other info before sending it for review
   ([play-store/driver.md](play-store/driver.md)). The API it needs (vehicle make, year, fuel and date of birth) is on
   staging since 13 Dec (`a6f7f24`).
