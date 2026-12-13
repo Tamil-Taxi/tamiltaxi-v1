@@ -307,6 +307,38 @@ describe('Tamil Taxi features (e2e)', () => {
       const res = await http.patch('/v1/drivers/me').set(d.auth).send({ dateOfBirth: '1989-11-02' }).expect(403);
       expect(res.body.message).toBe('Contact support to change your date of birth');
     });
+
+    it('admins see the vehicle and the ones driven before, list vehicles, and fix gender, birth date and vehicle details', async () => {
+      const admin = await adminAuth();
+      const d = await newDriver();
+      const plate = randomPlate();
+      await http.patch('/v1/drivers/me').set(d.auth).send({ plate, vehicleMake: 'Piaggio', vehicleModel: 'Ape City', vehicleFuel: 'CNG' }).expect(200);
+
+      const page = (await http.get(`/v1/admin/drivers/${d.driverId}`).set(admin).expect(200)).body;
+      expect(page.vehicle).toMatchObject({ plate, make: 'Piaggio', model: 'Ape City', fuel: 'CNG' });
+      expect(page.pastVehicles.map((v: { plate: string }) => v.plate)).toEqual([d.plate]);
+      expect(page.ownedVehicles).toBeUndefined();
+
+      // The list: searched by the plate typed without spaces, filtered by fuel and by who drives it.
+      const list = async (query: string) => (await http.get(`/v1/admin/vehicles?${query}`).set(admin).expect(200)).body;
+      const found = await list(`q=${encodeURIComponent(plate.replace(/\s+/g, ''))}&fuel=CNG`);
+      expect(found.items).toHaveLength(1);
+      expect(found.items[0]).toMatchObject({ plate, driver: { id: d.driverId }, owner: { id: d.driverId } });
+      expect(found.counts).toEqual({ driven: 1, notDriven: 0 });
+      const left = await list(`q=${encodeURIComponent(d.plate)}&driven=false`);
+      expect(left.items.map((v: { plate: string }) => v.plate)).toEqual([d.plate]);
+      expect(left.items[0].driver).toBeNull();
+      expect((await list(`q=${encodeURIComponent(d.plate)}&driven=true`)).items).toEqual([]);
+
+      await http
+        .patch(`/v1/admin/drivers/${d.driverId}/profile`)
+        .set(admin)
+        .send({ gender: 'FEMALE', dateOfBirth: '1992-03-14', vehicleMake: 'Bajaj', vehicleYear: 2021, vehicleFuel: 'PETROL_CNG' })
+        .expect(200);
+      const fixed = (await http.get(`/v1/admin/drivers/${d.driverId}`).set(admin).expect(200)).body;
+      expect(fixed.user).toMatchObject({ gender: 'FEMALE', dateOfBirth: expect.stringMatching(/^1992-03-14/) });
+      expect(fixed.vehicle).toMatchObject({ plate, make: 'Bajaj', year: 2021, fuel: 'PETROL_CNG' });
+    });
   });
 
   describe('admin decisions reach the driver app (driver.status)', () => {

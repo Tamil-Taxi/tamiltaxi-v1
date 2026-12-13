@@ -1,6 +1,7 @@
 import { IsEnum, IsIn, IsOptional, IsString, Length, Matches, ValidateIf } from 'class-validator';
 
-import { VehicleKind, WorkType } from '../../../generated/prisma/enums.js';
+import { FuelType, Gender, VehicleKind, WorkType } from '../../../generated/prisma/enums.js';
+import { IsDriverBirthDate, IsModelYear } from '../../drivers/driver-details.js';
 import { IsPlate } from '../../drivers/plate.js';
 import { DRIVER_VEHICLE_KINDS } from '../../drivers/vehicle-match.js';
 
@@ -58,6 +59,29 @@ export class AdminDriverProfileDto {
   @IsOptional()
   @IsPlate()
   plate?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(2, 40)
+  vehicleMake?: string;
+
+  @IsOptional()
+  @IsModelYear()
+  vehicleYear?: number;
+
+  @IsOptional()
+  @IsEnum(FuelType)
+  vehicleFuel?: FuelType;
+
+  /** The driver changes these only while pending; support changes them any time. */
+  @IsOptional()
+  @IsEnum(Gender)
+  gender?: Gender;
+
+  /** "YYYY-MM-DD", 18 or older (as on the licence). */
+  @IsOptional()
+  @IsDriverBirthDate()
+  dateOfBirth?: string;
 
   @IsOptional()
   @Matches(/^[\w.-]{2,}@[a-z]{2,}$/i, { message: 'Enter a valid UPI ID' })

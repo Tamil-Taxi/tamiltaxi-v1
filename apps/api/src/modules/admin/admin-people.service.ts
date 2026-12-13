@@ -95,23 +95,29 @@ export class AdminPeopleService {
   }
 
   /**
-   * Fixes a driver's vehicle / payout details (the vehicle through driver-vehicle.ts: a new plate is another vehicle).
-   * The vehicle kind changes only while they're offline.
+   * Fixes a driver's details: vehicle (through driver-vehicle.ts: a new plate is another vehicle), payout, and the
+   * gender and date of birth the driver can't change once approved. The vehicle kind changes only while they're offline.
    */
   async updateDriverProfile(driverId: string, dto: AdminDriverProfileDto): Promise<Driver> {
-    const driver = await this.prisma.driver.findUnique({ where: { id: driverId }, select: { isOnline: true, vehicleKind: true } });
+    const driver = await this.prisma.driver.findUnique({ where: { id: driverId }, select: { isOnline: true, vehicleKind: true, userId: true } });
     if (!driver) throw new NotFoundException('Not found');
     if (dto.vehicleKind && dto.vehicleKind !== driver.vehicleKind && driver.isOnline) {
       throw new ConflictException('Take the driver offline before changing the vehicle');
     }
     if (dto.cityId && !(await this.prisma.city.count({ where: { id: dto.cityId } }))) throw new BadRequestException('Unknown city');
-    const { vehicleKind, vehicleModel, vehicleColor, plate, ...rest } = dto;
+    const { vehicleKind, vehicleModel, vehicleColor, vehicleMake, vehicleYear, vehicleFuel, plate, gender, dateOfBirth, ...rest } = dto;
     try {
       const updated = await this.prisma.$transaction(async (tx) => {
         await tx.driver.update({ where: { id: driverId }, data: rest });
+        if (gender || dateOfBirth) {
+          await tx.user.update({ where: { id: driver.userId }, data: { gender, dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : undefined } });
+        }
         await saveDriverVehicle(tx, driverId, {
           kind: vehicleKind,
+          make: vehicleMake,
           model: vehicleModel,
+          year: vehicleYear,
+          fuel: vehicleFuel,
           color: vehicleColor,
           plate: plate === undefined ? undefined : (canonicalPlate(plate) ?? plate.toUpperCase()),
         });

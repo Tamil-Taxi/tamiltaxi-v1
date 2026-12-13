@@ -1,7 +1,7 @@
 import { Type } from 'class-transformer';
 import { IsDateString, IsEnum, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
-import { Gender, VehicleKind } from '../../../generated/prisma/enums.js';
+import { FuelType, Gender, VehicleKind } from '../../../generated/prisma/enums.js';
 import { LIST_SORTS, RIDER_SIGNUPS } from '../list-filters.js';
 
 /** Common list query: ?page=1&pageSize=20&q=…&status=… */
@@ -67,6 +67,16 @@ export class ListQueryDto {
   @IsOptional()
   @IsEnum(VehicleKind)
   vehicle?: VehicleKind;
+
+  /** Vehicles: one fuel. */
+  @IsOptional()
+  @IsEnum(FuelType)
+  fuel?: FuelType;
+
+  /** Vehicles: "true" = someone drives it now, "false" = nobody does. */
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  driven?: string;
 
   /** Drivers: "true" = online now, "false" = offline. */
   @IsOptional()

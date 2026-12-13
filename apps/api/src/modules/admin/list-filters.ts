@@ -54,6 +54,23 @@ export function driverSearch(q: string | undefined): Prisma.DriverWhereInput | u
   };
 }
 
+/** Plate (any spacing), make, model, or the name of whoever drives or owns it, over vehicles. */
+export function vehicleSearch(q: string | undefined): Prisma.VehicleWhereInput | undefined {
+  if (!q) return undefined;
+  const plate = spacedPlate(q);
+  const text = { contains: q, mode: 'insensitive' as const };
+  return {
+    OR: [
+      { plate: text },
+      ...(plate && plate !== q ? [{ plate: { contains: plate, mode: 'insensitive' as const } }] : []),
+      { make: text },
+      { model: text },
+      { driver: { user: { name: text } } },
+      { owner: { user: { name: text } } },
+    ],
+  };
+}
+
 /** Name / phone / email search over users. */
 export function userSearch(q: string | undefined, withEmail = false): Prisma.UserWhereInput | undefined {
   if (!q) return undefined;

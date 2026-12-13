@@ -399,6 +399,10 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `63966ae` (API) and `fea4cf8` (admin).
 
+- **Vehicles for the admin panel (API):** a driver's page gets the vehicle they drive and the ones they drove
+  before; a new vehicles list (search by plate, make, model or name; filter by type, fuel, driven or not); support
+  can fix a driver's make, year, fuel, gender and date of birth.
+
 ### 13 Dec 2026 (third) · API at `63966ae`
 
 - **Number plates in one form (API):** a plate is stored as `TN 38 DS 4313` (Bharat series `22 BH 1234 AA`) however

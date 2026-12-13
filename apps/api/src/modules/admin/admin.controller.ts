@@ -6,9 +6,8 @@ import { Roles } from '../../core/auth/roles.decorator.js';
 import { Needs } from '../../core/auth/permissions.js';
 import type { Driver, DriverBlock, KycDocument, SupportTicket, Trip, User } from '../../generated/prisma/client.js';
 import { KycDocType, Role } from '../../generated/prisma/enums.js';
-import type { ApprovalChecklist } from '../kyc/driver-approval.js';
 import { SettingsService } from '../settings/settings.service.js';
-import { type CancelRateStats, DriverBlocksService } from '../trips/driver-blocks.service.js';
+import { DriverBlocksService } from '../trips/driver-blocks.service.js';
 import { DriverOfferStatsService } from '../trips/driver-offer-stats.service.js';
 import { driverOfferStats, type DriverOfferStats } from '../trips/driver-rank.js';
 import { AdminApprovalsService, type ApprovalsPage } from './admin-approvals.service.js';
@@ -64,6 +63,13 @@ export class AdminController {
     return this.admin.drivers(q);
   }
 
+  /** Vehicles: ?q (plate, make, model, driver or owner name) &vehicle&fuel&driven=true|false, with the driven counts. */
+  @Get('vehicles')
+  @Needs('drivers.view')
+  vehicles(@Query() q: ListQueryDto): ReturnType<AdminService['vehicles']> {
+    return this.admin.vehicles(q);
+  }
+
   /** Approvals queue: ?stage=ready (default) | documents | identity | driver | photos, with counts per stage. */
   @Get('approvals')
   @Needs('drivers.view')
@@ -81,7 +87,7 @@ export class AdminController {
 
   @Get('drivers/:id')
   @Needs('drivers.view')
-  driver(@Param('id') id: string): Promise<Driver & { cancelRate: CancelRateStats; checklist: ApprovalChecklist; identityRequired: boolean }> {
+  driver(@Param('id') id: string): ReturnType<AdminService['driver']> {
     return this.admin.driver(id);
   }
 

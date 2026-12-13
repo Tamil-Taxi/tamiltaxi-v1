@@ -409,7 +409,12 @@ Never commit real `.env` files.
     one they leave stays theirs on record. `POST /drivers` and `PATCH /drivers/me` also take `vehicleMake` (2–40),
     `vehicleYear` (1980 to next year), `vehicleFuel` and `dateOfBirth` (`YYYY-MM-DD`, 18 to 100 years old, stored on
     the user; the driver sets it while PENDING or once, then "Contact support to change your date of birth", 403).
-    `GET /drivers/me` includes `vehicle`. Migration `20261213130000_vehicles` copied each driver's vehicle into a
+    `GET /drivers/me` includes `vehicle`. Admin: `GET /admin/drivers/:id` adds `vehicle` and `pastVehicles` (the
+    driver's other vehicles, newest first, up to 10); `GET /admin/vehicles?q&vehicle&fuel&driven=true|false&page`
+    lists vehicles newest first (search: plate in any spacing, make, model, driver or owner name) with the driver now
+    (and their RC status) and the owner, plus `counts {driven, notDriven}`; `PATCH /admin/drivers/:id/profile` also
+    takes `vehicleMake`, `vehicleYear`, `vehicleFuel`, `gender` and `dateOfBirth` (support changes what the driver
+    can't once approved). Migration `20261213130000_vehicles` copied each driver's vehicle into a
     record (ids `veh_<driverId>`), deleted accounts left out. Next: RC and insurance on the vehicle, then readers use
     `driver.vehicle` and the copies go (ROADMAP "Drivers and vehicles kept apart").
   - `PATCH /drivers/me` (name, gender, work type, vehicle model/colour, plate, UPI, `cityId`: the service city, also on `POST /drivers`; an active city only, checked when it changes), `GET /drivers/me/earnings?period=today|week|month` (booked and meter trips; meter ones `isMeter: true`), `POST /drivers/me/meter-trips` (a finished meter trip, D-42; idempotent by the phone's `clientId`)
@@ -951,8 +956,8 @@ reference selfies Didit returned stay in S3 under `kyc/` (the role may delete ob
   one row per driver it approved, so skipped drivers get none) as readable lines (`admin/activity.ts`, e.g. "Put on hold: Insurance expired", "Vehicle RC verified")
   with the admin who did it. `POST /v1/admin/users/:id/message {title 3–65, body 3–240, app?: DRIVER|PASSENGER|BOTH}`
   pushes on the `account` channel (`type: admin_message`) and returns `{devices}` (0 = no phone registered, nothing
-  sent). `PATCH /v1/admin/drivers/:id/profile` fixes vehicle kind (offline only, else 409), work type, model, colour,
-  plate (one form, unique, 409) and UPI ID; `POST /v1/admin/drivers/:id/offline` takes an online driver offline (409 when
+  sent). `PATCH /v1/admin/drivers/:id/profile` fixes vehicle kind (offline only, else 409), work type, make, model,
+  year, fuel, colour, plate (one form, unique, 409), UPI ID, gender and date of birth; `POST /v1/admin/drivers/:id/offline` takes an online driver offline (409 when
   offline). `PATCH /v1/admin/users/:id` also takes `email` (null clears). The photo review route is audit logged too.
 - **Manual approval (1 Oct 2026):** setting `driverAutoApprove` (default on). Off: a driver who passes every check
   stays PENDING ("Ready to approve") until an admin approves them; rejections still reject at once.

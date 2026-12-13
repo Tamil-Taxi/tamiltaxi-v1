@@ -5,7 +5,7 @@ import { DriverStateCache } from '../../core/driver-state/driver-state.cache.js'
 import { DomainEvents, DriverApprovedEvent, TicketRepliedEvent } from '../../core/events/domain-events.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { RedisService } from '../../core/redis/redis.service.js';
-import type { Driver, KycDocument, Prisma, SupportTicket, Trip, User } from '../../generated/prisma/client.js';
+import type { Driver, KycDocument, Prisma, SupportTicket, Trip, User, Vehicle } from '../../generated/prisma/client.js';
 import { DriverStatus, KycDocType, Role, TicketStatus, TripStatus } from '../../generated/prisma/enums.js';
 import type { Paged } from './admin.types.js';
 import type { ListQueryDto } from './dto/list-query.dto.js';
@@ -17,7 +17,7 @@ import { istToday, parseDay } from '../kyc/document-expiry.js';
 import { type CancelRateStats, DriverBlocksService } from '../trips/driver-blocks.service.js';
 import { DriverStatusSync } from './driver-status-sync.service.js';
 import { driverLastFixKey, type LastLocation, parseLastLocation } from '../drivers/last-location.js';
-import { driverOrder, driverSearch, flag, passengerOrder, riderSignup, tripOrder, userSearch } from './list-filters.js';
+import { driverOrder, driverSearch, flag, passengerOrder, riderSignup, tripOrder, userSearch, vehicleSearch } from './list-filters.js';
 
 /** What the drivers list shows (no UPI id, no booking prefs). */
 const DRIVER_LIST_SELECT = {
@@ -43,6 +43,29 @@ const DRIVER_LIST_SELECT = {
   documents: { where: { type: { in: [...REQUIRED_DOCS] } }, select: { id: true, type: true, status: true } },
 } satisfies Prisma.DriverSelect;
 type DriverListItem = Prisma.DriverGetPayload<{ select: typeof DRIVER_LIST_SELECT }>;
+
+/** What the Vehicles list shows: the vehicle, who drives it now (with their RC) and who owns it. */
+const VEHICLE_LIST_SELECT = {
+  id: true,
+  kind: true,
+  make: true,
+  model: true,
+  year: true,
+  fuel: true,
+  color: true,
+  plate: true,
+  createdAt: true,
+  updatedAt: true,
+  driver: {
+    select: {
+      id: true,
+      user: { select: { name: true } },
+      documents: { where: { type: KycDocType.VEHICLE_RC }, select: { status: true, expiresOn: true } },
+    },
+  },
+  owner: { select: { id: true, user: { select: { name: true, deletedAt: true } } } },
+} satisfies Prisma.VehicleSelect;
+type VehicleListItem = Prisma.VehicleGetPayload<{ select: typeof VEHICLE_LIST_SELECT }>;
 
 function paging(q: ListQueryDto): { skip: number; take: number; page: number; pageSize: number } {
   const page = q.page ?? 1;
@@ -88,13 +111,31 @@ export class AdminService {
     return { items, total, page, pageSize, counts };
   }
 
+  /** Vehicles, newest first: filters (type, fuel, driven or not, search), with the driven / not driven counts. */
+  async vehicles(q: ListQueryDto): Promise<Paged<VehicleListItem> & { counts: { driven: number; notDriven: number } }> {
+    const { skip, take, page, pageSize } = paging(q);
+    const base: Prisma.VehicleWhereInput = { kind: q.vehicle, fuel: q.fuel, ...vehicleSearch(q.q) };
+    const driven = flag(q.driven);
+    const where: Prisma.VehicleWhereInput = driven === undefined ? base : { ...base, driver: driven ? { isNot: null } : { is: null } };
+    const [items, total, drivenCount, all] = await Promise.all([
+      this.prisma.vehicle.findMany({ where, skip, take, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], select: VEHICLE_LIST_SELECT }),
+      this.prisma.vehicle.count({ where }),
+      this.prisma.vehicle.count({ where: { ...base, driver: { isNot: null } } }),
+      this.prisma.vehicle.count({ where: base }),
+    ]);
+    return { items, total, page, pageSize, counts: { driven: drivenCount, notDriven: all - drivenCount } };
+  }
+
   /**
-   * With the pause history, the cancellation rate now (7 days, trips/driver-blocks.service.ts) and the approval
-   * checklist (documents + identity, as the Approvals queue shows it).
+   * With the pause history, the cancellation rate now (7 days, trips/driver-blocks.service.ts), the approval
+   * checklist (documents + identity, as the Approvals queue shows it), the vehicle they drive and the ones they drove
+   * before (theirs, newest first).
    */
   async driver(
     id: string,
-  ): Promise<Driver & { cancelRate: CancelRateStats; checklist: ApprovalChecklist; identityRequired: boolean; lastLocation: LastLocation | null }> {
+  ): Promise<
+    Driver & { vehicle: Vehicle | null; pastVehicles: Vehicle[]; cancelRate: CancelRateStats; checklist: ApprovalChecklist; identityRequired: boolean; lastLocation: LastLocation | null }
+  > {
     const driver = await this.prisma.driver.findUniqueOrThrow({
       where: { id },
       include: {
@@ -102,12 +143,16 @@ export class AdminService {
         user: true,
         documents: { where: SHOWN_DOCS, orderBy: { type: 'asc' } },
         trips: { orderBy: { createdAt: 'desc' }, take: 20 },
+        vehicle: true,
+        ownedVehicles: { orderBy: { updatedAt: 'desc' }, take: 11 },
       },
     });
     const identityRequired = this.approval.isIdentityRequired(driver);
     const checklist = approvalChecklist({ docs: driver.documents, identity: driver.user.identityStatus, isIdentityRequired: identityRequired });
     const [cancelRate, fix] = await Promise.all([this.blocks.stats(id), this.redis.get(driverLastFixKey(id))]);
-    return { ...driver, cancelRate, checklist, identityRequired, lastLocation: parseLastLocation(fix) };
+    const { ownedVehicles, ...rest } = driver;
+    const pastVehicles = ownedVehicles.filter((v) => v.id !== driver.vehicleId).slice(0, 10);
+    return { ...rest, pastVehicles, cancelRate, checklist, identityRequired, lastLocation: parseLastLocation(fix) };
   }
 
   /**
