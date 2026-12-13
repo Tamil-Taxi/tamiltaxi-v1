@@ -20,6 +20,7 @@ class S07aHomeSkeletonScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: TtColors.surface,
+      extendBody: true,
       body: LayoutBuilder(
         builder: (context, c) {
           final sheetTop = c.maxHeight * 0.4;
@@ -110,6 +111,7 @@ class S07aHomeSkeletonScreen extends StatelessWidget {
       bottomNavigationBar: TtBottomNav(
         items: PassengerShell.items,
         iconWeight: PassengerShell.iconWeight,
+        floating: true,
         currentIndex: 0,
         onTap: (i) => context.go(_tabs[i]),
       ),

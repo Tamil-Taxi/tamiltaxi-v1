@@ -43,7 +43,7 @@ class PP01ParcelHomeScreen extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + MediaQuery.paddingOf(context).bottom),
           children: [
             // One slim row like Home: the title and "What can't I send?" (PP-05), no subtitle.
             SizedBox(

@@ -29,7 +29,7 @@ class SafetyPreferencesScreen extends ConsumerWidget {
         bottom: PreferredSize(preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
         children: [
           TtListGroup(children: [
             _SwitchTile(

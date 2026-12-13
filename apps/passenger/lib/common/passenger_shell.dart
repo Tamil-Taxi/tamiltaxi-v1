@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
 
-/// Home shell: four tabs (Ride · Parcel · Activity · Account), each with its own stack.
+/// Home shell: four tabs (Ride · Parcel · Activity · Account), each with its own stack, under a floating bar.
 class PassengerShell extends StatelessWidget {
   const PassengerShell({super.key, required this.navigationShell});
 
@@ -30,10 +30,13 @@ class PassengerShell extends StatelessWidget {
 
   Widget _scaffold() {
     return Scaffold(
+      // The tabs draw behind the floating bar; their lists pad by its height (MediaQuery bottom padding).
+      extendBody: true,
       body: navigationShell,
       bottomNavigationBar: TtBottomNav(
         items: items,
         iconWeight: iconWeight,
+        floating: true,
         currentIndex: navigationShell.currentIndex,
         // Tapping the active tab pops it back to its root.
         onTap: (i) => navigationShell.goBranch(i, initialLocation: i == navigationShell.currentIndex),

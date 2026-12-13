@@ -27,7 +27,7 @@ class AboutScreen extends StatelessWidget {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
+        padding: EdgeInsets.fromLTRB(16, 32, 16, 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           const Center(child: RiderLogo(width: 160)),
           const SizedBox(height: 8),

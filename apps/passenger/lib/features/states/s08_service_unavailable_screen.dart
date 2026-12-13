@@ -61,7 +61,8 @@ class S08ServiceUnavailableView extends ConsumerWidget {
         ref.watch(_serviceAreaProvider).value ?? const <List<LatLng>>[];
     return LayoutBuilder(
       builder: (context, c) {
-        const sheetMin = 330.0;
+        // Plus the bottom padding: in the Ride tab the floating tab bar covers the sheet's bottom edge.
+        final sheetMin = 330.0 + MediaQuery.paddingOf(context).bottom;
         final mapBottom = (c.maxHeight - sheetMin).clamp(160.0, c.maxHeight);
         return Stack(
           children: [

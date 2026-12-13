@@ -227,6 +227,11 @@ class _P07HomeScreenState extends ConsumerState<P07HomeScreen> {
       backgroundColor: TtColors.surface,
       body: LayoutBuilder(
         builder: (context, c) {
+          // The floating tab bar covers the bottom [nav] px (the shell's bottom padding). Sheet sizes count from
+          // above it, so the sheet's top edge sits where it would over a flat bar; the sheet runs on behind it.
+          final nav = MediaQuery.paddingOf(context).bottom;
+          double aboveNav(double size) => 1 - (1 - size) * (c.maxHeight - nav) / c.maxHeight;
+          final initial = aboveNav(sheetSize);
           // Follows the sheet while it is dragged (see the NotificationListener below).
           return Stack(
             children: [
@@ -239,7 +244,7 @@ class _P07HomeScreenState extends ConsumerState<P07HomeScreen> {
                         ? (TtMap.usesGoogle ? ride.pickup.location : offsetPoint(ride.pickup.location, 600, 180))
                         : _cameraFor(ride.pickup.location),
                     zoom: _zoom,
-                    mapPadding: sheetMapPadding(c.maxHeight * (padded ?? sheetSize)),
+                    mapPadding: sheetMapPadding(c.maxHeight * (padded ?? initial)),
                     pickup: noPickup ? null : ride.pickup.location,
                     vehicles: showNearby
                         ? nearbyMarkers(ref, ref.watch(rideFlowProvider.select((r) => r.pickup.location)))
@@ -247,7 +252,7 @@ class _P07HomeScreenState extends ConsumerState<P07HomeScreen> {
                     // Just above the sheet (and the trip banner): the top of the map is
                     // under the status bar and the greeting / SOS header.
                     attributionPadding: EdgeInsets.only(
-                      bottom: c.maxHeight * (padded ?? sheetSize) + (tripActive ? 88 : 0),
+                      bottom: c.maxHeight * (padded ?? initial) + (tripActive ? 88 : 0),
                     ),
                   ),
                 ),
@@ -290,7 +295,7 @@ class _P07HomeScreenState extends ConsumerState<P07HomeScreen> {
                 ValueListenableBuilder<double?>(
                   valueListenable: _sheetExtent,
                   builder: (context, extent, child) {
-                    final e = extent ?? sheetSize;
+                    final e = extent ?? initial;
                     if (e >= 0.8) return const SizedBox.shrink();
                     return Positioned(right: TtSpacing.l, top: c.maxHeight * (1 - e) - 64, child: child!);
                   },
@@ -308,7 +313,7 @@ class _P07HomeScreenState extends ConsumerState<P07HomeScreen> {
                 Positioned(
                   left: TtSpacing.m,
                   right: TtSpacing.m,
-                  top: c.maxHeight * (1 - sheetSize) - 84,
+                  top: c.maxHeight * (1 - initial) - 84,
                   child: _TripBanner(ride: ride, parcel: parcel, showcase: widget.showcase || widget.showTripBanner),
                 ),
               NotificationListener<DraggableScrollableNotification>(
@@ -328,11 +333,12 @@ class _P07HomeScreenState extends ConsumerState<P07HomeScreen> {
                 },
                 child: MapBottomSheet(
                   key: ValueKey(tripActive),
-                  initialSize: sheetSize,
-                  minSize: tripActive ? 0.3 : 0.34,
+                  initialSize: initial,
+                  minSize: aboveNav(tripActive ? 0.3 : 0.34),
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + (tripActive ? nav : 0)),
                   // Settles at down / middle / up like Rapido's, never half way.
                   snap: true,
-                  footer: tripActive ? null : const HomeFooter(),
+                  footer: tripActive ? null : Padding(padding: EdgeInsets.only(bottom: nav), child: const HomeFooter()),
                   builder: (context) => tripActive ? _activeSheet(profile) : _bookingSheet(profile),
                 ),
               ),

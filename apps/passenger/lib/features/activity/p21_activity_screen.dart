@@ -113,7 +113,7 @@ class _TripList extends ConsumerWidget {
       },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + MediaQuery.paddingOf(context).bottom),
         children: [
           if (upcoming.isNotEmpty) ...[
             UpcomingTripsSection(parcel: parcel),

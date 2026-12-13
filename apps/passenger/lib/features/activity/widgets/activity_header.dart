@@ -54,6 +54,7 @@ class ActivityShowcaseNav extends StatelessWidget {
   Widget build(BuildContext context) => TtBottomNav(
         items: PassengerShell.items,
         iconWeight: PassengerShell.iconWeight,
+        floating: true,
         currentIndex: 2,
         onTap: (i) => context.go(_roots[i]),
       );

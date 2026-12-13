@@ -15,6 +15,7 @@ class S07bActivitySkeletonScreen extends StatelessWidget {
   Widget build(BuildContext context) => const DefaultTabController(
     length: 3,
     child: Scaffold(
+      extendBody: true,
       body: Column(
         children: [
           ActivityHeader(),

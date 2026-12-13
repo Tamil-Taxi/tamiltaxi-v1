@@ -30,7 +30,11 @@ pre-releases on GitHub.
 
 ### Next release: 0.1.6 (code 7)
 
-Nothing yet.
+- **Floating tab bar:** Ride, Parcel, Activity and Account sit in a white rounded bar lifted off the bottom edge
+  (16 dp from the sides, 12 dp above the gesture bar), with the active tab in a coral tint and labels on every tab.
+  Screens run on behind it to the bottom edge; a soft white fade under it keeps text behind from clashing, and every
+  tab's list ends clear of it. Home's sheet opens to the same height as before. Large system text is capped at 1.4×
+  in the bar so the labels fit. The driver app keeps its flat bar.
 
 ### 0.1.5 (code 6) · 13 Dec 2026
 

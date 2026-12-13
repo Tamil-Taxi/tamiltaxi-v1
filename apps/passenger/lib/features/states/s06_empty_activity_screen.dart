@@ -18,6 +18,7 @@ class S06EmptyActivityScreen extends StatelessWidget {
   Widget build(BuildContext context) => DefaultTabController(
         length: activityTabs.length,
         child: Scaffold(
+          extendBody: true,
           body: Column(
             children: [
               const ActivityHeader(),
