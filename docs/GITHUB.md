@@ -168,6 +168,12 @@ the rest, and never removes one. Edits made on the board are overwritten, so cha
 changing an app's entries (`--dry-run` prints the cards without touching GitHub). It needs `gh` signed in with the
 `project` scope (`gh auth refresh -s project`): the workflow's token can't reach an organization's projects.
 
+**The board always matches the apps.** Every app fix and feature goes under its app's Next release in the commit that
+makes it, every build, upload and Play status change goes into the version's entry, and the board is synced each time.
+The post-commit hook in `scripts/git-hooks` does the sync after any commit that changes RELEASES.md (it prints the
+cards it changed, or that the board wasn't updated). Turn it on once per clone:
+`git config core.hooksPath scripts/git-hooks`.
+
 ## 10. Routine
 
 - **Every change:** commit as in §2; app changes go under **Next release**, API and admin changes under **Staging ›
