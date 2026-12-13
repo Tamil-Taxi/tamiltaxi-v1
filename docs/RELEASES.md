@@ -199,7 +199,10 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ### Next release: 0.1.7 (code 9)
 
-Nothing yet.
+- **Same route pins as the rider app:** the trip maps show the pickup as the navy person pin and the drop as the
+  flag pin instead of the green dot and red pin: going to the pickup (D-16), the ride in progress (D-18), the
+  delivery in progress (D-21) and the meter's "trip so far" map (D-42, the person pin where the meter started). At a
+  parcel or Packers & Movers pickup the vehicle alone marks the spot, so no pin peeks out from behind it.
 
 ### 0.1.6 (code 8) · 13 Dec 2026
 

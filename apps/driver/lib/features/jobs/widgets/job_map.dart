@@ -83,6 +83,8 @@ class LiveVehicleMap extends ConsumerWidget {
         zoom: zoom,
         pickup: pickup,
         drop: drop,
+        // The route pins of the rider app: the person at the pickup, the flag at the drop.
+        placePins: true,
         route: route,
         fitPoints: fitPoints,
         fitPadding: fitPadding,

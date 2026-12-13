@@ -659,6 +659,7 @@ class _StartCard extends StatelessWidget {
               center: start,
               zoom: 16,
               pickup: start,
+              placePins: true,
               route: path.length > 1 ? path : const [],
               vehicles: [
                 if (here != null && here != start) MapVehicle(position: here, type: meter.vehicle.mapType),

@@ -243,7 +243,8 @@ class _D21DeliveryInProgressScreenState
                 fixedPosition: live
                     ? null
                     : pointAlong(route, phase == JobPhase.atPickup ? 1 : 0.3),
-                pickup: toDrop ? null : _job.pickup.location,
+                // At the pickup the vehicle stands on it: no pin peeking out from behind it.
+                pickup: toDrop || phase == JobPhase.atPickup ? null : _job.pickup.location,
                 drop: toDrop ? _job.drop.location : null,
                 route: route,
                 fitPoints: route,
