@@ -245,9 +245,10 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 ## 4. Key facts
 
 - **Apps use the live API by default.** Mock mode: `--dart-define=TT_LIVE_API=false`.
-- **Dev login:** `OTP_DEV_MODE=true` (no SMS). `DEV_OTP_CODE` is the only code when set (Docker `.env.example`: `123456`;
-  staging: a secret in `/opt/tamiltaxi/.env` and `credentials.local.md`); without it (`start:dev`) any 6 digits except
-  `000000`, which production refuses to start with. Mock-mode ride OTP `4829`,
+- **Dev login:** `OTP_DEV_MODE=true` (no SMS). `DEV_OTP_CODE` is the only code when set (Docker `.env.example`:
+  `123456`); without it (`start:dev`) any 6 digits except `000000`, which production refuses to start with. **Staging
+  runs `OTP_DEV_MODE=false` since 13 Dec 2026:** only the code sent by SMS signs in; Play review numbers use
+  `OTP_REVIEW_CODE`. Mock-mode ride OTP `4829`,
   delivery OTP `7153`. Live: **one ride OTP per rider** (`User.rideOtp`, Rapido style: speed over a code per ride);
   admins change it when overheard. Parcels and rides for someone else get a one-time code.
 - **Admin panel sign-in: email + password only** (`AdminLogin`, `POST /auth/admin/login`); a phone code never gives
@@ -314,3 +315,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 13 Dec 2026 | Rule 1.2: app versions also go on the "Tamil Taxi app releases" board (`scripts/sync_release_board.py`) |
 | 13 Dec 2026 | Rule 1.2: the board must always match the apps; a post-commit hook (`scripts/git-hooks`) syncs it |
 | 13 Dec 2026 | Rule 1.2: each fix and feature is its own card on the board; fix lines start `Fix · ` |
+| 13 Dec 2026 | Key facts: staging takes only the code sent (`OTP_DEV_MODE=false`) |

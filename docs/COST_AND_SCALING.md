@@ -28,7 +28,7 @@ Last updated: 13 Dec 2026 (the P-10 ETA change is live, §5). Earlier, 12 Dec 20
 | Push notifications | Firebase Cloud Messaging | Free |
 | Live tracking, trip events | Socket.IO on our API | Free (no Google calls during a trip) |
 | Driver identity checks | By hand in the admin panel (licence, Aadhaar, profile photo) | Free |
-| OTP SMS | Not live yet (dev OTP) | From launch: about ₹0.15–0.25 per OTP (MSG91 or similar) |
+| Login codes | StartMessaging SMS (WhatsApp through WATX off since 13 Dec 2026) | ₹0.25 a code, prepaid |
 
 Measured capacity of the t3.small (load test, 12 Dec 2026): about 1,000–1,200 drivers online at once with 2,000–2,400
 riders' apps open, 240 bookings a minute, roughly 12,000–20,000 trips/day. Open connections (RAM) run out first
@@ -275,7 +275,7 @@ to move at its 1,000–5,000.
 ### Before a public launch
 
 - [ ] Real domain; set `API_HOST` / `ADMIN_HOST`, rebuild the apps with `TT_API_URL`.
-- [ ] SMS provider in `OtpService.deliver`, then `OTP_DEV_MODE=false`.
+- [x] SMS provider in `OtpService.deliver` (StartMessaging, 3 Dec 2026), then `OTP_DEV_MODE=false` (13 Dec 2026).
 - [ ] Automated Postgres backups to S3.
 - [x] P-10 change (§5), 13 Dec 2026.
 

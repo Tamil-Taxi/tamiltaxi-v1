@@ -504,6 +504,9 @@ Issue: #12 · Labels: plan, api, admin
   files (passes alone and on clean state); make it independent of the drivers and stats the earlier files leave
 - [ ] e2e: on a busy laptop a full run times out (10 s) in 1–5 dispatch tests, different ones each run (offer
   timeouts, hand offers, cancellation fee, pauses, safety net); all pass alone (13 Dec 2026)
+- [ ] Test trips on staging: `scripts/book_test_trip.py` and `book_test_trips_random_coimbatore.py` sign test riders
+  in with the dev code, which staging no longer takes (13 Dec 2026); give them another way in (e.g. the review
+  numbers) before booking test trips again, and the seeded test drivers (`+91910000…`) likewise
 - [ ] GPS path: admin settings for the thresholds, snap-to-road for a nicer path, a per-driver mock-GPS count
 - [ ] Cancellations: decide the fee policy (then show it before riders cancel), a way to waive a due, per-city
   thresholds, a pause appeal flow

@@ -463,7 +463,17 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `52f83df` (API and admin; login codes by SMS only).
+Staging runs `52f83df` (API and admin; login codes by SMS only, and only the code sent signs in).
+
+### 13 Dec 2026 (tenth) · setting: only the code sent signs in
+
+Release: `staging-2026-12-13.10` at `52f83df`
+
+- **Sign-in codes:** a phone signs in only with the code sent to it by SMS, a server setting with no new code.
+  Google Play's review numbers keep their own fixed code. If the SMS can't be sent, the app now says so, so keep
+  the SMS balance topped up.
+
+Backup and checks: [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 13 Dec 2026 (ninth) · API and admin at `52f83df`
 
