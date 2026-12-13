@@ -19,8 +19,14 @@ docs/design/assets/app-icon/, and under apps/<app>/android/app/src/main/res/:
   to fit the 192 dp circle: the driver logo, taller with DRIVER under it, is 129 dp). drawable-nodpi/splash_logo.png:
   the same logo for the older launch_background.xml.
 
+- drawable-*/ic_notification.png: the status-bar and notification icon (pushes, the driver's location and offer
+  notifications), 24 dp: the logo's car and pin in white, without the lettering (unreadable that small). Both apps
+  use the rider master's car and pin.
+
 and a copy of the xxxhdpi ic_launcher.png in packages/tamiltaxi_ui/assets/brand/ for the design gallery. Driver
 only: apps/driver/assets/brand/tt_icon.png, the floating bubble over other apps (the logo on white, clipped round).
+
+    python3 scripts/brand_icons.py passenger --notification   # only the notification icon
 """
 import math
 import os
@@ -34,6 +40,8 @@ DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
 GALLERY = {'passenger': 'launcher_rider.png', 'driver': 'launcher_driver.png'}
 ASSETS = os.path.join(ROOT, 'docs', 'design', 'assets')
 MASTER = {'passenger': 'tamil-taxi', 'driver': 'tamil-taxi-driver'}  # docs/design/assets/logo/<name>.png
+# The car and pin in the rider master's pixels: the car above the swoosh under it, the pin above the road at its tip.
+NOTIFICATION_KEEP = [(0, 0, 120, 450), (120, 0, 640, 415), (640, 0, 750, 405), (700, 0, 845, 342), (845, 0, 980, 291)]
 SPLASH_DP = 136  # logo width on both native splashes and on P-01 / D-01, or less when a tall logo must shrink to fit
 
 
@@ -70,8 +78,29 @@ def mono(im):
     return out
 
 
+def notification_icons(res):
+    """24 dp white car and pin, in the 22 dp live area, at every density."""
+    m = mono(Image.open(os.path.join(ASSETS, 'logo', f"{MASTER['passenger']}.png")).convert('RGBA'))
+    keep = Image.new('L', m.size, 0)
+    for box in NOTIFICATION_KEEP:
+        ImageDraw.Draw(keep).rectangle(box, fill=255)
+    alpha = Image.composite(m.getchannel('A'), Image.new('L', m.size, 0), keep)
+    glyph = Image.new('RGBA', m.size, (255, 255, 255, 0))
+    glyph.putalpha(alpha)
+    glyph = glyph.crop(alpha.point(lambda v: 255 if v > 8 else 0).getbbox())
+    for name, k in DENSITIES.items():
+        side = round(24 * k)
+        icon = centred(Image.new('RGBA', (side, side), (0, 0, 0, 0)), fitted(glyph, side * 22 / 24))
+        icon.save(os.path.join(res, f'drawable-{name}', 'ic_notification.png'), optimize=True)
+
+
 def main():
     app = sys.argv[1]
+    res = os.path.join(ROOT, 'apps', app, 'android', 'app', 'src', 'main', 'res')
+    if '--notification' in sys.argv:
+        notification_icons(res)
+        print(f'{app}: notification icon written')
+        return
     master = os.path.join(ASSETS, 'logo', f'{MASTER[app]}.png')
     if '--from' in sys.argv:
         make_logo(sys.argv[sys.argv.index('--from') + 1], master)
@@ -80,7 +109,6 @@ def main():
     # Play Store icon: full white square (the store rounds it), the logo two thirds of it wide.
     store = centred(Image.new('RGBA', (512, 512), (255, 255, 255, 255)), fitted(logo, 512 * 0.66))
     store.convert('RGB').save(os.path.join(ASSETS, 'app-icon', f'{MASTER[app]}-512.png'), optimize=True)
-    res = os.path.join(ROOT, 'apps', app, 'android', 'app', 'src', 'main', 'res')
     for name, k in DENSITIES.items():
         d = os.path.join(res, f'mipmap-{name}')
         side = round(108 * k)
@@ -97,6 +125,7 @@ def main():
         sq.paste(Image.new('RGBA', (s, s), (255, 255, 255, 255)), (0, 0), mask)
         centred(sq, fitted(logo, s * 0.66)).resize((s // 4, s // 4), Image.LANCZOS).save(
             os.path.join(d, 'ic_launcher.png'))
+    notification_icons(res)
     # The box's diagonal must stay inside the 192 dp circle (a little margin).
     splash_dp = min(SPLASH_DP, math.floor(190 / math.hypot(1, logo.height / logo.width)))
     splash = centred(Image.new('RGBA', (1152, 1152), (0, 0, 0, 0)), fitted(logo, splash_dp * 4))

@@ -30,7 +30,8 @@ pre-releases on GitHub.
 
 ### Next release: 0.1.5 (code 6)
 
-Nothing yet.
+- **Notification icon from the current logo:** the status bar and notifications show the logo's car and pin in white
+  instead of the old "தமிழ் Taxi" lettering from before the 13 Oct logo (unreadable that small).
 
 ### 0.1.4 (code 5) · 13 Dec 2026
 
@@ -184,6 +185,8 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 - **Account › Vehicle (D-25):** an overview of the vehicle (plate, make and model, year, fuel, colour, with "To add"
   where something is missing), the RC and insurance status, and Change vehicle. Edit vehicle (D-25b) fixes the
   details; a new plate asks first, takes the driver offline and asks for the new vehicle's RC.
+- **Notification icon from the current logo:** the status bar and notifications (pushes, location sharing, ride
+  requests) show the logo's car and pin in white instead of the old "தமிழ் Taxi" lettering.
 - **Asked once on Home (D-14g):** drivers who signed up before 0.1.6 get one "Add a few details" sheet for what's
   missing (date of birth, make, year, fuel), never during a ride request or a job. Add now opens the form (D-25c);
   Later closes it for good, and the details stay in Account › Vehicle.

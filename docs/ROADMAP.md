@@ -568,6 +568,19 @@ Each e2e file passes on its own (app 71, automations 3, features 23, safety 7 on
 reminders). The files already run one at a time, so something a file leaves behind (Redis keys, drivers still
 indexed online) slows or misleads the next. Find it and clear it between files, so a full run is trustworthy again.
 
+### Pushes: a logo or picture on the right, like other apps
+
+Labels: plan, api, rider, driver
+
+Other apps show their logo or a picture on the right of a notification. Android draws our pushes itself from the
+FCM notification, and that has no field for a large icon. Two ways to add one (13 Dec 2026):
+
+- [ ] A picture on campaigns and admin pushes (`android.notification.imageUrl`): a thumbnail on the right, the full
+  picture when opened. Works with the installed apps.
+- [ ] Or the apps draw every push themselves from a data message, with the logo as the large icon. Apps installed
+  before that version would show nothing, and Android can hold data messages back longer, so only with a minimum
+  app version.
+
 ### Driver: the delivery request (D-20) is too tall at 360 px
 
 Labels: plan, driver

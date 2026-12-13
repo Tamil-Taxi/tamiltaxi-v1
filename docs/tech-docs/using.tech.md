@@ -2489,8 +2489,9 @@ dialogs rise from the bottom. iOS and macOS keep the Cupertino swipe-back transi
   `apps/passenger/assets/onboarding/choose_ride.webp` (WebP, 960 px, ~110–135 KB), made with ChatGPT image
   generation to match the vehicle miniatures; prompts and the trim / WebP step are in
   [docs/design/onboarding/prompts.md](../design/onboarding/prompts.md). `ic_notification` is the
-  name alone as a white silhouette (from the rider `ic_launcher_foreground`; also the overlay's foreground-service
-  notification, flutter_overlay_window patch 10) and the driver bubble (`assets/brand/tt_icon.png`) is the driver
+  logo's car and pin as a white silhouette, without the lettering (13 Dec 2026, `scripts/brand_icons.py
+  --notification`, from the rider master; both apps; also the FCM default icon, the driver's location and offer
+  notifications and the overlay's foreground-service notification, flutter_overlay_window patch 10) and the driver bubble (`assets/brand/tt_icon.png`) is the driver
   launcher icon (30 Sep 2026: the road x alone read as the X / Twitter logo, so it is used nowhere on its own).
   The in-app logo elsewhere stays the English `TtWordmark`. Rendered from the separate `tamiltaxi-logo` kit (`round9-creative/final-kolam`, installed with
   `tools/install_kolam_icons.py`), not drawn by hand.
