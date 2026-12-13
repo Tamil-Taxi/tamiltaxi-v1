@@ -444,7 +444,11 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `a6cca1f` (API) and `a6f7f24` (admin).
+Staging runs `ed8df2f` (API and admin).
+
+### 13 Dec 2026 (sixth) · API and admin at `ed8df2f`
+
+Release: `staging-2026-12-13.6` at `ed8df2f`
 
 - API: `GET /admin/drivers/:id/earnings?period=today|week|month`, a driver's earnings as their app shows them, for the
   admin driver page's Earnings tab.
@@ -452,6 +456,8 @@ Staging runs `a6cca1f` (API) and `a6f7f24` (admin).
   row for the full number; the drivers list shows initials instead of photos (no storage reads for a list page).
 - Admin: the driver page in tabs (Overview, Trips, Documents, Earnings, Activity) as in the approved mockup: Driver and
   Vehicle cards with label-and-value rows and an Edit button each, the vehicle's picture, and the driver's earnings.
+
+Backup, rollback images and checks: [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 13 Dec 2026 (fifth) · API at `a6cca1f`
 
