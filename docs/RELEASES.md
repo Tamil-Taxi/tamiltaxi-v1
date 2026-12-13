@@ -39,7 +39,7 @@ pre-releases on GitHub.
   the flag pin, as on "Choose a ride" (P-10), instead of the old green dot and red pin: parcel "Choose a vehicle"
   (PP-06), Outstation (P-35), the driver on the way (P-13, PP-08), the trip and parcel in progress (P-16, PP-09),
   Share trip (P-18) and Trip details (P-22). Outstation's route also keeps drawing itself like P-10's. On P-13 the
-  "3 min" bubble sits above the pin.
+  "3 min" bubble sits above the pin; on PP-08, once the driver is at the pickup, the vehicle alone marks it.
 
 ### 0.1.5 (code 6) · 13 Dec 2026
 
