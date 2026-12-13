@@ -27,14 +27,14 @@ export type DeletedBy = { kind: 'self' } | { kind: 'admin'; adminId: string };
  * Account deletion (Play Store / DPDP): wipes the person, keeps the records. Refused (409) while the user has an
  * unfinished trip, as rider or driver; their trips booked for later are cancelled first (free). Then, in one
  * transaction:
- * - the user: name, email, gender null, phone → `deleted:<id>` (the number can sign up again as a new account),
+ * - the user: name, email, gender, date of birth null, phone → `deleted:<id>` (the number can sign up again as a new account),
  *   identity status reset, `deletedAt` set; saved places, emergency contacts, push devices, admin notes about them and
  *   an admin's panel sign-in (email, password) deleted;
  * - their trips as rider stay (fares, safety, the drivers' records) without who-is-riding names / phones, the parcel's
  *   sender / receiver names, phones and notes, and the parcel and delivery photos;
  * - their support tickets stay (the text, for the records) without the photo;
  * - a driver: offline (out of dispatch), REJECTED, UPI ID and booking preferences cleared, the plate replaced by a
- *   tombstone (the vehicle can be registered again), KYC documents and profile / pending photos gone. Ratings, earnings, cancellations and SOS records stay.
+ *   tombstone and their vehicle let go (it can be registered again), KYC documents and profile / pending photos gone. Ratings, earnings, cancellations and SOS records stay.
  * Sessions end at once (the `user:blocked:<id>` flag the auth guard checks). Stored files are deleted after the
  * transaction (best effort).
  */
@@ -113,6 +113,7 @@ export class AccountDeletionService {
             status: DriverStatus.REJECTED,
             isOnline: false,
             plate: `DELETED-${driverId}`,
+            vehicleId: null,
             upiId: '',
             bookingPrefs: Prisma.DbNull,
             photoFile: null,
@@ -127,6 +128,7 @@ export class AccountDeletionService {
           name: null,
           email: null,
           gender: null,
+          dateOfBirth: null,
           phone: deletedPhone(userId),
           preferWomenDriver: false,
           rideOtp: null,

@@ -43,8 +43,7 @@ import { DriverApprovalService } from '../kyc/driver-approval.service.js';
 import { IDENTITY_DOCS, REQUIRED_DOCS, UPLOAD_DOCS } from '../kyc/driver-approval.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { canonicalPlate, samePlate } from './plate.js';
-
-const PLATE_TAKEN = 'This number plate is already registered';
+import { PLATE_TAKEN, saveDriverVehicle } from './driver-vehicle.js';
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 /** GET /drivers/me: the driver with their account. */
@@ -86,7 +85,7 @@ export class DriversService {
   }
 
   /**
-   * Creates the driver, the RC + insurance rows and a 30-day free trial in one transaction; returns a token with the
+   * Creates the driver, their vehicle record and the RC + insurance rows in one transaction; returns a token with the
    * DRIVER role. Idempotent: a user who already has a driver (an app retrying after a lost answer) gets that driver
    * and a fresh token, [isNew] false (200 instead of 201). Admin accounts can't register (it would demote them);
    * a plate another driver has → 409.
@@ -96,23 +95,22 @@ export class DriversService {
     if (user.role === Role.ADMIN) throw new ForbiddenException(ADMIN_CANT_REGISTER);
     if (user.driver) return this.registered(userId, user.driver, user.role);
     await this.assertServiceCity(dto.cityId);
-    const { name, gender, ...vehicle } = dto;
-    const plate = canonicalPlate(vehicle.plate) ?? vehicle.plate.toUpperCase();
+    const { name, gender, dateOfBirth, vehicleMake, vehicleYear, vehicleFuel, ...rest } = dto;
+    const plate = canonicalPlate(rest.plate) ?? rest.plate.toUpperCase();
     if (await this.prisma.driver.count({ where: { plate } })) throw new ConflictException(PLATE_TAKEN);
     let driver: Driver;
     try {
       driver = await this.prisma.$transaction(async (tx) => {
-        await tx.user.update({ where: { id: userId }, data: { name, gender, role: Role.DRIVER } });
-        return tx.driver.create({
-          data: {
-            ...vehicle,
-            plate,
-            userId,
-            documents: { create: REQUIRED_DOCS.map((type) => ({ type })) },
-          },
+        await tx.user.update({ where: { id: userId }, data: { name, gender, dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : undefined, role: Role.DRIVER } });
+        const { id } = await tx.driver.create({
+          data: { ...rest, plate, userId, documents: { create: REQUIRED_DOCS.map((type) => ({ type })) } },
+          select: { id: true },
         });
+        await saveDriverVehicle(tx, id, { make: vehicleMake, year: vehicleYear, fuel: vehicleFuel });
+        return tx.driver.findUniqueOrThrow({ where: { id } });
       });
     } catch (e) {
+      if (e instanceof ConflictException) throw e;
       if ((e as { code?: string }).code !== 'P2002') throw e;
       // Two registrations at once: the other one created this user's driver. Otherwise the plate was just taken.
       const existing = await this.prisma.driver.findUnique({ where: { userId } });
@@ -136,7 +134,7 @@ export class DriversService {
 
   /** The driver with their account. */
   async me(driverId: string): Promise<DriverProfile> {
-    return this.prisma.driver.findUniqueOrThrow({ where: { id: driverId }, include: { user: true } });
+    return this.prisma.driver.findUniqueOrThrow({ where: { id: driverId }, include: { user: true, vehicle: true } });
   }
 
   /**
@@ -149,13 +147,14 @@ export class DriversService {
   }
 
   /**
-   * Profile edits (D-25). Name and gender live on the user; the rest on the driver. Name, model, colour and UPI change
-   * freely; gender only while PENDING. A new plate is a new vehicle: an uploaded RC goes back to "upload" with the
-   * reason, and an APPROVED / ON_HOLD driver goes back to PENDING and offline (out of dispatch), all in one
-   * transaction with a row in their admin history. Not while they are on a trip (409).
+   * Profile edits (D-25). Name, gender and date of birth live on the user, vehicle details on the vehicle record
+   * (driver-vehicle.ts), the rest on the driver. Name, vehicle details and UPI change freely; gender only while
+   * PENDING, date of birth while PENDING or when not given yet. A new plate is a new vehicle: an uploaded RC goes
+   * back to "upload" with the reason, and an APPROVED / ON_HOLD driver goes back to PENDING and offline (out of
+   * dispatch), all in one transaction with a row in their admin history. Not while they are on a trip (409).
    */
   async update(driverId: string, dto: UpdateDriverDto): Promise<DriverProfile> {
-    const { name, gender, cityId: wantedCity, ...vehicle } = dto;
+    const { name, gender, dateOfBirth, cityId: wantedCity, vehicleModel, vehicleColor, vehicleMake, vehicleYear, vehicleFuel, plate: typed, ...rest } = dto;
     const current = await this.prisma.driver.findUniqueOrThrow({
       where: { id: driverId },
       select: {
@@ -163,7 +162,7 @@ export class DriversService {
         plate: true,
         cityId: true,
         userId: true,
-        user: { select: { gender: true } },
+        user: { select: { gender: true, dateOfBirth: true } },
         documents: { where: { type: KycDocType.VEHICLE_RC }, select: { status: true } },
       },
     });
@@ -175,8 +174,13 @@ export class DriversService {
         throw new ForbiddenException('Contact support to change your gender');
       }
     }
+    // Checked against the licence: set once by the driver, then changed only by support.
+    const storedBirth = current.user.dateOfBirth?.toISOString().slice(0, 10);
+    if (dateOfBirth && storedBirth && storedBirth !== dateOfBirth && current.status !== DriverStatus.PENDING) {
+      throw new ForbiddenException('Contact support to change your date of birth');
+    }
     // The same plate typed with other spacing is not a change.
-    const plate = vehicle.plate && !samePlate(vehicle.plate, current.plate) ? (canonicalPlate(vehicle.plate) ?? vehicle.plate.toUpperCase()) : undefined;
+    const plate = typed && !samePlate(typed, current.plate) ? (canonicalPlate(typed) ?? typed.toUpperCase()) : undefined;
     const leavesApproval = plate !== undefined && (current.status === DriverStatus.APPROVED || current.status === DriverStatus.ON_HOLD);
     const isRcUploaded = current.documents.some((d) => d.status !== KycStatus.NOT_UPLOADED);
     const resetsRc = plate !== undefined && (leavesApproval || isRcUploaded);
@@ -187,19 +191,19 @@ export class DriversService {
     // must not block a UPI edit).
     const cityId = wantedCity !== undefined && wantedCity !== current.cityId ? wantedCity : undefined;
     await this.assertServiceCity(cityId);
-    const user = name || gender ? { user: { update: { name, gender } } } : {};
+    const user = name || gender || dateOfBirth ? { user: { update: { name, gender, dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : undefined } } } : {};
     try {
       await this.prisma.$transaction(async (tx) => {
         await tx.driver.update({
           where: { id: driverId },
           data: {
-            ...vehicle,
-            plate,
+            ...rest,
             ...user,
             ...(cityId ? { city: { connect: { id: cityId } } } : {}),
             ...(leavesApproval ? { status: DriverStatus.PENDING, isOnline: false } : {}),
           },
         });
+        await saveDriverVehicle(tx, driverId, { make: vehicleMake, model: vehicleModel, year: vehicleYear, fuel: vehicleFuel, color: vehicleColor, plate });
         if (!resetsRc) return;
         const rc = { status: KycStatus.NOT_UPLOADED, fileUrl: null, rejectReason: `Upload the RC of your new vehicle (${plate})`, expiresOn: null, expiryNotifiedDays: null };
         await tx.kycDocument.upsert({

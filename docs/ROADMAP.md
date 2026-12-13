@@ -211,9 +211,12 @@ history.
 
 - [x] Number plates in one form (`TN 38 DS 4313`, Bharat `22 BH 1234 AA`) on every save; saved plates rewritten;
   duplicates checked on that form (13 Dec 2026)
-- [ ] API: a `Vehicle` record (type, make, model, year, fuel, colour, plate, RC and insurance) with an owner; the
-  driver points to the vehicle they drive now; old vehicles stay with their documents; today's driver fields copied in
-- [ ] API: the driver's date of birth (18 or older) next to the gender already asked
+- [x] API: a `Vehicle` record (type, make, model, year, fuel, colour, plate) with an owner; the driver points to the
+  vehicle they drive now; a vehicle they leave stays on record; today's driver fields copied in (13 Dec 2026)
+- [x] API: the driver's date of birth (18 or older) next to the gender already asked (13 Dec 2026)
+- [ ] API: RC and insurance on the vehicle (they stay with it when the driver changes vehicle)
+- [ ] API: dispatch, trips and admin read `driver.vehicle`; then drop the copied kind, model, colour and plate on the
+  driver row
 - [ ] Driver app 0.1.6: sign-up in two steps, "About you" (name, gender, date of birth) and "Your vehicle" (make and
   model from a list per vehicle type with Other, year from a list, fuel as chips, the plate spaced as it's typed);
   drivers already signed up are asked once for what's missing

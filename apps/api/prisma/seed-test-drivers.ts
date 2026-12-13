@@ -9,6 +9,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import type { Gender, KycDocType, VehicleKind, WorkType } from '../src/generated/prisma/enums.js';
+import { saveDriverVehicle } from '../src/modules/drivers/driver-vehicle.js';
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL ?? '' }) });
 
@@ -54,6 +55,7 @@ const argAfter = (flag: string): string | undefined => {
 async function clear(): Promise<void> {
   const test = { startsWith: 'test_drv_' };
   await prisma.trip.updateMany({ where: { driverId: test }, data: { driverId: null } });
+  await prisma.vehicle.deleteMany({ where: { ownerId: test } });
   const { count } = await prisma.user.deleteMany({ where: { id: test } }); // cascades drivers and KYC
   console.log(`Removed ${count} test drivers`);
 }
@@ -83,6 +85,7 @@ async function main(): Promise<void> {
       update: { name: t.name, role: 'DRIVER', gender: t.gender, identityStatus: 'APPROVED', isBlocked: false },
     });
     await prisma.driver.update({ where: { id }, data: vehicle });
+    await prisma.$transaction((tx) => saveDriverVehicle(tx, id, {}));
     await prisma.kycDocument.deleteMany({ where: { driverId: id } });
     await prisma.kycDocument.createMany({ data: DOCS.map((type) => ({ driverId: id, type, status: 'VERIFIED' as const })) });
   }

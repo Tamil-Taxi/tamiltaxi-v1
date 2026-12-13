@@ -253,6 +253,62 @@ describe('Tamil Taxi features (e2e)', () => {
     });
   });
 
+  describe('vehicle records', () => {
+    it('sign-up makes a vehicle record owned by the driver, with make, year and fuel; date of birth on the user', async () => {
+      const { auth } = await login();
+      const plate = randomPlate();
+      const extra = { vehicleMake: 'Bajaj', vehicleYear: 2022, vehicleFuel: 'CNG', dateOfBirth: '1990-05-20' };
+      const res = await http.post('/v1/drivers').set(auth).send({ ...registration(plate.replace(/\s+/g, '-')), ...extra }).expect(201);
+      const me = (await http.get('/v1/drivers/me').set({ Authorization: `Bearer ${res.body.accessToken as string}` }).expect(200)).body;
+      expect(me.vehicle).toMatchObject({ id: me.vehicleId, kind: 'AUTO', make: 'Bajaj', model: 'Bajaj RE', year: 2022, fuel: 'CNG', color: 'Green', plate, ownerId: me.id });
+      expect(me.plate).toBe(plate);
+      expect(me.user.dateOfBirth).toMatch(/^1990-05-20/);
+    });
+
+    it('refuses a driver under 18 and a model year from the future', async () => {
+      const { auth } = await login();
+      const now = new Date();
+      const young = `${now.getUTCFullYear() - 17}-01-01`;
+      expect((await http.post('/v1/drivers').set(auth).send({ ...registration(), dateOfBirth: young }).expect(400)).body.message).toEqual(['Enter your date of birth: you must be 18 or older']);
+      await http.post('/v1/drivers').set(auth).send({ ...registration(), vehicleYear: now.getUTCFullYear() + 2 }).expect(400);
+      await http.post('/v1/drivers').set(auth).send({ ...registration(), dateOfBirth: '1990-02-30' }).expect(400);
+    });
+
+    it('details change the vehicle in place; a new plate is another vehicle, and a plate nobody drives can be taken over', async () => {
+      const d = await newDriver();
+      const first = await prisma.driver.findUniqueOrThrow({ where: { id: d.driverId }, select: { vehicleId: true } });
+
+      const edited = (await http.patch('/v1/drivers/me').set(d.auth).send({ vehicleColor: 'Black', vehicleYear: 2020, vehicleFuel: 'LPG' }).expect(200)).body;
+      expect(edited).toMatchObject({ vehicleId: first.vehicleId, vehicleColor: 'Black', vehicle: { color: 'Black', year: 2020, fuel: 'LPG', plate: d.plate } });
+
+      const plate = randomPlate();
+      const moved = (await http.patch('/v1/drivers/me').set(d.auth).send({ plate, vehicleModel: 'Piaggio Ape' }).expect(200)).body;
+      expect(moved.vehicleId).not.toBe(first.vehicleId);
+      expect(moved.vehicle).toMatchObject({ plate, model: 'Piaggio Ape', color: 'Black', year: 2020, ownerId: d.driverId });
+      // The vehicle they left stays on record, still theirs, driven by nobody.
+      const left = await prisma.vehicle.findUniqueOrThrow({ where: { id: first.vehicleId! }, include: { driver: true } });
+      expect(left).toMatchObject({ plate: d.plate, ownerId: d.driverId, driver: null });
+
+      // Someone else registers the plate nobody drives now (they bought it): the record becomes theirs.
+      const { auth } = await login();
+      const b = (await http.post('/v1/drivers').set(auth).send(registration(d.plate)).expect(201)).body.driver;
+      expect(await prisma.vehicle.findUniqueOrThrow({ where: { id: first.vehicleId! } })).toMatchObject({ ownerId: b.id, model: 'Bajaj RE', color: 'Green' });
+      expect(b.vehicleId).toBe(first.vehicleId);
+
+      // An admin fix goes to the vehicle too.
+      await http.patch(`/v1/admin/drivers/${d.driverId}/profile`).set(await adminAuth()).send({ vehicleModel: 'Bajaj Maxima' }).expect(200);
+      expect(await prisma.vehicle.findUniqueOrThrow({ where: { plate } })).toMatchObject({ model: 'Bajaj Maxima' });
+    });
+
+    it('date of birth: the driver sets it once, then only support changes it', async () => {
+      const d = await approvedDriver();
+      await http.patch('/v1/drivers/me').set(d.auth).send({ dateOfBirth: '1988-11-02' }).expect(200);
+      await http.patch('/v1/drivers/me').set(d.auth).send({ dateOfBirth: '1988-11-02', upiId: 'kavin@oksbi' }).expect(200);
+      const res = await http.patch('/v1/drivers/me').set(d.auth).send({ dateOfBirth: '1989-11-02' }).expect(403);
+      expect(res.body.message).toBe('Contact support to change your date of birth');
+    });
+  });
+
   describe('admin decisions reach the driver app (driver.status)', () => {
     /** `driver.status` events sent to [driverId]'s room while [act] runs. */
     async function statusEvents(driverId: string, act: () => Promise<unknown>): Promise<unknown[]> {
@@ -552,12 +608,14 @@ describe('Tamil Taxi features (e2e)', () => {
       const [rc, photo] = [await stored(), await stored()];
       await prisma.kycDocument.update({ where: { driverId_type: { driverId: d.driverId, type: 'VEHICLE_RC' } }, data: { status: 'VERIFIED', fileUrl: rc } });
       await prisma.driver.update({ where: { id: d.driverId }, data: { pendingPhotoFile: photo, bookingPrefs: { maxPickupKm: 3 } } });
+      await http.patch('/v1/drivers/me').set(d.auth).send({ dateOfBirth: '1990-05-20' }).expect(200);
       await http.post('/v1/drivers/me/online').set(d.auth).send(AT).expect(200);
 
       await http.delete('/v1/me').set(d.auth).expect(204);
 
       const driver = await prisma.driver.findUniqueOrThrow({ where: { id: d.driverId } });
-      expect(driver).toMatchObject({ status: 'REJECTED', isOnline: false, upiId: '', photoFile: null, pendingPhotoFile: null, bookingPrefs: null });
+      expect(driver).toMatchObject({ status: 'REJECTED', isOnline: false, upiId: '', photoFile: null, pendingPhotoFile: null, bookingPrefs: null, vehicleId: null });
+      expect((await prisma.user.findUniqueOrThrow({ where: { id: d.userId } })).dateOfBirth).toBeNull();
       expect(driver.plate).not.toBe(d.plate);
       expect(await prisma.kycDocument.count({ where: { driverId: d.driverId, fileUrl: { not: null } } })).toBe(0);
       expect(await exists(rc)).toBe(false);

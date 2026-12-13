@@ -1,6 +1,7 @@
 import { IsEnum, IsIn, IsOptional, IsString, Length, Matches } from 'class-validator';
 
-import { Gender, VehicleKind, WorkType } from '../../../generated/prisma/enums.js';
+import { FuelType, Gender, VehicleKind, WorkType } from '../../../generated/prisma/enums.js';
+import { IsDriverBirthDate, IsModelYear } from '../driver-details.js';
 import { IsPlate } from '../plate.js';
 import { DRIVER_VEHICLE_KINDS } from '../vehicle-match.js';
 
@@ -28,6 +29,26 @@ export class RegisterDriverDto {
   /** Indian plate in any spacing, e.g. "tn37ab4521"; stored as "TN 37 AB 4521" (plate.ts). */
   @IsPlate()
   plate: string;
+
+  /** Driver app 0.1.6: the vehicle's maker, e.g. "Bajaj" (from the app's list, or typed under Other). */
+  @IsOptional()
+  @IsString()
+  @Length(2, 40)
+  vehicleMake?: string;
+
+  /** Driver app 0.1.6: model year. */
+  @IsOptional()
+  @IsModelYear()
+  vehicleYear?: number;
+
+  @IsOptional()
+  @IsEnum(FuelType)
+  vehicleFuel?: FuelType;
+
+  /** Driver app 0.1.6: "YYYY-MM-DD", 18 or older (stored on the user). */
+  @IsOptional()
+  @IsDriverBirthDate()
+  dateOfBirth?: string;
 
   @Matches(/^[\w.-]{2,}@[a-z]{2,}$/i, { message: 'Enter a valid UPI ID' })
   upiId: string;

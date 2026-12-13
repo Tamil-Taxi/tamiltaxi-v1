@@ -8,6 +8,7 @@ import { PushService } from '../notifications/push.service.js';
 import { describeAudit } from './activity.js';
 import { DriverStatusSync } from './driver-status-sync.service.js';
 import { canonicalPlate } from '../drivers/plate.js';
+import { saveDriverVehicle } from '../drivers/driver-vehicle.js';
 import type { AdminDriverProfileDto, MessageDto } from './dto/people.dto.js';
 
 type Person = { id: string; name: string | null; phone: string } | null;
@@ -93,7 +94,10 @@ export class AdminPeopleService {
     return { devices };
   }
 
-  /** Fixes a driver's vehicle / payout details. The vehicle kind changes only while they're offline. */
+  /**
+   * Fixes a driver's vehicle / payout details (the vehicle through driver-vehicle.ts: a new plate is another vehicle).
+   * The vehicle kind changes only while they're offline.
+   */
   async updateDriverProfile(driverId: string, dto: AdminDriverProfileDto): Promise<Driver> {
     const driver = await this.prisma.driver.findUnique({ where: { id: driverId }, select: { isOnline: true, vehicleKind: true } });
     if (!driver) throw new NotFoundException('Not found');
@@ -101,12 +105,22 @@ export class AdminPeopleService {
       throw new ConflictException('Take the driver offline before changing the vehicle');
     }
     if (dto.cityId && !(await this.prisma.city.count({ where: { id: dto.cityId } }))) throw new BadRequestException('Unknown city');
+    const { vehicleKind, vehicleModel, vehicleColor, plate, ...rest } = dto;
     try {
-      const updated = await this.prisma.driver.update({ where: { id: driverId }, data: { ...dto, plate: dto.plate === undefined ? undefined : (canonicalPlate(dto.plate) ?? dto.plate.toUpperCase()) } });
+      const updated = await this.prisma.$transaction(async (tx) => {
+        await tx.driver.update({ where: { id: driverId }, data: rest });
+        await saveDriverVehicle(tx, driverId, {
+          kind: vehicleKind,
+          model: vehicleModel,
+          color: vehicleColor,
+          plate: plate === undefined ? undefined : (canonicalPlate(plate) ?? plate.toUpperCase()),
+        });
+        return tx.driver.findUniqueOrThrow({ where: { id: driverId } });
+      });
       await this.driverState.invalidate(driverId);
       return updated;
     } catch (e) {
-      if ((e as { code?: string }).code === 'P2002') throw new ConflictException('Another driver already has this plate');
+      if (e instanceof ConflictException || (e as { code?: string }).code === 'P2002') throw new ConflictException('Another driver already has this plate');
       throw e;
     }
   }

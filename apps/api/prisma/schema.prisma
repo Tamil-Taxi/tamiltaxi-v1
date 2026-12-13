@@ -73,6 +73,14 @@ enum DriverStatus {
   ON_HOLD
 }
 
+enum FuelType {
+  PETROL
+  DIESEL
+  CNG
+  LPG
+  ELECTRIC
+}
+
 enum KycDocType {
   DRIVING_LICENCE
   AADHAAR
@@ -244,41 +252,43 @@ enum TicketStatus {
 }
 
 model User {
-  id                 String                 @id @default(cuid())
-  phone              String                 @unique
+  id                 String             @id @default(cuid())
+  phone              String             @unique
   name               String?
   email              String?
   gender             Gender?
-  role               Role                   @default(PASSENGER)
+  /// Asked of drivers (18 or older) since driver app 0.1.6.
+  dateOfBirth        DateTime?          @db.Date
+  role               Role               @default(PASSENGER)
   /// Only for ADMIN: OWNER or SUPPORT. ADMIN_PHONES numbers are always OWNER; admins made in the panel start as SUPPORT.
-  adminLevel         AdminLevel             @default(OWNER)
+  adminLevel         AdminLevel         @default(OWNER)
   /// Staff (SUPPORT) with a city-limited role: the cities (City.id) they set up.
-  adminCityIds       String[]               @default([])
+  adminCityIds       String[]           @default([])
   /// Staff (SUPPORT): their role in Team › Roles; null = no permissions beyond the dashboard.
   staffRoleId        String?
-  staffRole          StaffRole?             @relation(fields: [staffRoleId], references: [id], onDelete: SetNull)
+  staffRole          StaffRole?         @relation(fields: [staffRoleId], references: [id], onDelete: SetNull)
   /// Last successful sign-in (any app), shown in Team › Staff.
   lastSignInAt       DateTime?
-  preferWomenDriver  Boolean                @default(false)
-  autoShareTrips     Boolean                @default(true)
+  preferWomenDriver  Boolean            @default(false)
+  autoShareTrips     Boolean            @default(true)
   /// The rider's ride OTP: one code for every ride they take themselves (Rapido style, chosen for speed: riders learn
   /// it and needn't open the app at the car). Made at the first booking; admins change it when it was overheard
   /// (trips/ride-otp.service.ts). Never sent to drivers.
   rideOtp            String?
-  isBlocked          Boolean                @default(false)
+  isBlocked          Boolean            @default(false)
   blockedReason      String?
   /// Drivers' identity check by hand (kyc/driver-approval.service.ts `syncManualIdentity`). Riders: NOT_STARTED.
-  identityStatus     IdentityStatus         @default(NOT_STARTED)
+  identityStatus     IdentityStatus     @default(NOT_STARTED)
   identityVerifiedAt DateTime?
   /// The account was deleted (DELETE /me or an admin): personal details wiped, [phone] is a tombstone `deleted:<id>`
   /// so the number can sign up again. Trips stay, pointing at this row (users/account-deletion.service.ts).
   deletedAt          DateTime?
-  createdAt          DateTime               @default(now())
-  updatedAt          DateTime               @updatedAt
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
   driver             Driver?
   emergencyContacts  EmergencyContact[]
   savedPlaces        SavedPlace[]
-  trips              Trip[]                 @relation("PassengerTrips")
+  trips              Trip[]             @relation("PassengerTrips")
   tickets            SupportTicket[]
   devices            DeviceToken[]
   cancellationDues   CancellationDue[]
@@ -286,8 +296,8 @@ model User {
   /// ADMIN: their email and password for the admin panel (none = can't sign in to it yet).
   adminLogin         AdminLogin?
   /// Admin notes about this person (driver or rider), and the ones this admin wrote.
-  adminNotes         AdminNote[]            @relation("AdminNotesAbout")
-  notesWritten       AdminNote[]            @relation("AdminNotesBy")
+  adminNotes         AdminNote[]        @relation("AdminNotesAbout")
+  notesWritten       AdminNote[]        @relation("AdminNotesBy")
   /// Automated pushes this rider got (search and usual-trip reminders).
   reminders          Reminder[]
 
@@ -336,6 +346,12 @@ model Driver {
   id                String             @id @default(cuid())
   userId            String             @unique
   workType          WorkType           @default(RIDES)
+  /// The vehicle the driver drives now. Its kind, model, colour and plate are copied onto this row (the four fields
+  /// below) for dispatch and trip payloads; drivers/driver-vehicle.ts writes both.
+  vehicleId         String?            @unique
+  vehicle           Vehicle?           @relation("CurrentVehicle", fields: [vehicleId], references: [id], onDelete: SetNull)
+  /// Vehicles this driver owns, the one they drive now and ones they drove before.
+  ownedVehicles     Vehicle[]          @relation("VehicleOwner")
   vehicleKind       VehicleKind
   vehicleModel      String
   vehicleColor      String             @default("")
@@ -432,6 +448,31 @@ model MeterTrip {
   @@unique([driverId, clientId])
   @@index([driverId, endedAt])
   @@index([endedAt])
+}
+
+/// A vehicle, kept apart from the people who drive it: a driver drives one at a time ([Driver.vehicleId]) and one they
+/// stop driving stays on record. Owned by a driver today; the owner is its own field so others (a fleet) can own them.
+model Vehicle {
+  id        String      @id @default(cuid())
+  kind      VehicleKind
+  /// The maker, e.g. "Bajaj". Null on vehicles added before driver app 0.1.6.
+  make      String?
+  /// e.g. "Pulsar 150". Before driver app 0.1.6 a free text, sometimes with the maker or a year in it.
+  model     String
+  /// Model year.
+  year      Int?
+  fuel      FuelType?
+  color     String      @default("")
+  /// In one form (drivers/plate.ts); one vehicle per plate.
+  plate     String      @unique
+  ownerId   String?
+  owner     Driver?     @relation("VehicleOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  /// The driver driving it now, if any.
+  driver    Driver?     @relation("CurrentVehicle")
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([ownerId])
 }
 
 model KycDocument {
@@ -638,17 +679,17 @@ model CancellationDue {
 /// An SOS from the passenger or driver app (safety/sos.service.ts): where they were, and what the Tamil Taxi team did.
 /// Admins are pushed at once (setting `sosAdminAlert`) and work the queue on the admin SOS page.
 model Sos {
-  id             String      @id @default(cuid())
+  id             String       @id @default(cuid())
   tripId         String
   userId         String
   role           SafetyParty
   /// Where they were (the app's fix, else the driver's last GPS fix); null when unknown.
   lat            Float?
   lng            Float?
-  status         SosStatus   @default(OPEN)
+  status         SosStatus    @default(OPEN)
   /// What raised it: BUTTON (the SOS screen), CHECK ("Get help" on an "Is everything OK?" push), ARRIVAL ("No" to
   /// "Did you reach safely?").
-  source         String      @default("BUTTON")
+  source         String       @default("BUTTON")
   /// The admin's note when resolving (or the check that raised it).
   note           String?
   acknowledgedAt DateTime?
@@ -656,9 +697,9 @@ model Sos {
   resolvedAt     DateTime?
   /// Admin user id who resolved it (or marked it a false alarm).
   resolvedBy     String?
-  createdAt      DateTime    @default(now())
-  trip           Trip        @relation(fields: [tripId], references: [id], onDelete: Cascade)
-  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  trip           Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// Who admins handed it to (112, the police station, family), oldest first.
   handoffs       SosHandoff[]
 
@@ -780,20 +821,20 @@ model SupportTicket {
 
 /// A city Tamil Taxi operates in. The service area is a set of H3 cells at [h3Resolution].
 model City {
-  id           String         @id // slug, e.g. "coimbatore"
+  id           String           @id // slug, e.g. "coimbatore"
   name         String
   state        String
   centerLat    Float
   centerLng    Float
-  h3Resolution Int            @default(8)
+  h3Resolution Int              @default(8)
   /// H3 cell indexes (strings) that make up the service area.
   serviceCells String[]
   /// Google place ID of the city (its Geocoding `locality`), for the admin maps' city boundary. Looked up when the
   /// city is made or renamed, and at start-up for cities without one; null when Google has no such locality.
   placeId      String?
-  isActive     Boolean        @default(true)
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  isActive     Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
   zones        Zone[]
   drivers      Driver[]
   fareRules    CityFareRule[]
@@ -802,19 +843,19 @@ model City {
 
 /// A named group of H3 cells inside a city (surge, demand hotspot, no-service, pickup point).
 model Zone {
-  id              String   @id @default(cuid())
+  id              String        @id @default(cuid())
   cityId          String
   name            String
   kind            ZoneKind
   cells           String[]
   /// Fare multiplier for SURGE zones (1.0–1.5).
-  surgeMultiplier Float    @default(1)
-  color           String   @default("#F4511E")
-  isActive        Boolean  @default(true)
+  surgeMultiplier Float         @default(1)
+  color           String        @default("#F4511E")
+  isActive        Boolean       @default(true)
   /// When it counts (IST, geo/zone-schedule.ts): days of the week (0 = Sunday; empty = every day), minutes of the day
   /// [startMinute, endMinute) (both null = all day; start after end runs past midnight), between startsAt and endsAt
   /// (null = open-ended; a "Surge now" zone has both).
-  days            Int[]    @default([])
+  days            Int[]         @default([])
   startMinute     Int?
   endMinute       Int?
   startsAt        DateTime?
@@ -822,15 +863,15 @@ model Zone {
   /// SURGE: only these vehicles (empty = all).
   vehicleKinds    VehicleKind[] @default([])
   /// NO_SERVICE: whether it stops pickups, drops or both (e.g. no pickups next to a taxi stand).
-  blockPickups    Boolean  @default(true)
-  blockDrops      Boolean  @default(true)
+  blockPickups    Boolean       @default(true)
+  blockDrops      Boolean       @default(true)
   /// DEMAND / SURGE: when riders there go unserved, push the city's offline drivers (automations/zone-nudges.service.ts).
-  nudgeDrivers    Boolean  @default(false)
+  nudgeDrivers    Boolean       @default(false)
   /// PICKUP_POINT: where riders and drivers meet ("Gate 2, P1 parking"); a pickup inside shows the driver "Meet at …".
   meetingPoint    String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  city            City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  city            City          @relation(fields: [cityId], references: [id], onDelete: Cascade)
 
   @@index([cityId])
 }
@@ -999,15 +1040,15 @@ enum ReminderKind {
 
 /// One automated reminder sent to a rider. Counts the daily cap (`reminderDailyCap`) and the admin's sent / booked stats.
 model Reminder {
-  id     String       @id @default(cuid())
-  userId String
-  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind   ReminderKind
-  title  String
-  body   String
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      ReminderKind
+  title     String
+  body      String
   /// The drop it was about (dedupe: one reminder per drop per day).
-  place  String?
-  sentAt DateTime     @default(now())
+  place     String?
+  sentAt    DateTime         @default(now())
   /// The admin message it was written from (null: the built-in text, or the message was deleted since).
   messageId String?
   message   ReminderMessage? @relation(fields: [messageId], references: [id], onDelete: SetNull)
