@@ -149,11 +149,15 @@ the next commit so the file agrees.
 ## 9b. App releases board: "Tamil Taxi app releases"
 
 [github.com/orgs/Tamil-Taxi/projects/2](https://github.com/orgs/Tamil-Taxi/projects/2), private to the organization
-and linked to the repo. One card per version of each app, the next release included, titled `Rider 0.1.5 (6)` /
-`Driver 0.1.6 (8)`, with the fields App, Version, Code, Track, Date, Tag and Commit, and the version's entry from
-RELEASES.md as the card's text.
+and linked to the repo. Two kinds of card, both with App, Version, Code, Kind, Status, Date and Tag:
 
-| Column (Status) | A card is there when its RELEASES.md entry is |
+- **A version card** (Kind *Version*) per version of each app, the next release included, titled `Rider 0.1.5 (6)` /
+  `Driver 0.1.6 (8)`, with its Track and Commit and the version's entry from RELEASES.md as its text.
+- **A change card** (Kind *Feature* or *Fix*) per change line in that entry, under its version card, titled after the
+  line's bold title (or its first sentence), with the line as its text and the line's commit when it starts with one.
+  A line that starts `Fix · ` is a Fix (`- **Fix · Home opens where you are:** …`); any other line is a Feature.
+
+| Column (Status) | A version is there when its RELEASES.md entry is (its changes follow it) |
 |---|---|
 | Next release | the app's `### Next release: X.Y.Z (code N)` |
 | Built | newer than the live version, not live or in review (bundle built, not uploaded) |
@@ -161,12 +165,14 @@ RELEASES.md as the card's text.
 | Live | the newest entry whose Status says "live" or "available to testers" |
 | Replaced | older than the live version |
 
-Views: **Board** (the columns above), **Rider** and **Driver** (tables of one app's versions).
+Views: **Board** (the columns above without Replaced: what's coming, built, in review and live), **Rider** and
+**Driver** (tables of one app's versions, all of them), **Changes** (a table of every fix and feature).
 
-`scripts/sync_release_board.py` makes the board match RELEASES.md: it adds missing cards (newest on top) and updates
-the rest, and never removes one. Edits made on the board are overwritten, so change RELEASES.md. Run it by hand after
-changing an app's entries (`--dry-run` prints the cards without touching GitHub). It needs `gh` signed in with the
-`project` scope (`gh auth refresh -s project`): the workflow's token can't reach an organization's projects.
+`scripts/sync_release_board.py` makes the board match RELEASES.md: it adds missing cards (a new version on top, a new
+change under its version), updates the rest, and removes a card whose line is gone (a change taken out or retitled).
+Edits made on the board are overwritten, so change RELEASES.md. `--dry-run` prints the cards without touching GitHub.
+It needs `gh` signed in with the `project` scope (`gh auth refresh -s project`): the workflow's token can't reach an
+organization's projects.
 
 **The board always matches the apps.** Every app fix and feature goes under its app's Next release in the commit that
 makes it, every build, upload and Play status change goes into the version's entry, and the board is synced each time.

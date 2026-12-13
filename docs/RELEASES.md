@@ -8,7 +8,9 @@ by `.github/workflows/github-sync.yml` on every push to `main` that changes it).
 
 **Keep it current:**
 - Commit an app change (`apps/passenger`, `apps/driver`, or `packages/*` when an app uses it): add it under that
-  app's **Next release** in the same commit. App fixes and features ship together in the next release.
+  app's **Next release** in the same commit. App fixes and features ship together in the next release. One line per
+  change, `- **Short title:** what changed`; a fix starts `Fix · ` (`- **Fix · Short title:** …`). Each line is a
+  card on the app releases board, Fix or Feature.
 - Upload a bundle: raise `version:` in the app's `pubspec.yaml`, turn **Next release** into a version entry with its
   `Release:` line (tag `passenger-vX.Y.Z+N` / `driver-vX.Y.Z+N` at the commit the bundle was built from), start a new
   empty **Next release**, and add the next version's milestone in [ROADMAP.md](ROADMAP.md).
@@ -55,7 +57,7 @@ Release: `passenger-v0.1.5+6` at `ede8f8e`
 - **Release notes:** "Notifications now show Tamil Taxi's car and pin, easy to spot in the status bar. The third
   gender choice reads "Other"."
 
-- **Notification icon from the current logo:** the status bar and notifications show the logo's car and pin in white
+- **Fix · Notification icon from the current logo:** the status bar and notifications show the logo's car and pin in white
   instead of the old "தமிழ் Taxi" lettering from before the 13 Oct logo (unreadable that small).
 - **Gender "Other" (P-05):** the third choice reads "Other" instead of "Prefer not to say" (same stored value), as in
   the driver app.
@@ -82,7 +84,7 @@ Release: `passenger-v0.1.4+5` at `ea418fb`
 - **Support's replies:** My tickets (Help & support) shows support's message under a ticket ("Reply: …") and in full
   when it is opened ("Reply from Tamil Taxi"). Tapping the reply's notification opens Help & support (not during a
   trip). Older versions get the notification but don't show the reply on the ticket.
-- **Home opens where you are:** the map no longer starts in another city (Virudhunagar) and slides to the rider.
+- **Fix · Home opens where you are:** the map no longer starts in another city (Virudhunagar) and slides to the rider.
   The app keeps the last located point on the phone and opens Home there; on a first start it uses the first
   service city. The phone's first GPS fix moves the map at once, without waiting for the address.
 - **Update needed (S-09):** when this version is older than the rider app's minimum (admin Settings › Apps), the app
@@ -104,14 +106,14 @@ Release: `passenger-v0.1.3+4` at `63888a0`
   Home. Maps in Google's own look. Outstation round trips start as same-day trips, with waiting shown clearly. Home
   asks for your location again after sign-in."
 
-- Account shows the app's version (it said 0.1.0 since the first release).
+- Fix · Account shows the app's version (it said 0.1.0 since the first release).
 - Home: the Home, Work and + shortcuts under "Where are you going?" use the main coral, like its pin (they were a
   darker shade).
 - Place searches (Where are you going, Outstation, the place pickers) start from the first letter: no more "Type at
   least 4 letters". Results come a second after you stop typing, so the app asks Google once per pause.
-- After signing in, the app asks for location on Home again. The notification prompt that appears at sign-in used to
+- Fix · After signing in, the app asks for location on Home again. The notification prompt that appears at sign-in used to
   cancel it, so location was only asked when the locate button was tapped. Now the location prompt follows right after.
-- Maps: the ETA bubble on "Driver on the way" and the labels on "Not in your area yet" stay on their place while the
+- Fix · Maps: the ETA bubble on "Driver on the way" and the labels on "Not in your area yet" stay on their place while the
   map is dragged, instead of trailing behind it and catching up after.
 - Outstation round trips start "straight back": the return is leaving plus the drive there and back (Pollachi and
   back: about 1 h 50 min), not the next evening, so the first price is for a same-day trip. Tap the return to stay
@@ -156,7 +158,7 @@ Release: `passenger-v0.1.2+3` at `104ae0d`
 - **Release notes:** "A lighter app: a smaller download and no identity check to do. Clearer maps: towns no longer
   show as dark patches at mid zoom. Tamil Taxi now connects to its own address, tamiltaxi.co.in."
 
-- Maps: towns no longer show as dark grey patches at mid zoom (built-up areas are left out of the map style).
+- Fix · Maps: towns no longer show as dark grey patches at mid zoom (built-up areas are left out of the map style).
 - Talks to the server at `api.tamiltaxi.co.in` instead of the sslip.io address.
 - No identity check for riders: Account › Verify identity and the Verified badge are gone, and the Didit SDK is
   out of the app (a smaller APK, no microphone permission).
@@ -179,13 +181,13 @@ Release: `passenger-v0.1.1+2` at `edacaa4`
 - `336f5bd` Packers & Movers redesigned like Porter (riders found step 1 hard to use): step 1 asks only where, with
   Ground floor · Lift · No lift and a floor sheet; how big the home is moves to step 2 with the items, each size
   showing the vehicle and helpers; items go in one line ("2 chairs", "Fridge - single door").
-- `33d87de` Packers & Movers step 3 cleaned up: the 7 days in one row (weekends +10%), vehicle and packing as simple
+- `33d87de` Fix · Packers & Movers step 3 cleaned up: the 7 days in one row (weekends +10%), vehicle and packing as simple
   lists, no rows running off the screen; "Pickup truck" instead of "Pickup" in the move's text and price lines.
 - `bad701e` Autos at the Tamil Nadu government fare (₹50 for 1.8 km, then ₹25 a km; Auto Priority 1.2× that;
   Parcel on Auto ₹55 minimum): the in-app rates, so P-11 shows "× ₹25"; no "Time charge ₹0" line on P-11 / P-22.
-- `1840740` Autos' night fare (10 pm–5 am, 1.5×) is labelled "Night fare" on P-11, P-22 and the receipt (0.1.0 shows
+- `1840740` Fix · Autos' night fare (10 pm–5 am, 1.5×) is labelled "Night fare" on P-11, P-22 and the receipt (0.1.0 shows
   it as "Peak time 1.5x").
-- `8944b2a` P-11 "Things to know" mentions the 18 km/h time charge only for fares that have one (not autos).
+- `8944b2a` Fix · P-11 "Things to know" mentions the 18 km/h time charge only for fares that have one (not autos).
 
 ### 0.1.0 (code 1) · 16 Oct 2026
 
@@ -233,9 +235,9 @@ Release: `driver-v0.1.6+8` at `ede8f8e`
 - **Account › Vehicle (D-25):** an overview of the vehicle (plate, make and model, year, fuel, colour, with "To add"
   where something is missing), the RC and insurance status, and Change vehicle. Edit vehicle (D-25b) fixes the
   details; a new plate asks first, takes the driver offline and asks for the new vehicle's RC.
-- **Notification icon from the current logo:** the status bar and notifications (pushes, location sharing, ride
+- **Fix · Notification icon from the current logo:** the status bar and notifications (pushes, location sharing, ride
   requests) show the logo's car and pin in white instead of the old "தமிழ் Taxi" lettering.
-- **"High demand" label on the right spot:** zoomed in, where the demand hex gives way to its smaller busy hexes, the
+- **Fix · "High demand" label on the right spot:** zoomed in, where the demand hex gives way to its smaller busy hexes, the
   label now sits on the busiest of them instead of floating where the big hex's top edge was.
 - **Asked once on Home (D-14g):** drivers who signed up before 0.1.6 get one "Add a few details" sheet for what's
   missing (date of birth, make, year, fuel), never during a ride request or a job. Add now opens the form (D-25c);
@@ -279,13 +281,13 @@ Release: `driver-v0.1.4+6` at `63888a0`
 
 - Add an area (Go To) searches from the first letter, a second after you stop typing, like the rider app; no more
   "Keep typing to search".
-- Home map: zoomed in, a busy area's small hexagons replace the big one instead of sitting on top of it, so
+- Fix · Home map: zoomed in, a busy area's small hexagons replace the big one instead of sitting on top of it, so
   the demand map is a clean honeycomb (the two outlines no longer cross).
 - Trip maps (to the pickup, the ride, deliveries, the Meter's route): the route is a dark, slightly thicker line,
   easier to see on the map.
 - A new map look on every map: warm sand-coloured land, highways in a soft coral with their road numbers, and
   landmarks shown (the airport, railway and bus stations, hospitals, temples, parks). Was a plain grey map.
-- Maps that frame their places above a panel (the Surge and High demand areas map) frame them against the panel's
+- Fix · Maps that frame their places above a panel (the Surge and High demand areas map) frame them against the panel's
   final height, not the height it had a moment before.
 - No driver plans in the app: the Plan tab, Choose a plan, UPI Autopay, "Payment failed" and the plan states on Home
   (grace, expired, paused) are removed, along with the plan prices on Choose vehicle and the "Plan & Autopay" help
@@ -322,10 +324,10 @@ Release: `driver-v0.1.3+5` at `fba9a6b`
   locked until an admin approves them. The approval says "You're approved! Go online to get requests."
 - Account: Documents and Vehicle details are one item, **Vehicle & documents** (the vehicle with Edit on top of the
   documents).
-- Sign-up step 3: **City** is a dropdown of our cities with the one nearest the phone picked to start with; the driver
+- Fix · Sign-up step 3: **City** is a dropdown of our cities with the one nearest the phone picked to start with; the driver
   can choose another, and it is saved as their city. (It always said Virudhunagar: the first city on the server.)
   Needs the API from Staging › 10 Nov (second), deployed.
-- Maps: zone and demand labels on Home, the pins on Surge / High demand areas and the "location lost" mark stay on
+- Fix · Maps: zone and demand labels on Home, the pins on Surge / High demand areas and the "location lost" mark stay on
   their place while the map is dragged, instead of trailing behind it and catching up after. A tap on a pin still
   shows its area.
 - Home map: zones look cleaner. A thin 1 px hexagon edge (was 3 px) with a light tint; busy areas are coral like the
@@ -338,7 +340,7 @@ Release: `driver-v0.1.3+5` at `fba9a6b`
 - Surge and High demand: two chips over the Home map show how many areas each has now. Each opens a map of those
   areas with a list, nearest first: the fare ("1.3x fare · ends in 1 h 54 min"), the distance and directions. With
   no surge it says so and offers the busy areas.
-- Home map: a zone whose top edge is out of view (under the Today card) has its label as high as is still in view,
+- Fix · Home map: a zone whose top edge is out of view (under the Today card) has its label as high as is still in view,
   inside the zone, instead of hidden under the card.
 - Go offline asks first ("Go offline?" with Stay online), so a tap while putting the phone in a pocket doesn't end
   the shift.
@@ -369,8 +371,8 @@ Release: `driver-v0.1.2+4` at `d4d3a5f`
   Aadhaar, and the profile photo is the face an admin matches to them. The Didit SDK is out of the app (a smaller
   APK, no microphone permission).
 - The app sends its version (`x-app-version`, `kDriverAppVersion`), so the server knows it can upload them.
-- Account › Documents counts what it shows (it said "5 of 4 verified" for a driver checked by hand).
-- Maps: towns no longer show as dark grey patches at mid zoom (built-up areas are left out of the map style).
+- Fix · Account › Documents counts what it shows (it said "5 of 4 verified" for a driver checked by hand).
+- Fix · Maps: towns no longer show as dark grey patches at mid zoom (built-up areas are left out of the map style).
 - Talks to the server at `api.tamiltaxi.co.in` instead of the sslip.io address.
 - No daily selfie before going online (S-13 and D-09 removed), and no Verified badge on request cards.
 - Home map: the admin **zones** live now, outlined and labelled (surge in violet with its multiplier, busy areas, no
@@ -378,7 +380,7 @@ Release: `driver-v0.1.2+4` at `d4d3a5f`
   hex for what it means, when it runs and Directions.
 - Home panel is slimmer while online ("You're online" and a small Go offline on one row, then Go To / Stay In), so
   the map has more room.
-- A new profile photo shows "being checked" until an admin approves it, and it can be taken any time (it used to wait
+- Fix · A new profile photo shows "being checked" until an admin approves it, and it can be taken any time (it used to wait
   for the identity check, so a driver approved without one could never add the photo needed to go online).
 
 ### 0.1.1 (code 2) · 2 Nov 2026
@@ -394,7 +396,7 @@ Release: `driver-v0.1.1+2` at `edacaa4`
 - **Release notes:** "Tamil Taxi Driver is live in Coimbatore: take ride, parcel and house-shifting requests and keep
   100% of every fare. 0% commission, no subscription. New: a permissions check so requests always reach you, Scooty
   parcels up to 20 kg, and auto rates at the Tamil Nadu government fare."
-- `09f6669` D-06 Personal details shows the service city (it was empty for new sign-ups).
+- `09f6669` Fix · D-06 Personal details shows the service city (it was empty for new sign-ups).
 - `2b006a6` D-03c Permissions after the OTP and at start-up: precise location, notifications, display over other apps,
   full-screen alerts and no battery limits must all be allowed to continue. Adds the
   `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` permission (see [driver.md](play-store/driver.md), "Other permissions").
