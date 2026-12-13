@@ -107,6 +107,12 @@ export class GeoService {
     return this.cache;
   }
 
+  /** The active city whose service area holds [point]; null outside every city (zones, surge and fares left out). */
+  async cityAt(point: { lat: number; lng: number }): Promise<string | null> {
+    const cities = await this.cities();
+    return cities.find(({ city, service }) => service.has(cellAt(point.lat, point.lng, city.h3Resolution)))?.city.id ?? null;
+  }
+
   /**
    * Looks up a point. With no City rows at all (a fresh install), everything is serviceable; once cities exist, only
    * an active city's service cells are, so switching every city off stops service everywhere.

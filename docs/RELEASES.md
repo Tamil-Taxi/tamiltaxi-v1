@@ -427,6 +427,9 @@ Staging runs `63966ae` (API) and `fea4cf8` (admin).
 - **Drivers › Vehicles (admin, new):** every vehicle on record, searchable by plate, make, model or driver; tabs for
   All, Being driven and Nobody driving, filters for fuel and type. Vehicles from before driver app 0.1.6 show "Not
   given" for year and fuel until their driver adds them.
+- **Driver map follows the driver (API):** the demand map, zones and suggested busy area are for the city the
+  driver's GPS last placed them in (within 12 hours), not only their home city: a Coimbatore driver working in
+  Chennai saw Coimbatore's busy areas ("Podanur, 419 km"). Works with the installed apps.
 - **Gender "Other" (admin):** the third gender shows as "Other" (as the driver app asks it), not "Prefer not to say".
 
 ### 13 Dec 2026 (third) · API at `63966ae`

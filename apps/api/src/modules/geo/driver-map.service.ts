@@ -8,6 +8,7 @@ import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { RedisService } from '../../core/redis/redis.service.js';
 import type { Zone } from '../../generated/prisma/client.js';
 import type { VehicleKind, ZoneKind } from '../../generated/prisma/enums.js';
+import { driverLastFixKey, parseLastLocation } from '../drivers/last-location.js';
 import { DEMAND_RES, DemandService } from './demand.service.js';
 import { GeoService } from './geo.service.js';
 import { isZoneLive } from './zone-schedule.js';
@@ -100,6 +101,11 @@ const CACHE_S = 60;
 const MAX_HOTSPOTS = 30;
 const RECENT_MIN = 60;
 const HISTORY_DAYS = 28;
+/**
+ * A GPS fix this recent says which city the driver is in: an online app sends one every few seconds, so this only
+ * matters while they are offline (back home the next day, the home city shows again).
+ */
+const FIX_FRESH_MS = 12 * 3_600_000;
 
 /**
  * The driver app's demand map: where orders come from, per res-7 hex (≈5 km²), and the service area outline.
@@ -119,9 +125,9 @@ export class DriverMapService {
   ) {}
 
   /**
-   * The map for one driver: their home city's hotspots, zones and service area when [cityId] is given (a driver
-   * map for a Coimbatore driver never shows Tiruppur), else every city's (drivers without a home city yet, apps
-   * that send no token).
+   * The map for one driver: one city's hotspots, zones and service area when [cityId] is given (the city they are in,
+   * [driverCity]: a Coimbatore driver's map never shows Tiruppur), else every city's (drivers with no fix in a city
+   * and no home city yet, apps that send no token).
    */
   async map(cityId?: string): Promise<DriverMap> {
     const cached = await this.redis.get(CACHE_KEY);
@@ -134,13 +140,20 @@ export class DriverMapService {
     return forCity(data, cityId);
   }
 
-  /** The home city of the driver whose Bearer [authorization] this is (the route is public: no token, no city). */
-  async driverCity(authorization: string | undefined): Promise<string | undefined> {
+  /**
+   * The city whose map the driver with this Bearer [authorization] sees: the one their GPS last placed them in, within
+   * [FIX_FRESH_MS] (a Coimbatore driver working in Chennai sees Chennai), else their home city. The route is public:
+   * no token, no city.
+   */
+  async driverCity(authorization: string | undefined, now = Date.now()): Promise<string | undefined> {
     const token = authorization?.replace(/^Bearer\s+/i, '');
     if (!token) return undefined;
     try {
       const { driverId } = await this.jwt.verifyAsync<JwtPayload>(token);
       if (!driverId) return undefined;
+      const fix = parseLastLocation(await this.redis.get(driverLastFixKey(driverId)));
+      const here = fix && now - Date.parse(fix.at) < FIX_FRESH_MS ? await this.geo.cityAt(fix) : null;
+      if (here) return here;
       return (await this.prisma.driver.findUnique({ where: { id: driverId }, select: { cityId: true } }))?.cityId ?? undefined;
     } catch {
       return undefined;

@@ -43,7 +43,7 @@ export class GeoController {
 
   /**
    * Driver app map: demand hotspots (res-7 hexes with outlines, no counts), the admin zones live now and the service
-   * area outline, for the calling driver's home city (from their Bearer token; `cityId` overrides it), else for all.
+   * area outline, for the city the calling driver is in (their GPS, else home city; `cityId` overrides it), else for all.
    */
   @Get('demand/hotspots')
   async hotspots(@Headers('authorization') authorization?: string, @Query('cityId') cityId?: string): Promise<DriverMap> {

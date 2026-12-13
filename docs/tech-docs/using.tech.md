@@ -2016,7 +2016,10 @@ suggestion's name.
 - **One city per driver (4 Nov 2026):** the route is public, but when the request carries a driver's Bearer token the
   answer is cut to that driver's home city (`Driver.cityId`, picked at sign-up on D-06 since 10 Nov 2026, else set when they first go online inside a city, or by an
   admin; `driverCity()`): its hotspots (`cityOf()`: the city holding most of the hex, whatever its resolution), its
-  zones and its service-area outline. `?cityId=` overrides it; no token or no home city yet = every city. The cache
+  zones and its service-area outline. Since 13 Dec 2026 the city is the one the driver's last GPS fix
+  (`driver:lastfix`, at most 12 hours old) is in (`GeoService.cityAt`), so a Coimbatore driver working in Chennai gets
+  Chennai's map; the home city only when there is no such fix (offline for long, outside every city). `?cityId=`
+  overrides it; no token, no fix and no home city yet = every city. The cache
   holds every city once (`DriverMapData`), `forCity()` filters per request.
 - **Admin zones on the map (4 Nov 2026):** `/demand/hotspots` also returns `zones`: each active city's zones live now
   (`isZoneLive`), largest first, with `kind`, `multiplier` and `vehicleKinds` (surge), `blocksPickups` /

@@ -2494,7 +2494,7 @@ describe('Tamil Taxi API (e2e)', () => {
     await http.post('/v1/kyc/didit/webhook').send({}).expect(404);
   });
 
-  it("driver map: a driver sees only their home city's service area and zones; no token, every city", async () => {
+  it("driver map: a driver sees only the city they are in (their home city until they move); no token, every city", async () => {
     const admin = await adminAuth();
     const other = `e2e-map-${Date.now()}`;
     await http.post('/v1/admin/cities').set(admin).send({ id: other, name: 'E2E Map town', state: 'Tamil Nadu', centerLat: 11.1085, centerLng: 77.3411, radiusKm: 1 }).expect(201);
@@ -2519,6 +2519,11 @@ describe('Tamil Taxi API (e2e)', () => {
       const all = (await http.get('/v1/demand/hotspots').expect(200)).body as { zones: { name: string }[]; serviceArea: unknown[] };
       expect(all.zones.map((z) => z.name)).toEqual(expect.arrayContaining(['E2E home zone', 'E2E other town zone']));
       expect(all.serviceArea.length).toBeGreaterThan(mine.serviceArea.length);
+      // Working in the other town (home city unchanged): its map, not the home city's.
+      await http.post('/v1/drivers/me/location').set('Authorization', `Bearer ${token}`).send({ lat: 11.1085, lng: 77.3411 }).expect(204);
+      const there = (await http.get('/v1/demand/hotspots').set('Authorization', `Bearer ${token}`).expect(200)).body as { zones: { name: string; cityId: string }[] };
+      expect(there.zones.map((z) => z.name)).toContain('E2E other town zone');
+      expect(there.zones.map((z) => z.name)).not.toContain('E2E home zone');
     } finally {
       // Offline again, or the next dispatch tests offer their trips to this driver.
       if (token) await http.post('/v1/drivers/me/offline').set('Authorization', `Bearer ${token}`);
