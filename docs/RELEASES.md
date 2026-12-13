@@ -415,7 +415,17 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `63966ae` (API) and `fea4cf8` (admin).
+Staging runs `a6cca1f` (API) and `a6f7f24` (admin).
+
+### 13 Dec 2026 (fifth) · API at `a6cca1f`
+
+- **Driver map follows the driver (API):** the demand map, zones and suggested busy area are for the city the
+  driver's GPS last placed them in (within 12 hours), not only their home city: a Coimbatore driver working in
+  Chennai saw Coimbatore's busy areas ("Podanur, 419 km"). Works with the installed apps.
+- API only (admin unchanged). Checked: healthy, `/health` 200 on both API names, `/v1/demand/hotspots` 200, no
+  errors. Full record in [using.tech.md](tech-docs/using.tech.md) §9b.
+
+### 13 Dec 2026 (fourth) · API and admin at `a6f7f24`
 
 - **Vehicles for the admin panel (API):** a driver's page gets the vehicle they drive and the ones they drove
   before; a new vehicles list (search by plate, make, model or name; filter by type, fuel, driven or not); support
@@ -429,10 +439,10 @@ Staging runs `63966ae` (API) and `fea4cf8` (admin).
 - **Drivers › Vehicles (admin, new):** every vehicle on record, searchable by plate, make, model or driver; tabs for
   All, Being driven and Nobody driving, filters for fuel and type. Vehicles from before driver app 0.1.6 show "Not
   given" for year and fuel until their driver adds them.
-- **Driver map follows the driver (API):** the demand map, zones and suggested busy area are for the city the
-  driver's GPS last placed them in (within 12 hours), not only their home city: a Coimbatore driver working in
-  Chennai saw Coimbatore's busy areas ("Podanur, 419 km"). Works with the installed apps.
 - **Gender "Other" (admin):** the third gender shows as "Other" (as the driver app asks it), not "Prefer not to say".
+- No migration. Checked: both healthy, `/health` 200 on both API names, the new vehicles list and the drivers list
+  401 without a token, admin `/login` 200 and `/drivers/vehicles` to sign-in when signed out, users, trips and
+  drivers as before, no errors. Full record in [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 13 Dec 2026 (third) · API at `63966ae`
 
