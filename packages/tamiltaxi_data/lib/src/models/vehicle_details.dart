@@ -62,6 +62,16 @@ List<String> vehicleModelsFor(VehicleKind kind, String make) {
   return vehicleMakesFor(kind).where((m) => m.name.toLowerCase() == key).firstOrNull?.models ?? const [];
 }
 
+/// A model typed before driver app 0.1.6 with its maker in front ("Honda Activa") split into the listed make and the
+/// rest: ("Honda", "Activa"). Null when it doesn't start with a make listed for [kind].
+(String, String)? splitMake(VehicleKind kind, String model) {
+  final typed = model.trim();
+  for (final m in vehicleMakesFor(kind)) {
+    if (typed.toLowerCase().startsWith('${m.name.toLowerCase()} ')) return (m.name, typed.substring(m.name.length).trim());
+  }
+  return null;
+}
+
 /// [makes] with each make once, its models from every list it's in (bikes and scooters for a goods bike).
 List<VehicleMake> _merged(List<VehicleMake> makes) {
   final models = <String, List<String>>{};

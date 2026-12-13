@@ -57,6 +57,13 @@ void main() {
     expect(vehicleModelsFor(VehicleKind.bike, 'Nobody Motors'), isEmpty);
   });
 
+  test('a model typed with its maker before 0.1.6 splits into the listed make and the rest', () {
+    expect(splitMake(VehicleKind.scooty, 'Honda Activa'), ('Honda', 'Activa'));
+    expect(splitMake(VehicleKind.cab, 'maruti suzuki Wagon R'), ('Maruti Suzuki', 'Wagon R'));
+    expect(splitMake(VehicleKind.bike, 'Splendor'), isNull);
+    expect(splitMake(VehicleKind.bike, 'Honda'), isNull, reason: 'a make alone has no model');
+  });
+
   test('vehicle name: make and model, the make not twice', () {
     expect(vehicleName(make: 'Honda', model: 'Activa 6G'), 'Honda Activa 6G');
     expect(vehicleName(make: 'Honda', model: 'Honda Activa'), 'Honda Activa');
