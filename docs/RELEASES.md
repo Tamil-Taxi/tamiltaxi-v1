@@ -398,7 +398,9 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `90480cc` (API) and `fea4cf8` (admin).
+Staging runs `63966ae` (API) and `fea4cf8` (admin).
+
+### 13 Dec 2026 (third) · API at `63966ae`
 
 - **Number plates in one form (API):** a plate is stored as `TN 38 DS 4313` (Bharat series `22 BH 1234 AA`) however
   it's typed, with or without spaces, dashes or capitals, so the drivers list reads the same everywhere and one plate
@@ -412,6 +414,10 @@ Staging runs `90480cc` (API) and `fea4cf8` (admin).
   too) and the driver's date of birth (18 or older; set once, then through support), for driver app 0.1.6. A
   migration copies every driver's vehicle into a record. Deleting an account clears the date of birth and lets the
   vehicle go. Apps already installed work as before.
+- API only (admin unchanged). The migrations rewrote the plates and made a vehicle record for each of the 33
+  drivers (3 deleted accounts left out). Checked: healthy, `/health` 200 on both API names, every active driver's
+  plate in the standard form with a matching vehicle, users and trips as before, no errors. Full record in
+  [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 13 Dec 2026 (second) · admin at `fea4cf8`
 
