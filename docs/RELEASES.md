@@ -463,14 +463,20 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `ed8df2f` (API and admin; the admin rebuilt with the Map IDs; login codes by SMS only).
+Staging runs `52f83df` (API and admin; login codes by SMS only).
 
+### 13 Dec 2026 (ninth) · API and admin at `52f83df`
+
+Release: `staging-2026-12-13.9` at `52f83df`
+
+- **"3 min away" without Google (API):** the vehicle list's ETAs on Choose a ride (P-10) come from learned speed or
+  the estimate instead of Google, setting `useRoadEtaQuotes` (off). About half the Google cost of a fare search;
+  dispatch still ranks drivers by Google's road ETA, so who gets the ride doesn't change.
+- Admin: Settings › Driver ETA › **Road ETA on Choose a ride** turns Google back on for the vehicle list's ETAs.
 - Admin build: staging builds pass `REQUIRE_MAP_IDS=1` and stop at once if the Google Maps key or a Map ID is
   missing, so a deploy can't silently drop the admin maps' style, city boundaries and Places switch again.
-- API: the vehicle list's "3 min away" (P-10) no longer asks Google: learned speed or the estimate, setting
-  `useRoadEtaQuotes` (off). About half the Google cost of a fare search; dispatch still ranks drivers by Google's road
-  ETA, so who gets the ride doesn't change.
-- Admin: Settings › Driver ETA › **Road ETA on Choose a ride** turns Google back on for the vehicle list's ETAs.
+
+Backup, rollback images and checks: [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 13 Dec 2026 (eighth) · setting: login codes by SMS only
 
