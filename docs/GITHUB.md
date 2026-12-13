@@ -12,6 +12,8 @@ runs `scripts/sync_github.py`):
 - [ROADMAP.md](ROADMAP.md) → [Milestones](https://github.com/Tamil-Taxi/tamiltaxi-v1/milestones) and
   [Issues](https://github.com/Tamil-Taxi/tamiltaxi-v1/issues), shown on the "Tamil Taxi roadmap" project board
 
+The rider and driver versions in RELEASES.md also fill the "Tamil Taxi app releases" board, by hand (§9b).
+
 Edit the files, not GitHub, for anything they hold. GitHub is where people read, tick checklists, discuss and report.
 
 ---
@@ -21,7 +23,7 @@ Edit the files, not GitHub, for anything they hold. GitHub is where people read,
 | What | Source of truth | On GitHub |
 |---|---|---|
 | Code | `main` | Commits; contributors' pull requests |
-| App versions on Google Play, staging deploys | [RELEASES.md](RELEASES.md) | Releases + tags (automatic) |
+| App versions on Google Play, staging deploys | [RELEASES.md](RELEASES.md) | Releases + tags (automatic); app releases board (by hand, §9b) |
 | Planned work | [ROADMAP.md](ROADMAP.md) | Milestones + issues (automatic), project board |
 | Bugs and ideas from people | GitHub issue forms | Issues (owner triages) |
 | Website deploys | Vercel | Deployments (automatic) |
@@ -116,6 +118,7 @@ The planning labels are created by the sync (colours in `scripts/sync_github.py`
    start a new empty **Next release**.
 5. In ROADMAP.md, mark the release item `Status: done` and add the next version's milestone section.
 6. Commit (`docs(repo): record driver 0.1.1 on Google Play`) and push; the sync makes the tag and the GitHub release.
+7. Run `python3 scripts/sync_release_board.py` so the app releases board shows it (§9b).
 
 Tags are `passenger-vX.Y.Z+N` and `driver-vX.Y.Z+N`, made by the sync at the commit the bundle was built from. Never
 push release tags by hand. Versions below 1.0 are pre-releases; 1.0 and later (production) become normal releases.
@@ -143,12 +146,35 @@ it (Projects belong to the account, not the repo), so it fills itself through th
 card to Done also closes its issue (the "Auto-close issue" workflow); mark the item `Status: done` in ROADMAP.md in
 the next commit so the file agrees.
 
+## 9b. App releases board: "Tamil Taxi app releases"
+
+[github.com/orgs/Tamil-Taxi/projects/2](https://github.com/orgs/Tamil-Taxi/projects/2), private to the organization
+and linked to the repo. One card per version of each app, the next release included, titled `Rider 0.1.5 (6)` /
+`Driver 0.1.6 (8)`, with the fields App, Version, Code, Track, Date, Tag and Commit, and the version's entry from
+RELEASES.md as the card's text.
+
+| Column (Status) | A card is there when its RELEASES.md entry is |
+|---|---|
+| Next release | the app's `### Next release: X.Y.Z (code N)` |
+| Built | newer than the live version, not live or in review (bundle built, not uploaded) |
+| In review | newer than the live version, its Status says "review" |
+| Live | the newest entry whose Status says "live" or "available to testers" |
+| Replaced | older than the live version |
+
+Views: **Board** (the columns above), **Rider** and **Driver** (tables of one app's versions).
+
+`scripts/sync_release_board.py` makes the board match RELEASES.md: it adds missing cards (newest on top) and updates
+the rest, and never removes one. Edits made on the board are overwritten, so change RELEASES.md. Run it by hand after
+changing an app's entries (`--dry-run` prints the cards without touching GitHub). It needs `gh` signed in with the
+`project` scope (`gh auth refresh -s project`): the workflow's token can't reach an organization's projects.
+
 ## 10. Routine
 
 - **Every change:** commit as in §2; app changes go under **Next release**, API and admin changes under **Staging ›
   Next deploy** (RELEASES.md); a problem found or work left for later becomes a ROADMAP.md item; close finished
   issues with `Closes #N`.
-- **Every Play upload:** §7. **Every staging deploy:** §8.
+- **Every Play upload or Play status change:** §7, then `python3 scripts/sync_release_board.py` (§9b).
+  **Every staging deploy:** §8.
 - **Weekly:** triage new issues (§4), glance at the board, move what's in progress, drop finished milestones.
 
 ## 11. Automation
@@ -158,6 +184,7 @@ the next commit so the file agrees.
 | `.github/workflows/ci.yml` | Every push and PR | `npm run check` and the API e2e suite |
 | `.github/workflows/github-sync.yml` | Push to `main` changing RELEASES.md, ROADMAP.md or the script | Releases, tags, milestones, issues, planning labels |
 | Vercel | Push to `main` | Deploys the website (Deployments page) |
+| `scripts/sync_release_board.py` | By hand, after an app's entries in RELEASES.md change | The app releases board (§9b) |
 
 Claude's GitHub connector can open issues but not label, edit or comment on them, so Claude manages planned work
 through ROADMAP.md like everyone else.

@@ -19,6 +19,8 @@ by `.github/workflows/github-sync.yml` on every push to `main` that changes it).
   **Next deploy**.
 - The owner names the date of each Play release; until then changes keep collecting under **Next release**.
 - A Play status changes (review passed, rolled out, production): update the entry's **Status**.
+- After changing an app's entries, run `python3 scripts/sync_release_board.py`: it updates the
+  [app releases board](https://github.com/orgs/Tamil-Taxi/projects/2) ([GITHUB.md](GITHUB.md) §9b).
 
 `version: X.Y.Z+N` in `pubspec.yaml`: `X.Y.Z` is the version name people see, `N` the version code. Play refuses a
 version code it has seen before, so raise `N` for every upload. Versions below 1.0 and staging deploys show as

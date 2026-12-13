@@ -66,7 +66,8 @@ Examples: `feat(driver): show H3 demand hexes on home map`, `fix(api): await Pri
   [docs/RELEASES.md](docs/RELEASES.md) (app versions, staging deploys, each app's "Next release") and
   [docs/ROADMAP.md](docs/ROADMAP.md) (milestones and planned work) are the sources; GitHub mirrors them on push. An app
   change goes under that app's "Next release" in the same commit; planned work is a ROADMAP item, not an issue made
-  by hand. API and admin changes go under **Staging › Next deploy** in RELEASES.md; problems found and work left for
+  by hand. After changing an app's entries, run `python3 scripts/sync_release_board.py` (the app releases board).
+  API and admin changes go under **Staging › Next deploy** in RELEASES.md; problems found and work left for
   later become ROADMAP items. The owner names each release date: until then, changes keep collecting. The repo is public: no security gaps, keys, personal data or business plans in issues or releases.
 - **[docs/tech-docs/system-design-notes.md](docs/tech-docs/system-design-notes.md)** holds system-design learnings
   (talks, posts, competitor apps, load tests, incidents) compared with our system, plus the optimization backlog
@@ -306,3 +307,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 12 Dec 2026 | Repo map: `scripts/loadtest/` (load test: simulated driver and rider apps against a throwaway copy of the stack) |
 | 12 Dec 2026 | Repo map: `scripts/backup_db.sh`; rule 1.4 + key facts: staging in a new AWS account (t3a.small, `tamiltaxi-web`), `:3000` / `:3001` closed |
 | 13 Dec 2026 | Repo map: `packages/tamiltaxi_whatsapp_otp` back (codes on WhatsApp first, SMS autofill kept for the backup) |
+| 13 Dec 2026 | Rule 1.2: app versions also go on the "Tamil Taxi app releases" board (`scripts/sync_release_board.py`) |
