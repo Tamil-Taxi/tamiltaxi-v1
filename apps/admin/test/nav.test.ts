@@ -49,6 +49,8 @@ describe("activeNav", () => {
       "/cities": "Cities & zones",
       "/cities/coimbatore": "Cities & zones",
       "/settings": "Settings",
+      "/settings/dispatch": "Settings",
+      "/settings/safety": "Settings",
       "/settings/apps": "Settings",
       "/audit": "System",
       "/travel-speeds": "System",

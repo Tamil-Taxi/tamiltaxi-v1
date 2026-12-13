@@ -125,7 +125,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: "Settings",
         icon: SettingsIcon,
         pages: [
-          { href: "/settings", label: "Settings" },
+          // By use case (lib/settings-sections.ts), then the apps' versions (13 Dec 2026).
+          { href: "/settings", label: "Fares & fees" },
+          { href: "/settings/dispatch", label: "Dispatch" },
+          { href: "/settings/trips", label: "Trips" },
+          { href: "/settings/drivers", label: "Drivers" },
+          { href: "/settings/safety", label: "Safety & support" },
           { href: "/settings/apps", label: "Apps" },
         ],
       },

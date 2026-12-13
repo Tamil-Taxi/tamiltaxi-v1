@@ -400,6 +400,13 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `90480cc` (API and admin).
 
+- **Settings in tabs by use case (admin):** Fares & fees, Dispatch, Trips, Drivers, Safety & support and Apps, each
+  its own page using the whole window. Each section shows its explanation beside its fields (two or three columns);
+  the mixed sections are split (Surge / Peak & night fares, Search & offers / Driver ETA, Arrival & drop / Driver not
+  moving / Long trips). "Rides for later: search from" (`scheduledDispatchLeadMin`) gets a place under Dispatch (it
+  was under "Other"). Find a setting searches every tab; leaving a page with unsaved edits asks first; old
+  `?section=` links open the right tab.
+
 ### 13 Dec 2026 · API and admin at `90480cc`
 
 - **App versions (API):** new settings `passengerLatestVersion` / `passengerMinVersion` / `passengerStoreUrl` and the

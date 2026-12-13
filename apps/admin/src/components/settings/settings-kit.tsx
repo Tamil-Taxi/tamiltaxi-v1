@@ -1,7 +1,7 @@
 "use client";
 
 import { Loader2Icon, SaveIcon, Undo2Icon } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -96,7 +96,7 @@ export function SettingField({ field: f, form, className }: { field: FieldDef; f
   const type = typeof form.types[f.key];
   if (type === "boolean") {
     return (
-      <label className={cn("flex items-start justify-between gap-3 rounded-lg border p-3 sm:col-span-2", className)}>
+      <label className={cn("col-span-full flex items-start justify-between gap-3 rounded-lg border p-3", className)}>
         <span>
           <span className="block text-sm font-medium text-navy-900">{f.label}</span>
           <span className="block text-xs text-muted-foreground">{f.hint}</span>
@@ -130,9 +130,41 @@ export function SettingField({ field: f, form, className }: { field: FieldDef; f
   );
 }
 
-/** Bar at the end of a settings form, sticky at the bottom of the screen while there are edits: what is unsaved (and where), Discard and Save. */
+/**
+ * While [isDirty], leaving the page asks first: a link inside the admin (a tab, the sidebar) shows a confirm, and a
+ * reload or closing the tab shows the browser's own prompt. Each settings page has its own draft, so a switch of tab
+ * would lose the edits.
+ */
+function useLeaveGuard(isDirty: boolean) {
+  useEffect(() => {
+    if (!isDirty) return;
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target instanceof Element ? e.target.closest("a[href]") : null;
+      if (!(link instanceof HTMLAnchorElement) || link.target === "_blank" || link.origin !== window.location.origin) return;
+      if (link.pathname === window.location.pathname && link.search === window.location.search) return;
+      if (!window.confirm("You have unsaved changes. Leave this page without saving them?")) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    const onBeforeUnload = (e: BeforeUnloadEvent) => e.preventDefault();
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+    };
+  }, [isDirty]);
+}
+
+/**
+ * Bar at the end of a settings form, sticky at the bottom of the screen while there are edits: what is unsaved (and
+ * where), Discard and Save. Leaving the page with edits asks first.
+ */
 export function SaveBar({ form, where, label = "Save settings", disabled, className }: { form: SettingsDraft; where?: string; label?: string; disabled?: boolean; className?: string }) {
   const count = form.changed.length;
+  useLeaveGuard(count > 0 && !form.isPending);
   const status = form.hasErrors
     ? "Fix the highlighted fields to save."
     : count

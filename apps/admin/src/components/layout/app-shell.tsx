@@ -152,8 +152,9 @@ export function AppShell({
   const pathname = usePathname();
   const [isMenuOpen, setMenuOpen] = useState(false);
   const { item: section, isExact } = activePage(pathname);
-  // Map pages use the whole window (a city's service area, zones and drivers; the Live map and Heatmap).
-  const isWide = /^\/cities\/[^/]+/.test(pathname) || pathname === "/live" || pathname === "/heatmap";
+  // Map pages use the whole window (a city's service area, zones and drivers; the Live map and Heatmap), and so do
+  // the Settings tabs (each section's explanation beside its fields).
+  const isWide = /^\/cities\/[^/]+/.test(pathname) || pathname === "/live" || pathname === "/heatmap" || /^\/settings(\/|$)/.test(pathname);
   // Related pages show as tabs on each of them (not on detail pages like /drivers/abc).
   const visibleTabs = section.pages.filter((p) => visibleNavGroups(access).some((g) => g.items.some((i) => i.pages.some((v) => v.href === p.href))));
   const tabs = hasTabs(section) && isExact && visibleTabs.length > 1 ? visibleTabs.map((p) => ({ href: p.href, label: p.label, badge: tabBadges?.[p.href] })) : null;

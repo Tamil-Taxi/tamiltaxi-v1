@@ -11,6 +11,7 @@ import { campaignInputError, isReminderKey, reminderMessageError, type CampaignI
 import { formatDate } from "@/lib/format";
 import { promoInputError } from "@/lib/promos";
 import { SOS_HANDOFF_CHOICES, SOS_HANDOFF_NOTE_MAX, sosHandoffLabel, type SosHandoffTo } from "@/lib/safety";
+import { SETTINGS_TABS } from "@/lib/settings-sections";
 import { validateSettings, type SettingsInput } from "@/lib/validation";
 import {
   AUDIENCES,
@@ -91,7 +92,7 @@ export async function setAutoApprove(isOn: boolean): Promise<ActionResult> {
     await run(
       () => adminApi.updateSettings({ driverAutoApprove: isOn }),
       isOn ? "Auto-approval on: drivers are approved once every check passes" : "Manual approval on: ready drivers wait for you",
-      ["/drivers/approvals", "/settings"],
+      ["/drivers/approvals", "/settings/drivers"],
     ),
   );
 }
@@ -572,7 +573,7 @@ export async function saveSettings(input: SettingsInput): Promise<ActionResult> 
   const errors = validateSettings(input);
   const first = Object.values(errors)[0];
   if (first) return { ok: false, error: first };
-  const res = await run(() => adminApi.updateSettings(input), "Settings saved", ["/settings", "/live"]);
+  const res = await run(() => adminApi.updateSettings(input), "Settings saved", [...SETTINGS_TABS.map((t) => t.href), "/live"]);
   return plain(res);
 }
 
