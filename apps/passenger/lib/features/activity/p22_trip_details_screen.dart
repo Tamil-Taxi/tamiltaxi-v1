@@ -131,11 +131,12 @@ class _Details extends StatelessWidget {
                 pickup: trip.pickup.location,
                 drop: trip.drop.location,
                 route: route,
-                // Fit the whole route with room for the drop pin (drawn above its point) and the pickup dot; a zoom
-                // guessed from the distance cut them off at the card's edges.
+                // Fit the whole route with room for the pins (drawn above their points); a zoom guessed from the
+                // distance cut them off at the card's edges.
                 fitPoints: route,
                 fitPadding: const EdgeInsets.fromLTRB(32, 48, 32, 20),
                 showAttribution: false,
+                placePins: true,
               ),
             ),
           ),

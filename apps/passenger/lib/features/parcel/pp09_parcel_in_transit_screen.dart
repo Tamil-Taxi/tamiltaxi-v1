@@ -88,6 +88,7 @@ class PP09ParcelInTransitScreen extends ConsumerWidget {
                         final heading = live && fix != null ? fix.heading : headingBetween(route[i], route[i + 1]);
                         return TtMap(
                           drop: s.drop.location,
+                          placePins: true,
                           route: [pos, ...route.skip(i + 1)],
                           fitPoints: route,
                           fitPadding: const EdgeInsets.fromLTRB(56, 96, 56, 56),

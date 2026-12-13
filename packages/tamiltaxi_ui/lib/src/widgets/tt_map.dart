@@ -209,8 +209,8 @@ class TtMap extends StatelessWidget {
   /// Route previews (before booking): a dark stretch keeps running along [route] from pickup to drop.
   final bool animateRoute;
 
-  /// Route previews (P-10), like Namma Yatri's: the pickup and drop as pins with an icon ([RoutePickupPin],
-  /// [RouteDropPin]) instead of the dot and the plain pin.
+  /// Route maps (P-10 and every rider screen with a route), like Namma Yatri's: the pickup and drop as pins with an
+  /// icon ([RoutePickupPin], [RouteDropPin]) instead of the dot and the plain pin.
   final bool placePins;
 
   @override

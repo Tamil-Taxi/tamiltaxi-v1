@@ -90,6 +90,8 @@ class PP08ParcelDriverAssignedScreen extends ConsumerWidget {
                   return TtMap(
                     pickup: s.pickup.location,
                     pulseAt: noVehicleYet ? s.pickup.location : null,
+                    // The route pins once the driver is on the way (the pulse while waiting, as on P-13).
+                    placePins: !noVehicleYet,
                     route: atPickup || approach.length < 2 ? const [] : remainingPath(approach, pos, fix?.progress ?? 0),
                     fitPoints: approach.length < 2
                         ? [offsetPoint(s.pickup.location, 600, 0), offsetPoint(s.pickup.location, 600, 180)]

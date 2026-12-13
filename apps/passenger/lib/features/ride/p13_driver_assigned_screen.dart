@@ -89,6 +89,7 @@ class P13DriverAssignedScreen extends ConsumerWidget {
             }
             return TtMap(
               pickup: ride.pickup.location,
+              placePins: true,
               route: remainingPath(approach, pos, fix?.progress ?? 0),
               vehicles: [
                 MapVehicle(
@@ -108,7 +109,8 @@ class P13DriverAssignedScreen extends ConsumerWidget {
                   point: ride.pickup.location,
                   width: 96,
                   height: 44,
-                  alignment: const Alignment(0, -1.7),
+                  // Its bottom 4 dp above the head of the pickup pin (which stands over its point).
+                  alignment: Alignment(0, -1 - (RoutePickupPin.anchor.dy + 4) / 22),
                   child: MapBadge(look: 'eta-$eta', child: Center(child: EtaBubble(text: '$eta min'))),
                 ),
               ],

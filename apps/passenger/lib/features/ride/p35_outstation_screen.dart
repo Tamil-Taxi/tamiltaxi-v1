@@ -115,6 +115,9 @@ class _P35OutstationScreenState extends ConsumerState<P35OutstationScreen> {
         fitPadding: const EdgeInsets.fromLTRB(56, 72, 56, 48),
         mapPadding: sheetMapPadding(TtSpacing.xl),
         vehicles: to == null ? nearbyMarkers(ref, state.pickup.location, kinds: RideModeRates.cabTiers) : const [],
+        // The route preview as on "Choose a ride" (P-10).
+        animateRoute: true,
+        placePins: true,
       ),
       sections: [
         const ModeHeader(title: 'Outstation', subtitle: 'A cab to another town, one way or there and back.'),

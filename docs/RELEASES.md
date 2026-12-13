@@ -35,6 +35,11 @@ pre-releases on GitHub.
   Screens run on behind it to the bottom edge; a soft white fade under it keeps text behind from clashing, and every
   tab's list ends clear of it. Home's sheet opens to the same height as before. Large system text is capped at 1.4×
   in the bar so the labels fit. The driver app keeps its flat bar.
+- **Same route pins on every map:** every map with a route shows the pickup as the navy person pin and the drop as
+  the flag pin, as on "Choose a ride" (P-10), instead of the old green dot and red pin: parcel "Choose a vehicle"
+  (PP-06), Outstation (P-35), the driver on the way (P-13, PP-08), the trip and parcel in progress (P-16, PP-09),
+  Share trip (P-18) and Trip details (P-22). Outstation's route also keeps drawing itself like P-10's. On P-13 the
+  "3 min" bubble sits above the pin.
 
 ### 0.1.5 (code 6) · 13 Dec 2026
 

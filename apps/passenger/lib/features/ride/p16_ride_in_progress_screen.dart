@@ -152,6 +152,7 @@ class _P16RideInProgressScreenState extends ConsumerState<P16RideInProgressScree
               center: route.isEmpty ? (fix?.target ?? pos) : null,
               zoom: 15,
               drop: ride.isRental ? null : ride.drop.location,
+              placePins: true,
               route: remainingPath(route, pos, progress),
               vehicles: [
                 MapVehicle(

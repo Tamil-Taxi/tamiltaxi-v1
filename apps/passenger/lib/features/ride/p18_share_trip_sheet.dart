@@ -118,6 +118,7 @@ class P18ShareTripSheet extends ConsumerWidget {
                           interactive: false,
                           showAttribution: false,
                           drop: ride.drop.location,
+                          placePins: true,
                           route: remainingPath(route, vehiclePos, fix?.progress ?? 0.62),
                           vehicles: [MapVehicle(position: vehiclePos, type: ride.vehicle.mapType, heading: fix?.heading ?? 250)],
                           fitPoints: [vehiclePos, ride.drop.location],
