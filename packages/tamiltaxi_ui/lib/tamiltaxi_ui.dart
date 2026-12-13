@@ -43,6 +43,7 @@ export 'src/widgets/tt_map.dart';
 export 'src/widgets/tt_segmented.dart';
 export 'src/widgets/tt_text_field.dart';
 export 'src/widgets/tt_wordmark.dart';
+export 'src/widgets/update_required_view.dart';
 export 'src/widgets/search_field.dart';
 export 'src/widgets/section_label.dart';
 export 'src/widgets/skeleton_box.dart';
