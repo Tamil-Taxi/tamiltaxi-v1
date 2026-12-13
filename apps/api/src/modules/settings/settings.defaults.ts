@@ -143,6 +143,17 @@ export const SETTING_DEFAULTS = {
   reminderDailyCap: 2,
   /** Support phone shown in the apps. */
   supportPhone: '+91 422 000 0000',
+  /**
+   * App versions (admin Settings › Apps). An app older than its MinVersion shows "needs to be updated" and can't be
+   * used until it is updated from its StoreUrl ('' = no minimum). LatestVersion is the version on Google Play, so the
+   * minimum is never set to a version nobody can get. Only app builds from 13 Dec 2026 on have the update screen.
+   */
+  passengerLatestVersion: '',
+  passengerMinVersion: '',
+  passengerStoreUrl: 'https://play.google.com/store/apps/details?id=com.tamiltaxi.passenger',
+  driverLatestVersion: '',
+  driverMinVersion: '',
+  driverStoreUrl: 'https://play.google.com/store/apps/details?id=com.tamiltaxi.driver',
 } as const;
 
 export type SettingKey = keyof typeof SETTING_DEFAULTS;

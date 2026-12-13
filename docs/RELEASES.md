@@ -362,6 +362,10 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `466a028` (API) and `1210272` (admin).
 
+- **App versions (API):** new settings `passengerLatestVersion` / `passengerMinVersion` / `passengerStoreUrl` and the
+  same for the driver (no minimum by default). `GET /app-config` sends each app its `apps.<app>.minVersion` and
+  `storeUrl`; apps from rider 0.1.4 / driver 0.1.5 older than the minimum show "needs to be updated".
+
 ### 12 Dec 2026 · moved to a new AWS account
 
 No code change: API at `466a028` and admin at `1210272` on a new server in a new AWS account, same IP
