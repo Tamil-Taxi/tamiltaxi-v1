@@ -19,9 +19,6 @@ class P23AccountScreen extends ConsumerWidget {
   /// Opened on its own from the Design gallery: render seed state, start no timers.
   final bool showcase;
 
-  /// Shown at the foot of Account. Keep in step with `version:` in pubspec.yaml.
-  static const version = '0.1.3';
-
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
     final ok = await showTtConfirm(
       context,
@@ -68,6 +65,8 @@ class P23AccountScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.type;
+    // The installed build's own version (null in mock mode), so it never falls behind a release.
+    final version = ref.watch(installedAppProvider)?.version;
     final p = ref.watch(currentProfileProvider);
     String onOff(bool v) => v ? 'On' : 'Off';
     final places = p.savedPlaces.map((s) => s.label).join(', ');
@@ -186,7 +185,7 @@ class P23AccountScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Tamil Taxi $version · Made in Tamil Nadu',
+                  version == null ? 'Tamil Taxi · Made in Tamil Nadu' : 'Tamil Taxi $version · Made in Tamil Nadu',
                   style: t.bodySmall.copyWith(color: TtColors.navy500),
                   textAlign: TextAlign.center,
                 ),

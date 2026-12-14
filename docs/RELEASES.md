@@ -35,7 +35,7 @@ pre-releases on GitHub.
 
 ### Next release: 0.1.7 (code 8)
 
-Nothing yet.
+- **Fix · Version on Account:** Account and About show the installed version; they said 0.1.3 since that release.
 
 ### 0.1.6 (code 7) · 14 Dec 2026
 

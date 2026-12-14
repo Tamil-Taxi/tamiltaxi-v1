@@ -1,23 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
 
 import '../../common/launch.dart';
 import '../../common/rider_logo.dart';
 
 import '../../router/routes.dart';
-import 'p23_account_screen.dart';
 
 /// Account › About Tamil Taxi: wordmark, version, the 0% commission mission, and links.
-class AboutScreen extends StatelessWidget {
+class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key, this.showcase = false});
 
   /// Opened on its own from the Design gallery: render seed state, start no timers.
   final bool showcase;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.type;
+    // The installed build's own version (null in mock mode).
+    final version = ref.watch(installedAppProvider)?.version;
     return Scaffold(
       appBar: const TtAppBar(
         title: 'About Tamil Taxi',
@@ -30,12 +33,14 @@ class AboutScreen extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(16, 32, 16, 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           const Center(child: RiderLogo(width: 160)),
-          const SizedBox(height: 8),
-          Text(
-            'Version ${P23AccountScreen.version}',
-            style: t.bodySmall.copyWith(color: TtColors.navy500),
-            textAlign: TextAlign.center,
-          ),
+          if (version != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Version $version',
+              style: t.bodySmall.copyWith(color: TtColors.navy500),
+              textAlign: TextAlign.center,
+            ),
+          ],
           const SizedBox(height: 12),
           const Center(child: CommissionBadge(large: true)),
           const SizedBox(height: 24),
