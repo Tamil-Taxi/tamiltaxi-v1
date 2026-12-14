@@ -266,8 +266,8 @@ The limits of the single server, in the order they are hit (load test, 12 Dec 20
 1. 2 GB RAM shared by everything. Caddy held about 230 KB per open connection, so about 3,600 open apps (drivers
    plus riders) was the edge. Since 14 Dec 2026 nginx holds about 80 KB and riders on Home hold no socket (rider
    0.1.6): 4,000 open apps left 465 MB free (load test 14 Dec 2026), so RAM is no longer first (SD-34).
-2. One Node process, about one CPU core. 1,000 drivers' GPS take 23% of it; riders polling nearby cars cost most
-   (SD-2).
+2. One Node process, about one CPU core. 1,000 drivers' GPS take 23% of it; riders polling nearby cars cost most:
+   since 14 Dec 2026 riders in one hexagon share an answer for 5 s (SD-2).
 3. t3 CPU credits. The instance runs "unlimited", so sustained load bills extra, about $0.05 per vCPU-hour.
 4. No failover.
 

@@ -469,6 +469,9 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `52f83df` (API and admin; login codes by SMS only, and only the code sent signs in; HTTPS by nginx).
 
+- API: "cars nearby" on the rider's maps is shared by riders in the same area for 5 s (the cars can be up to 5 s
+  old), and the driver search reads drivers in one go; the server's biggest CPU cost (SD-2).
+
 ### 14 Dec 2026 · HTTPS by nginx instead of Caddy
 
 Release: `staging-2026-12-14.1` at `7a3acbc`

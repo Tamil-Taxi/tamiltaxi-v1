@@ -57,7 +57,7 @@ export function markerId(driverId: string, key: string, now: number): string {
  * shows the mix (RedTaxi / Rapido style). Busy and stale drivers are left out by [DriverLocationService.nearby].
  */
 export async function nearbyVehicles(
-  location: Pick<DriverLocationService, 'nearby' | 'lastFix'>,
+  location: Pick<DriverLocationService, 'nearby'>,
   at: { lat: number; lng: number },
   kinds: readonly VehicleKind[] = RIDE_MAP_KINDS,
   ids: { key: string; now?: number } = { key: '' },
@@ -72,16 +72,43 @@ export async function nearbyVehicles(
     .filter((d) => !seen.has(d.driverId) && seen.add(d.driverId))
     .sort((a, b) => haversineMeters(a, at) - haversineMeters(b, at))
     .slice(0, NEARBY_MAX);
-  return Promise.all(
-    nearest.map(async (d) => {
-      const heading = (await location.lastFix(d.driverId))?.heading ?? null;
-      return {
-        id: markerId(d.driverId, ids.key, now),
-        kind: d.kind,
-        lat: snap(d.lat),
-        lng: snap(d.lng),
-        heading: heading == null ? null : (Math.round(heading / 15) * 15) % 360,
-      };
-    }),
-  );
+  return nearest.map((d) => ({
+    id: markerId(d.driverId, ids.key, now),
+    kind: d.kind,
+    lat: snap(d.lat),
+    lng: snap(d.lng),
+    heading: d.heading == null ? null : (Math.round(d.heading / 15) * 15) % 360,
+  }));
+}
+
+/** How long riders in one hexagon share an answer (SD-2): the app refreshes every 15 s, cars move every 5 s. */
+export const NEARBY_SHARE_MS = 5_000;
+/** More answers than this kept: the expired ones are dropped. */
+const SHARED_MAX = 5_000;
+
+/**
+ * Answers shared for [ttlMs] per key (here: the rider's hexagon and the vehicle kinds), in this process. Callers that
+ * ask while the first is still being computed get the same promise, so a burst computes once; a failure isn't kept.
+ */
+export class SharedAnswers<T> {
+  private readonly answers = new Map<string, { until: number; value: Promise<T> }>();
+
+  constructor(private readonly ttlMs: number) {}
+
+  get(key: string, compute: () => Promise<T>, now = Date.now()): Promise<T> {
+    const hit = this.answers.get(key);
+    if (hit && hit.until > now) return hit.value;
+    if (this.answers.size >= SHARED_MAX) for (const [k, a] of this.answers) if (a.until <= now) this.answers.delete(k);
+    const value = compute();
+    const entry = { until: now + this.ttlMs, value };
+    this.answers.set(key, entry);
+    value.catch(() => {
+      if (this.answers.get(key) === entry) this.answers.delete(key);
+    });
+    return value;
+  }
+
+  get size(): number {
+    return this.answers.size;
+  }
 }

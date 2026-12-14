@@ -1,5 +1,5 @@
 import { VehicleKind } from '../../generated/prisma/enums.js';
-import { MARKER_ID_TTL_MS, markerId, NEARBY_MAX, nearbyVehicles, PARCEL_MAP_KINDS } from './nearby-vehicles.js';
+import { MARKER_ID_TTL_MS, markerId, NEARBY_MAX, nearbyVehicles, PARCEL_MAP_KINDS, SharedAnswers } from './nearby-vehicles.js';
 
 const at = { lat: 11.0183, lng: 76.9725 };
 
@@ -11,10 +11,11 @@ function fakeLocation(perKind: Partial<Record<VehicleKind, number>>) {
       lng: at.lng + 0.00073 * (i + 1),
       distanceKm: 0.1 * (i + 1),
       ring: i,
+      // The heading comes with the search's own read of the fix (no second lookup per car).
+      heading: i === 0 ? 47 : null,
     })),
   );
-  const lastFix = vi.fn(async (id: string) => ({ lat: 0, lng: 0, at: 0, heading: id.endsWith('-0') ? 47 : null }));
-  return { nearby, lastFix };
+  return { nearby };
 }
 
 describe('nearbyVehicles', () => {
@@ -55,3 +56,34 @@ describe('nearbyVehicles', () => {
     expect(markerId('BIKE-0', 'other key', hour)).not.toBe(markerId('BIKE-0', 'secret', hour));
   });
 });
+
+describe('SharedAnswers (riders in one hexagon share "cars nearby", SD-2)', () => {
+  it('computes once per key while fresh, again once it is older than the TTL', async () => {
+    const shared = new SharedAnswers<number>(5_000);
+    let runs = 0;
+    const compute = async () => ++runs;
+    expect(await shared.get('cell-a', compute, 1_000)).toBe(1);
+    expect(await shared.get('cell-a', compute, 5_999)).toBe(1);
+    expect(await shared.get('cell-b', compute, 2_000)).toBe(2);
+    expect(await shared.get('cell-a', compute, 6_000)).toBe(3);
+    expect(runs).toBe(3);
+  });
+
+  it('gives callers who ask while the first answer is being computed the same one', async () => {
+    const shared = new SharedAnswers<string>(5_000);
+    let release!: (v: string) => void;
+    const compute = vi.fn(() => new Promise<string>((r) => (release = r)));
+    const asks = [shared.get('k', compute, 0), shared.get('k', compute, 10), shared.get('k', compute, 20)];
+    release('cars');
+    expect(await Promise.all(asks)).toEqual(['cars', 'cars', 'cars']);
+    expect(compute).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't keep a failed answer: the next rider tries again", async () => {
+    const shared = new SharedAnswers<string>(5_000);
+    await expect(shared.get('k', () => Promise.reject(new Error('redis down')), 0)).rejects.toThrow('redis down');
+    expect(shared.size).toBe(0);
+    expect(await shared.get('k', async () => 'cars', 1)).toBe('cars');
+  });
+});
+

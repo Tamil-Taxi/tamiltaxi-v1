@@ -7,6 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { cellToLatLng } from 'h3-js';
 import type { Env } from '../../core/config/env.js';
 import { ENV } from '../../core/config/env.token.js';
 import { DomainEvents, DriverRegisteredEvent } from '../../core/events/domain-events.js';
@@ -35,8 +36,9 @@ import type { Driver, KycDocument, Prisma } from '../../generated/prisma/client.
 import { DriverStatus, Gender, KycDocType, KycStatus, Role, TripStatus, type VehicleKind } from '../../generated/prisma/enums.js';
 import { AuthService } from '../auth/auth.service.js';
 import { GeoService } from '../geo/geo.service.js';
-import { nearbyVehicles, type NearbyVehicle } from './nearby-vehicles.js';
-import { DriverLocationService } from './driver-location.service.js';
+import { NEARBY_SHARE_MS, nearbyVehicles, SharedAnswers, type NearbyVehicle } from './nearby-vehicles.js';
+import { DRIVER_H3_RES, DriverLocationService } from './driver-location.service.js';
+import { cellAt } from '../geo/h3.util.js';
 import type { RegisterDriverDto } from './dto/register-driver.dto.js';
 import { NotifierService } from '../notifications/notifier.service.js';
 import { DriverApprovalService } from '../kyc/driver-approval.service.js';
@@ -56,6 +58,8 @@ export const ADMIN_CANT_REGISTER = "An admin account can't register as a driver.
 /** Driver registration, KYC and online status. */
 @Injectable()
 export class DriversService {
+  /** The riders' "cars nearby", shared per hexagon for a few seconds (SD-2). */
+  private readonly nearbyAnswers = new SharedAnswers<NearbyVehicle[]>(NEARBY_SHARE_MS);
 
   constructor(
     private readonly prisma: PrismaService,
@@ -73,12 +77,18 @@ export class DriversService {
   ) {}
 
   /**
-   * Free vehicles around [at] for the rider's map (nearby-vehicles.ts); marker ids keyed with the JWT secret. [at] is
-   * also kept as [riderId]'s last location (last-location.ts).
+   * Free vehicles around [at] for the rider's map (nearby-vehicles.ts); marker ids keyed with the JWT secret. Riders in
+   * one res-8 hexagon (~0.7 km²) share one answer, found around its centre, for [NEARBY_SHARE_MS]: the search was
+   * ~70% of the API's CPU with every rider computing their own (load test 12 Dec 2026, SD-2). [at] itself is still
+   * kept as [riderId]'s last location (last-location.ts).
    */
   async nearbyVehicles(at: { lat: number; lng: number }, kinds: readonly VehicleKind[], riderId: string): Promise<{ vehicles: NearbyVehicle[] }> {
+    const cell = cellAt(at.lat, at.lng, DRIVER_H3_RES);
     const [vehicles] = await Promise.all([
-      nearbyVehicles(this.location, at, kinds, { key: this.env.jwtSecret }),
+      this.nearbyAnswers.get(`${cell}|${kinds.join(',')}`, () => {
+        const [lat, lng] = cellToLatLng(cell);
+        return nearbyVehicles(this.location, { lat, lng }, kinds, { key: this.env.jwtSecret });
+      }),
       this.location.noteRiderPin(riderId, at),
     ]);
     return { vehicles };

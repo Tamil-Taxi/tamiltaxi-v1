@@ -426,7 +426,7 @@ Each item, its trigger and the reasoning are in
 [system-design-notes.md](https://github.com/Tamil-Taxi/tamiltaxi-v1/blob/main/docs/tech-docs/system-design-notes.md).
 Tick an item here when its SD-n is marked Done there.
 
-- [ ] SD-2 Faster `GET /drivers/nearby` (per-cell cache)
+- [x] SD-2 Faster `GET /drivers/nearby`: shared per hexagon for 5 s, one read per ring (14 Dec 2026)
 - [ ] SD-4 Order and dedupe pushes (`updatedAt` on trips and events)
 - [ ] SD-6 Slower GPS while parked and free
 - [ ] SD-7 One round trip per GPS fix

@@ -55,6 +55,15 @@ export interface NearbyDriver {
   readonly lng: number;
   /** 0 = same hexagon as the pickup, 1 = the six touching it, … */
   readonly ring: number;
+  /** Degrees from north from the driver's last fix, when the phone sent one. */
+  readonly heading?: number | null;
+}
+
+/** `driver:alive` (`lat,lng,at[,heading]`) → the fix; null when there is none. */
+function parseFix(raw: string | null): { lat: number; lng: number; at: number | null; heading: number | null } | null {
+  if (!raw) return null;
+  const [lat, lng, at, heading] = raw.split(',').map(Number);
+  return { lat, lng, at: Number.isFinite(at) ? at : null, heading: Number.isFinite(heading) ? heading : null };
 }
 
 /**
@@ -145,10 +154,7 @@ export class DriverLocationService {
    * heading (null when unknown).
    */
   async lastFix(driverId: string): Promise<{ lat: number; lng: number; at: number | null; heading: number | null } | null> {
-    const raw = await this.redis.get(`driver:alive:${driverId}`);
-    if (!raw) return null;
-    const [lat, lng, at, heading] = raw.split(',').map(Number);
-    return { lat, lng, at: Number.isFinite(at) ? at : null, heading: Number.isFinite(heading) ? heading : null };
+    return parseFix(await this.redis.get(`driver:alive:${driverId}`));
   }
 
   /**
@@ -180,7 +186,8 @@ export class DriverLocationService {
   /**
    * Available drivers from the pickup hexagon outward, ring by ring, up to [radiusKm].
    * Stops after the ring where at least [limit] drivers were found. Members without a heartbeat (the app stopped
-   * without going offline) are pruned from the ring's cell sets on the way.
+   * without going offline) are pruned from the ring's cell sets on the way. A ring's drivers are read in one go (their
+   * fixes and busy flags, two MGETs), not two calls per driver (SD-2): this is the hottest read path.
    */
   async nearby(params: { kind: VehicleKind; lat: number; lng: number; radiusKm: number; limit: number }): Promise<NearbyDriver[]> {
     const origin = cellAt(params.lat, params.lng, DRIVER_H3_RES);
@@ -191,12 +198,18 @@ export class DriverLocationService {
       const keys = rings[ring].map((c) => DriverLocationService.cellKey(params.kind, c));
       const ids = keys.length ? await this.redis.sunion(...keys) : [];
       const stale: string[] = [];
-      for (const driverId of ids) {
-        const [pos, isBusy] = await Promise.all([this.position(driverId), this.redis.exists(`driver:busy:${driverId}`)]);
-        if (!pos) stale.push(driverId);
-        if (!pos || isBusy) continue;
-        const distanceKm = haversineMeters(pos, params) / 1000;
-        if (distanceKm <= params.radiusKm) found.push({ driverId, ...pos, distanceKm, ring });
+      if (ids.length) {
+        const [fixes, busy] = await Promise.all([
+          this.redis.mget(...ids.map((id) => `driver:alive:${id}`)),
+          this.redis.mget(...ids.map((id) => `driver:busy:${id}`)),
+        ]);
+        ids.forEach((driverId, i) => {
+          const fix = parseFix(fixes[i]);
+          if (!fix) stale.push(driverId);
+          if (!fix || busy[i] != null) return;
+          const distanceKm = haversineMeters(fix, params) / 1000;
+          if (distanceKm <= params.radiusKm) found.push({ driverId, lat: fix.lat, lng: fix.lng, distanceKm, ring, heading: fix.heading });
+        });
       }
       if (stale.length) await this.redis.eval(PRUNE, keys.length, ...keys, ...stale);
       if (found.length >= params.limit) break;
