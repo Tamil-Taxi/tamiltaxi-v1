@@ -20,7 +20,7 @@ export function isLoopback(addr: string): boolean {
 
 /**
  * Loopback, private (10/8, 172.16/12, 192.168/16, fc00::/7) or link-local (169.254/16, fe80::/10): never a phone on
- * the internet, so a hop like this is our own reverse proxy (Caddy in Docker) or the admin server.
+ * the internet, so a hop like this is our own reverse proxy (nginx in Docker) or the admin server.
  */
 export function isPrivateAddress(addr: string): boolean {
   const a = unmapped(addr);
@@ -45,7 +45,7 @@ function peerOf(req: IpRequest): string {
 }
 
 /**
- * The caller's IP. X-Forwarded-For is believed only when the socket peer is loopback or private (Caddy in Docker,
+ * The caller's IP. X-Forwarded-For is believed only when the socket peer is loopback or private (nginx in Docker,
  * the admin server): port 3000 is reachable directly, so anyone else could put any address there. Read from the
  * right, skipping private hops (our own proxies), the first public address is the client; all private (dev, tests)
  * → the first one. Otherwise the socket's own address.

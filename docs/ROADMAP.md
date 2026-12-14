@@ -306,7 +306,7 @@ Issue: #4 · Labels: launch, web, infra
 - [x] API and admin on the domain instead of sslip.io (4 Nov 2026: `api.` and `admin.tamiltaxi.co.in`)
 - [ ] Update the Play listings and the apps' links
 - [ ] Stop serving the sslip.io names once no one runs an app older than 0.1.2
-- [ ] Count requests to the sslip.io name (Caddy access log for that host) to see who still runs 0.1.1
+- [ ] Count requests to the sslip.io name (turn on nginx's access log for that host) to see who still runs 0.1.1
 - [ ] A minimum app version in app-config with an "Update the app" screen in both apps, so old versions can be
   retired with a message instead of failing to connect (0.1.1 has no such check)
 
@@ -344,7 +344,7 @@ and one check per install, and a sign-in lasts a year), but these limits could t
 - [x] The per-IP limit on code requests (10 in 15 min) counted a mobile carrier's shared address (CGNAT) as one
   person: raised to 50 requests and 100 checks per 15 min, leaning on the per-phone limits (12 Dec 2026, staging: next deploy)
 - [ ] IPv6 for the API (AAAA record, IPv6 on the instance) so Jio and Airtel phones arrive with their own addresses;
-  check that Caddy still sees the real client address, or the per-IP limits lump everyone together
+  check that nginx still sees the real client address, or the per-IP limits lump everyone together
 - [x] Top up the SMS backup (StartMessaging, 13 Dec 2026)
 - [ ] Balance alerts for WATX and StartMessaging
 - [ ] Codes go by SMS only since 13 Dec 2026 (a server setting), but the sign-in screens (P-03 / P-04, D-03 / D-03b)
@@ -450,7 +450,7 @@ Tick an item here when its SD-n is marked Done there.
 - [ ] SD-30 Offer the next ride before the drop
 - [ ] SD-31 Offer delivery receipts
 - [ ] SD-32 GPS rates from the server
-- [ ] SD-34 Less memory per open connection (Caddy)
+- [x] SD-34 Less memory per open connection: nginx in place of Caddy, riders' sockets only during a trip (14 Dec 2026)
 - [ ] SD-35 Fail slowly under overload (load shedding, swap)
 
 ### Sign-in codes by SMS when the phone has no WhatsApp

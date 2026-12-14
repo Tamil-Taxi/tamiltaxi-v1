@@ -1,5 +1,5 @@
 /**
- * An absolute URL on the admin's public address, for redirects. Behind Caddy, `request.url` is the container's own
+ * An absolute URL on the admin's public address, for redirects. Behind nginx, `request.url` is the container's own
  * address (`0.0.0.0:3001`), so use the Host / X-Forwarded-* headers the proxy passes on.
  */
 export function publicUrl(request: { headers: Headers; url: string }, path: string): URL {

@@ -35,13 +35,15 @@ network) ≤ 1%, GPS driver → rider p95 ≤ 1 s, ≥ 95% of bookings get a dri
    find and delete.
 2. **Images:** build `apps/api` and `apps/admin` on the generator from `git archive HEAD` (no 1.4 GB upload) and
    `docker save | ssh target docker load` over the private network.
-3. **Stack on the target:** the repo's `docker-compose.yml` with the `https` profile, as on staging, but a Caddyfile
-   with `local_certs` (no Let's Encrypt), `API_HOST=lt-api.test`, a random `JWT_SECRET` and no Google Maps key (no
-   paid calls: the API falls back to local data). `stats.sh` prints `docker stats`, `free -m` and the API's restart
+3. **Stack on the target:** the repo's `docker-compose.yml` with the `https` profile, as on staging, but no Let's
+   Encrypt: put self-signed certificates in the `letsencrypt` volume as `live/api/` and `live/admin/`
+   (`fullchain.pem`, `privkey.pem`; `openssl req -x509 -newkey rsa:2048 -nodes -subj /CN=api.lt.test …`) and start
+   only `nginx`, not `certbot`. nginx routes by the first label, so the host must start with `api.` (`api.lt.test`).
+   A random `JWT_SECRET` and no Google Maps key (no paid calls: the API falls back to local data). `stats.sh` prints `docker stats`, `free -m` and the API's restart
    count; the runner samples it every 5 s.
 4. **Accounts:** copy `seed.ts` into the API container and run it (see its header); it writes the tokens file.
-5. **Generator:** `npm install` here, add `<target private IP> lt-api.test` to `/etc/hosts`, then
-   `node run.mjs --api https://lt-api.test --plan plans/smoke.json --users lt-users.json --stats "ssh … sh stats.sh"`,
+5. **Generator:** `npm install` here, add `<target private IP> api.lt.test` to `/etc/hosts`, then
+   `node run.mjs --api https://api.lt.test --plan plans/smoke.json --users lt-users.json --stats "ssh … sh stats.sh"`,
    or `run-all.sh` for several plans with a clean restart before each.
 6. **Delete everything** afterwards: both instances (their disks go with them) and the security group.
 

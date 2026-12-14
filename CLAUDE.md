@@ -263,7 +263,7 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
   10, per zone); res 7 for demand and surge; res 9/8/7 for learned ETA.
 - **Android:** Impeller is forced to OpenGL ES (Vulkan lagged on MediaTek/Mali). Release APKs use the debug keys; Play bundles use the upload key in `android/key.properties` (git-ignored).
 - **Local Redis runs on port 6380** on this machine (set in `.env`).
-- **Staging:** single EC2 at `65.0.233.253` (AWS account `025540956707` since 12 Dec 2026, profile `tamiltaxi`): `https://api.tamiltaxi.co.in/v1`, `https://admin.tamiltaxi.co.in` (Caddy, compose profile `https`; DNS at GoDaddy). The sslip.io names (`api.65-0-233-253.sslip.io`, which apps up to 0.1.1 call) are still served; the old `:3000` / `:3001` ports are closed. Images are built locally and loaded over
+- **Staging:** single EC2 at `65.0.233.253` (AWS account `025540956707` since 12 Dec 2026, profile `tamiltaxi`): `https://api.tamiltaxi.co.in/v1`, `https://admin.tamiltaxi.co.in` (nginx, Let's Encrypt certificates renewed by certbot, compose profile `https`; DNS at GoDaddy). The sslip.io names (`api.65-0-233-253.sslip.io`, which apps up to 0.1.1 call) are still served; the old `:3000` / `:3001` ports are closed. Images are built locally and loaded over
   SSH. For redeploy steps see `using.tech.md` §9b.
 
 ---
@@ -316,3 +316,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 13 Dec 2026 | Rule 1.2: the board must always match the apps; a post-commit hook (`scripts/git-hooks`) syncs it |
 | 13 Dec 2026 | Rule 1.2: each fix and feature is its own card on the board; fix lines start `Fix · ` |
 | 13 Dec 2026 | Key facts: staging takes only the code sent (`OTP_DEV_MODE=false`) |
+| 14 Dec 2026 | Key facts: staging HTTPS by nginx + certbot (Caddy removed) |

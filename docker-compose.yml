@@ -114,22 +114,32 @@ services:
       - "${ADMIN_PORT:-3001}:3001"
 
   # HTTPS (Let's Encrypt) for the API and admin: `docker compose --profile https up -d`.
-  caddy:
-    image: caddy:2-alpine
+  # HTTPS in front of the API and admin (nginx/nginx.conf; Caddy until 14 Dec 2026). Certificates "api" and "admin"
+  # come from Let's Encrypt through certbot below; the first issue is a one-off (using.tech.md 9b).
+  nginx:
+    image: nginx:1.30-alpine
     profiles: ["https"]
     restart: unless-stopped
     depends_on: [api, admin]
-    environment:
-      API_HOST: ${API_HOST:-api.localhost}
-      ADMIN_HOST: ${ADMIN_HOST:-admin.localhost}
+    command: ["/bin/sh", "/etc/nginx/reload-on-renew.sh"]
     volumes:
-      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/reload-on-renew.sh:/etc/nginx/reload-on-renew.sh:ro
+      - letsencrypt:/etc/letsencrypt:ro
+      - certbot-www:/var/www/certbot:ro
     ports:
       - "80:80"
       - "443:443"
-      - "443:443/udp"
+
+  # Renews the certificates twice a day when due (webroot: nginx serves the challenge on port 80).
+  certbot:
+    image: certbot/certbot:v5.11.0
+    profiles: ["https"]
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"]
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - certbot-www:/var/www/certbot
 
   adminer:
     image: adminer:5
@@ -154,5 +164,5 @@ volumes:
   postgres-data:
   redis-data:
   redis-insight-data:
-  caddy_data:
-  caddy_config:
+  letsencrypt:
+  certbot-www:

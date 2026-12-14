@@ -24,7 +24,7 @@ function fakeRedis(): RedisService {
 const req = (peer: string, xff?: string) => ({ headers: xff === undefined ? {} : { 'x-forwarded-for': xff }, socket: { remoteAddress: peer } });
 
 describe('clientIp', () => {
-  it('trusts X-Forwarded-For only from a loopback or private peer (Caddy in Docker, the admin server)', () => {
+  it('trusts X-Forwarded-For only from a loopback or private peer (nginx in Docker, the admin server)', () => {
     expect(clientIp(req('172.18.0.4', '49.37.1.2'))).toBe('49.37.1.2');
     expect(clientIp(req('::ffff:127.0.0.1', '49.37.1.2'))).toBe('49.37.1.2');
     // Straight to port 3000 from the internet: the header is whatever the caller wants, so it is ignored.

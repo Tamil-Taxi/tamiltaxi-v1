@@ -132,7 +132,7 @@ docs/
   GOOGLE_MAPS_SETUP.md     Google Maps keys
   design/                  design frames (PNG) + index
 scripts/        Flutter SDK lookup, APK build
-caddy/          HTTPS reverse proxy config (compose profile "https")
+nginx/          HTTPS in front of the API and admin: nginx config, certificates by certbot (compose profile "https")
 ```
 
 This is a Turborepo + npm workspaces monorepo. Each Flutter package has a small `package.json`, so Turborepo runs

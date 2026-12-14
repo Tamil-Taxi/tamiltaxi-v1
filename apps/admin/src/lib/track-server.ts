@@ -27,7 +27,7 @@ export async function fetchShare(token: string, forwardedFor: string | null): Pr
   }
 }
 
-/** The viewer's X-Forwarded-For chain (Caddy sets it), else the direct client address Next saw. */
+/** The viewer's X-Forwarded-For chain (nginx sets it), else the direct client address Next saw. */
 export function viewerIp(headers: Headers): string | null {
   return headers.get("x-forwarded-for") ?? headers.get("x-real-ip");
 }

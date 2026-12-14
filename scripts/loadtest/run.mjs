@@ -60,7 +60,7 @@ async function workerMain() {
   const { api, drivers: myDrivers, riders: myRiders, driverIndex: indexEntries, lastEmitBuffer, timing } = workerData;
   const lastEmit = new Float64Array(lastEmitBuffer);
   const driverIndex = new Map(indexEntries);
-  // The throwaway server's Caddy uses its own certificate authority (`tls internal`), so certificates aren't checked.
+  // The throwaway server's nginx uses a self-signed certificate, so certificates aren't checked.
   const agent = new Agent({ connections: 512, keepAliveTimeout: 60_000, pipelining: 1, connect: { rejectUnauthorized: false } });
   const CENTER = { lat: 11.0168, lng: 76.9658 };
   const KM_LAT = 1 / 110.574;
