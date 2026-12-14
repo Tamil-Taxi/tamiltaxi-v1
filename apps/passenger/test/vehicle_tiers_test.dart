@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_passenger/features/ride/p07_home_screen.dart';
 import 'package:tamiltaxi_passenger/router/routes.dart';
+import 'package:tamiltaxi_passenger/state/nearby_vehicles.dart';
 import 'package:tamiltaxi_passenger/state/ride_flow.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
 
@@ -63,6 +64,30 @@ void main() {
     expect(markers(MapVehicleType.auto), 2);
     expect(markers(MapVehicleType.bike), 0);
 
+  });
+
+  testWidgets("P-10 shows every free vehicle around when none could take the selected tier", (tester) async {
+    // Only autos near the pickup.
+    const autos = [
+      NearbyVehicle(id: 'a1', kind: VehicleKind.auto, position: LatLng(11.0190, 76.9730)),
+      NearbyVehicle(id: 'a2', kind: VehicleKind.auto, position: LatLng(11.0175, 76.9715)),
+    ];
+    final container = await pumpRoute(
+      tester,
+      Routes.chooseVehicle,
+      overrides: [nearbyVehiclesProvider.overrideWith((ref, key) => Stream.value(autos))],
+    );
+    await tester.pump(const Duration(seconds: 1));
+    int markers(MapVehicleType type) =>
+        tester.widget<TtMap>(find.byType(TtMap)).vehicles.where((v) => v.type == type).length;
+    // Bike selected, no bike near: the map shows the autos rather than nothing.
+    expect(container.read(rideFlowProvider).vehicle, VehicleKind.bike);
+    expect(markers(MapVehicleType.auto), 2);
+    // Auto selected: the same autos, now as the ones that could come.
+    container.read(rideFlowProvider.notifier).selectVehicle(VehicleKind.auto);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(markers(MapVehicleType.auto), 2);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('Book Any: one row for Auto, Mini, Sedan or SUV; booking adds the others to the search', (tester) async {

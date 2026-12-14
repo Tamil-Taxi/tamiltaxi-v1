@@ -49,6 +49,8 @@ pre-releases on GitHub.
   rating, not all the time it is open, so riders on Home use no server memory (more riders and drivers fit on one
   server) and less battery and data. A trip booked for later that gets its driver while the app is open still opens
   by itself, from its notification; safety checks outside a trip come as notifications.
+- **Fix · Cars on Choose a ride:** P-10's map shows the free drivers who could take the selected ride (as before) and,
+  when none of that type is near, every free driver around instead of an empty map (Home showed them, P-10 didn't).
 
 ### 0.1.5 (code 6) · 13 Dec 2026
 

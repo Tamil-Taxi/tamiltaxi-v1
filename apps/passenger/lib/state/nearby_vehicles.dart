@@ -47,13 +47,15 @@ final nearbyVehiclesProvider = StreamProvider.autoDispose.family<List<NearbyVehi
   return controller.stream;
 });
 
-/// The [kinds] among the free vehicles near [at] as map markers (all of them when [kinds] is null). Each keeps the
+/// The [kinds] among the free vehicles near [at] as map markers (all of them when [kinds] is null). [orAll]: when none
+/// of [kinds] is near, every free vehicle instead, so the map still shows what is around (P-10). Each keeps the
 /// server's marker id, so the map glides a car to its new place on each refresh instead of jumping.
-List<MapVehicle> nearbyMarkers(WidgetRef ref, LatLng at, {Iterable<VehicleKind>? kinds, bool parcels = false}) {
+List<MapVehicle> nearbyMarkers(WidgetRef ref, LatLng at, {Iterable<VehicleKind>? kinds, bool parcels = false, bool orAll = false}) {
+  final all = ref.watch(nearbyVehiclesProvider(nearbyKey(at, parcels: parcels))).value ?? const <NearbyVehicle>[];
   final wanted = kinds?.toSet();
+  final some = [for (final v in all) if (wanted == null || wanted.contains(v.kind)) v];
   return [
-    for (final v in ref.watch(nearbyVehiclesProvider(nearbyKey(at, parcels: parcels))).value ?? const <NearbyVehicle>[])
-      if (wanted == null || wanted.contains(v.kind))
-        MapVehicle(id: v.id, position: v.position, type: v.kind.mapType, heading: v.heading ?? 0),
+    for (final v in some.isEmpty && orAll ? all : some)
+      MapVehicle(id: v.id, position: v.position, type: v.kind.mapType, heading: v.heading ?? 0),
   ];
 }
