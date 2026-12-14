@@ -482,7 +482,31 @@ What we learned:
 
 Backlog: SD-2 is the first CPU saving (nearby ~70% of the API's CPU); SD-37 added.
 
-## 4. Optimization backlog
+### 14 Dec 2026, afternoon: load test after SD-2 on a t3.small
+
+The same plans on a t3.small target, the API at `c2a0b32` (SD-2: "cars nearby" shared per hexagon for 5 s, one read
+per ring), nginx.
+
+| Test | Load | Result |
+|---|---|---|
+| Open apps, rider 0.1.6, own connections | 1,000 + 2,000 | Pass: p95 14 ms, API 41% (morning, t3a.small, no SD-2: 97%) |
+| Open apps, rider 0.1.6, own connections | 2,000 + 4,000 | Pass: p95 44 ms, API 74%, 634 MB free |
+| Open apps, rider 0.1.6, own connections | 3,000 + 6,000 | Edge: p95 301 ms, API 93%, 442 MB free |
+| Open apps, rider 0.1.6, own connections | 4,000 + 8,000 | Fail: p95 6.2 s, 81% errors |
+| Open apps, old rider app (socket on Home) | 2,000 + 4,000 | Pass: p95 76 ms, API 72%, 325 MB free (nginx 437 MB) |
+| Open apps, old rider app | 3,000 + 6,000 | Fail: p95 1.3 s, API 94%, 135 MB free (nginx 618 MB) |
+| Bookings, rider 0.1.6 | 1,000 + 1,000, 30 → 240 a minute | Pass: all matched, assigned p95 4.9–14.6 s, API 43 → 66% |
+| Bookings, rider 0.1.6 | 300 a minute | Fail on dispatch only: assigned p95 26 s, 99.8% matched, API 82% |
+
+What we learned:
+
+- **SD-2 and the t3.small together roughly halved the API's CPU per open app** (1,000 + 2,000: 97% → 41%), and the
+  same server now holds about twice the people: ~6,000 with today's rider app, ~9,000 at the edge with rider 0.1.6.
+- **With the old rider app RAM comes back as the limit** (9,000 sockets left 135 MB); rider 0.1.6 keeps ~300 MB more
+  free at the same size. CPU and RAM now run out at about the same point, so the next step needs both: SD-8 (a second
+  API process for the second core) and then more RAM or a second server.
+- **Bookings stay far ahead of supply:** 240 a minute on 1,000 drivers, where real trips let 1,000 drivers drive ~20.
+
 
 Status: **Open** unless marked. Effort: S (hours), M (a day or two), L (a week or more).
 

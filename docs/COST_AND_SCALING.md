@@ -33,8 +33,10 @@ Last updated: 13 Dec 2026 (the P-10 ETA change is live, §5). Earlier, 12 Dec 20
 Measured capacity of the t3a.small with nginx (load test, 14 Dec 2026): about 1,000 drivers online at once with
 2,000 riders' apps open is the edge (about 700 + 1,400 comfortably), 180 bookings a minute, roughly 8,000–12,000
 trips/day. The API's one core runs out first; a t3.small (Intel, about ₹650 a month more) does the same work in ~25%
-less CPU, so staging moved to one the same day, and "cars nearby" is now shared per hexagon (SD-2): both still to
-measure together (see [using.tech.md §9b](tech-docs/using.tech.md#9b-aws-deployment-single-ec2-low-cost)).
+less CPU, so staging moved to one the same day, and "cars nearby" is now shared per hexagon (SD-2). Measured together
+the same afternoon: about 2,000 drivers + 4,000 riders open with today's rider app (~6,000 people), 3,000 + 6,000 at
+the edge with rider 0.1.6 (~9,000), 240 bookings a minute, roughly 20,000–30,000 trips/day (see
+[using.tech.md §9b](tech-docs/using.tech.md#9b-aws-deployment-single-ec2-low-cost)).
 
 ---
 
