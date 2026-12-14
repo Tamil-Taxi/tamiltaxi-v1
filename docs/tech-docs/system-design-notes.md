@@ -8,7 +8,7 @@ optimizations that follow. [using.tech.md](using.tech.md) says what the system *
 problem), add a dated entry to section 3 and put any optimization it suggests in the backlog (section 4) with a trigger.
 When a backlog item ships, mark it **Done (date)** and describe the change in `using.tech.md`.
 
-Last updated: 14 Dec 2026 (nginx in place of Caddy: about 68 KB per open socket against Caddy's 170 KB side by side, SD-34 done; the rider app connects only during a trip, riders on Home hold no socket). Earlier, 12 Dec 2026 (the target architecture redrawn: five services from one codebase, auto scaling, queues, CI/CD, monitoring and backups; Rust for the hot services weighed, not yet; SD-36 added; earlier the same day, load test of one t3.small: about 3,600 open connections and 240 bookings a minute, RAM for connections runs out first; SD-34 and SD-35 added, SD-2 measured). Earlier, 11 Dec 2026 (SD-31's server half shipped: every offer and search round stored and shown on the admin trip page; Namma Yatri's ops dashboard compared with our admin: ten admin ideas on the ROADMAP, and SD-31's server half can ship first without an app release; earlier the same day, Namma Yatri's architecture read from its open-source code, SD-28 to SD-32 added). Earlier, 7 Dec 2026 (online drivers whose app went quiet: the online switch needs a server-side liveness check; SD-27 added). Earlier, 10 Nov 2026 (SD-26: driver map payload with Chennai's 100 zones; a big metro as one city: search, zone pushes and body size fixed; SD-24 and SD-25 added; earlier, 9 Nov 2026: domain events for side effects, starting with the WhatsApp welcomes; SD-23 added; earlier, 5 Nov 2026: Red Taxi's outstation pricing compared, round trips now priced by time; live surge guarded against fake demand; SD-20 to SD-22 added; earlier, 10 Oct: offers go to several drivers at once, Rapido style; SD-17 added; earlier, 6 Oct: created from two talks: Uber's real-time map, and the "design Uber" interview answer; ride OTP: decided one code per rider; SD-1, SD-3 and SD-5 done)
+Last updated: 14 Dec 2026 (load test again: RAM no longer the limit, the API's core is, at ~1,000 drivers + 2,000 riders on a t3a.small; a t3a.small is ~25% slower than a t3.small for our API, SD-37 added; nginx in place of Caddy: about 68 KB per open socket against Caddy's 170 KB side by side, SD-34 done; the rider app connects only during a trip, riders on Home hold no socket). Earlier, 12 Dec 2026 (the target architecture redrawn: five services from one codebase, auto scaling, queues, CI/CD, monitoring and backups; Rust for the hot services weighed, not yet; SD-36 added; earlier the same day, load test of one t3.small: about 3,600 open connections and 240 bookings a minute, RAM for connections runs out first; SD-34 and SD-35 added, SD-2 measured). Earlier, 11 Dec 2026 (SD-31's server half shipped: every offer and search round stored and shown on the admin trip page; Namma Yatri's ops dashboard compared with our admin: ten admin ideas on the ROADMAP, and SD-31's server half can ship first without an app release; earlier the same day, Namma Yatri's architecture read from its open-source code, SD-28 to SD-32 added). Earlier, 7 Dec 2026 (online drivers whose app went quiet: the online switch needs a server-side liveness check; SD-27 added). Earlier, 10 Nov 2026 (SD-26: driver map payload with Chennai's 100 zones; a big metro as one city: search, zone pushes and body size fixed; SD-24 and SD-25 added; earlier, 9 Nov 2026: domain events for side effects, starting with the WhatsApp welcomes; SD-23 added; earlier, 5 Nov 2026: Red Taxi's outstation pricing compared, round trips now priced by time; live surge guarded against fake demand; SD-20 to SD-22 added; earlier, 10 Oct: offers go to several drivers at once, Rapido style; SD-17 added; earlier, 6 Oct: created from two talks: Uber's real-time map, and the "design Uber" interview answer; ride OTP: decided one code per rider; SD-1, SD-3 and SD-5 done)
 
 ---
 
@@ -448,8 +448,39 @@ The load test showed RAM for open connections as one server's first limit, and m
   certificates are no longer automatic in the proxy (certbot renews them, nginx reloads on a change), and nginx
   resolves the API's address every 5 s instead of per request (a redeploy can give a few seconds of 502).
 
-Together, one t3a.small should hold roughly twice the open apps it did; then CPU (one Node process) comes first, so
-SD-2 is next. To confirm with the load test (`scripts/loadtest/`).
+Together they take RAM off the list of limits; the load test the same day (next entry) measured what comes next.
+
+### 14 Dec 2026: load test again: nginx, rider 0.1.6, and t3a vs t3
+
+The 12 Dec plans on a t3a.small target (staging's type since the 12 Dec move) with nginx, the API at `52f83df`.
+New runner switches: `--rider-socket trip` (rider 0.1.6) and `--rider-own-connection` (one HTTPS connection per
+rider, as phones; the 12 Dec run shared a pool).
+
+| Test | Load | Result |
+|---|---|---|
+| Open apps, old rider app | 500 + 1,000 | Pass: p95 42 ms, API 50% |
+| Open apps, old rider app | 1,000 + 2,000 | Edge (failed by 21 ms): p95 521 ms, API 97%, 664 MB free, nginx 228 MB |
+| Open apps, old rider app | 1,200 + 2,400 / 1,350 + 2,700 | Fail: nearby calls time out (45–52% errors), API 100%; still 514 / 465 MB free |
+| Open apps, rider 0.1.6, own connections | 1,000 + 2,000 | Pass: p95 412 ms, API 97%, 787 MB free |
+| Open apps, rider 0.1.6, own connections | 1,500 + 3,000 | Fail: 71% errors, API 92%, nginx 59% CPU (reconnects) |
+| Bookings, rider 0.1.6 | 1,000 + 1,000, 30 → 180 a minute | Pass: all matched, assigned p95 4.9–5.9 s, API 75 → 93% |
+| Bookings, rider 0.1.6 | 240 a minute | Collapse: 0.3% matched, p95 7.8 s, API 106% |
+| Open apps on a **t3.small** | 1,000 + 2,000 | Pass: p95 82 ms, API 77% (12 Dec: 78%, 109 ms) |
+
+What we learned:
+
+- **RAM is no longer the first limit.** nginx held ~76 KB a connection at 3,000 and ~90 KB at 4,050 (Caddy ~230 KB);
+  where Caddy collapsed, 465 MB stayed free.
+- **The API's single core is.** Past ~97% the event loop falls behind, nearby calls hit the 10 s timeout and errors
+  climb; it still fails all at once, just later and without dropping sockets first (SD-35 stays open).
+- **A t3a.small (AMD EPYC) is ~25% slower than a t3.small (Intel Xeon) for our API**: the same load took 97% of the
+  core on one, 77% on the other, and the 12 Dec run matches the t3.small. The move to the t3a.small (12 Dec, about
+  ₹650 a month cheaper) gave up that much CPU without anyone noticing. SD-37.
+- **Rider 0.1.6 changes little for CPU:** riders on Home still poll nearby every 15 s (the main cost, SD-2); its socket
+  per booking (connect and auth) fits easily at 180 bookings a minute. It saves RAM and the riders' battery.
+- **Bookings:** 180 a minute on a t3a.small (240 on 12 Dec's t3.small), far more than 1,000 drivers can drive.
+
+Backlog: SD-2 is the first CPU saving (nearby ~70% of the API's CPU); SD-37 added.
 
 ## 4. Optimization backlog
 
@@ -493,3 +524,4 @@ Status: **Open** unless marked. Effort: S (hours), M (a day or two), L (a week o
 | SD-34 | **Done (14 Dec 2026):** nginx in place of Caddy, ~68 KB a socket against ~170 KB side by side; and the rider app holds a socket only during a trip (0.1.6). ~~**Less memory per open connection:**~~ Caddy holds about 230 KB per socket (TLS plus websocket copy buffers), 800 MB at 3,600 connections on the 2 GB box. Measure nginx in its place (it is known to use far less per connection), TLS on an ALB, or simply more RAM (t3.medium) | Open connections are the first limit of one server (load test 12 Dec 2026) | Peak open connections (drivers + riders) above ~2,500, or when choosing the next server size | M |
 | SD-35 | **Fail slowly, not all at once:** past the limit RAM ran out, sockets dropped and every client reconnecting together took the rest down (1,350 drivers + 2,700 riders: p95 4 s, 23% errors). Cap open connections per process, answer polls with 503 + `Retry-After` when the event loop lags, check the apps' reconnect back-off, and add a swap file as a last cushion | One overload shouldn't become an outage | Before public launch (swap, back-off); the rest with SD-8 | S |
 | SD-36 | **Location ingest in Rust:** move the GPS path (fixes from driver sockets → H3 driver index, alive and busy marks, the GPS stream) out of the realtime service into a small Rust service speaking the same Socket.IO protocol, so the apps don't change, and writing the same Redis keys and events | A fix costs ~1.15 ms of Node CPU and each socket ~60 KB; Rust would cut both several times over. Namma Yatri runs its location tracking in Rust (12 Dec 2026 review) | realtime tasks are the biggest compute line, or GPS above ~10,000 fixes a second, once SD-7, SD-8 and SD-34 are done | L |
+| SD-37 | **Server type for CPU:** a t3.small (Intel Xeon) does the API's work in ~25% less CPU than the t3a.small (AMD EPYC) staging moved to on 12 Dec 2026 (same load: 77% against 97% of the core). About ₹650 a month more with GST. Also worth measuring: t4g.small (Graviton, cheaper than both, needs arm64 images) | The API's one core is the first limit (load test 14 Dec 2026) | When peak API CPU passes ~60%, or before a launch push (reels) | S |

@@ -30,9 +30,10 @@ Last updated: 13 Dec 2026 (the P-10 ETA change is live, §5). Earlier, 12 Dec 20
 | Driver identity checks | By hand in the admin panel (licence, Aadhaar, profile photo) | Free |
 | Login codes | StartMessaging SMS (WhatsApp through WATX off since 13 Dec 2026) | ₹0.25 a code, prepaid |
 
-Measured capacity of the t3.small (load test, 12 Dec 2026): about 1,000–1,200 drivers online at once with 2,000–2,400
-riders' apps open, 240 bookings a minute, roughly 12,000–20,000 trips/day. Open connections (RAM) run out first
-(see [using.tech.md §9b](tech-docs/using.tech.md#9b-aws-deployment-single-ec2-low-cost)).
+Measured capacity of the t3a.small with nginx (load test, 14 Dec 2026): about 1,000 drivers online at once with
+2,000 riders' apps open is the edge (about 700 + 1,400 comfortably), 180 bookings a minute, roughly 8,000–12,000
+trips/day. The API's one core runs out first; a t3.small (Intel, about ₹650 a month more) does the same work in ~25%
+less CPU (see [using.tech.md §9b](tech-docs/using.tech.md#9b-aws-deployment-single-ec2-low-cost)).
 
 ---
 
@@ -263,8 +264,8 @@ is the fixed price of two zones, not the servers that run the code.
 The limits of the single server, in the order they are hit (load test, 12 Dec 2026):
 
 1. 2 GB RAM shared by everything. Caddy held about 230 KB per open connection, so about 3,600 open apps (drivers
-   plus riders) was the edge. Since 14 Dec 2026 nginx holds about 2.5× less and riders on Home hold none (rider
-   0.1.6), so about twice that should fit (SD-34; to re-measure).
+   plus riders) was the edge. Since 14 Dec 2026 nginx holds about 80 KB and riders on Home hold no socket (rider
+   0.1.6): 4,000 open apps left 465 MB free (load test 14 Dec 2026), so RAM is no longer first (SD-34).
 2. One Node process, about one CPU core. 1,000 drivers' GPS take 23% of it; riders polling nearby cars cost most
    (SD-2).
 3. t3 CPU credits. The instance runs "unlimited", so sustained load bills extra, about $0.05 per vCPU-hour.
