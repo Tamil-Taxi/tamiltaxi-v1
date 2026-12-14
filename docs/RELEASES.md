@@ -41,8 +41,10 @@ Nothing yet.
 
 Release: `passenger-v0.1.6+7` at `27904ed`
 
-- **Track:** Production (India). **Status:** built 14 Dec 2026, to upload to Production. Bundle
-  `dist/tamiltaxi-passenger-0.1.6-7.aab` (upload key, 65.0 MB). No new permissions or plugins; Data safety unchanged.
+- **Track:** Production (India). **Status:** sent for review 14 Dec 2026 (Play Console: release 7 (0.1.6), full
+  rollout to 100%; managed publishing is on, so it waits under "Changes ready to publish" for Publish once approved).
+  Bundle `dist/tamiltaxi-passenger-0.1.6-7.aab` (upload key, 65.0 MB; 12.8 MB to install, 1.2 MB as an update; same
+  devices as 0.1.5). No new permissions or plugins; Data safety unchanged.
 - **Built from** `27904ed`.
 - **Release notes:** "A new floating tab bar for Ride, Parcel, Activity and Account. Every map with a route shows
   the same clear pickup and drop pins, and Choose a ride now shows the drivers around you even when none of the type
