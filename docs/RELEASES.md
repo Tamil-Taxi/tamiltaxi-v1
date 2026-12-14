@@ -41,8 +41,8 @@ Nothing yet.
 
 Release: `passenger-v0.1.6+7` at `27904ed`
 
-- **Track:** Production (India). **Status:** sent for review 14 Dec 2026 (Play Console: release 7 (0.1.6), full
-  rollout to 100%; managed publishing is on, so it waits under "Changes ready to publish" for Publish once approved).
+- **Track:** Production (India). **Status:** live on Google Play 14 Dec 2026 (Play Console: "Available on Google
+  Play, released on Dec 14 2:05 PM", the production track's latest release, full rollout; sent for review the same day).
   Bundle `dist/tamiltaxi-passenger-0.1.6-7.aab` (upload key, 65.0 MB; 12.8 MB to install, 1.2 MB as an update; same
   devices as 0.1.5). No new permissions or plugins; Data safety unchanged.
 - **Built from** `27904ed`.
