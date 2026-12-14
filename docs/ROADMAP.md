@@ -320,7 +320,7 @@ Issue: #5 · Labels: launch, infra, api
 - [ ] A restore drill from a backup
 - [ ] A Google Cloud budget alert and daily quotas on the Maps APIs (Routes, Route Matrix, Places, Geocoding), so a
   rush of searches can't run up the bill: each fare search costs up to about ₹1 in Google calls (found 13 Dec 2026)
-- [ ] Decide staging's server type: a t3.small (Intel) does the API's work in ~25% less CPU than the t3a.small
+- [x] Decide staging's server type (14 Dec 2026: a t3.small): a t3.small (Intel) does the API's work in ~25% less CPU than the t3a.small
   (AMD) it runs on, for about ₹650 a month more (load test 14 Dec 2026, SD-37)
 
 ### Retire the old AWS account
@@ -454,7 +454,7 @@ Tick an item here when its SD-n is marked Done there.
 - [ ] SD-32 GPS rates from the server
 - [x] SD-34 Less memory per open connection: nginx in place of Caddy, riders' sockets only during a trip (14 Dec 2026)
 - [ ] SD-35 Fail slowly under overload (load shedding, swap)
-- [ ] SD-37 Server type for CPU: t3.small (Intel) ~25% faster than t3a.small (AMD) for the API (load test 14 Dec 2026)
+- [x] SD-37 Server type for CPU: staging on a t3.small, ~25% faster than the t3a.small for the API (14 Dec 2026)
 
 ### Sign-in codes by SMS when the phone has no WhatsApp
 

@@ -467,10 +467,19 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `52f83df` (API and admin; login codes by SMS only, and only the code sent signs in; HTTPS by nginx).
+Staging runs `482a40f` (API) and `52f83df` (admin) on a t3.small (login codes by SMS only, and only the code sent
+signs in; HTTPS by nginx).
 
-- API: "cars nearby" on the rider's maps is shared by riders in the same area for 5 s (the cars can be up to 5 s
-  old), and the driver search reads drivers in one go; the server's biggest CPU cost (SD-2).
+### 14 Dec 2026 (second) · API at `482a40f`, server on a t3.small
+
+Release: `staging-2026-12-14.2` at `482a40f`
+
+- **Cars nearby, cheaper:** "cars nearby" on the rider's maps is shared by riders in the same area for 5 s (the cars
+  can be up to 5 s old), and the driver search reads drivers in one go. It was the server's biggest CPU cost.
+- **A faster server type:** staging moved from a t3a.small to a t3.small, which does the API's work in about 25% less
+  CPU (load test 14 Dec 2026). About a minute offline during the switch.
+
+Backup, rollback image and checks: [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 14 Dec 2026 · HTTPS by nginx instead of Caddy
 

@@ -90,7 +90,7 @@ Examples: `feat(driver): show H3 demand hexes on home map`, `fix(api): await Pri
 
 ### 1.4 Preferences
 
-- **Keep costs low:** free tiers and the smallest infra that works (currently one t3a.small EC2 running everything).
+- **Keep costs low:** free tiers and the smallest infra that works (currently one t3.small EC2 running everything).
 - **Staging deploys are pre-approved:** the owner gave Claude standing, explicit permission (10 Oct 2026) to deploy
   the API and admin to the staging EC2 without asking, including the AWS steps a deploy needs (e.g. allowing the
   current IP for SSH in `tamiltaxi-web`). Follow `using.tech.md` §9b (database backup, rollback image, health checks) and
@@ -317,3 +317,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 13 Dec 2026 | Rule 1.2: each fix and feature is its own card on the board; fix lines start `Fix · ` |
 | 13 Dec 2026 | Key facts: staging takes only the code sent (`OTP_DEV_MODE=false`) |
 | 14 Dec 2026 | Key facts: staging HTTPS by nginx + certbot (Caddy removed) |
+| 14 Dec 2026 | Rule 1.4: staging on a t3.small (Intel; the t3a.small was ~25% slower for the API) |

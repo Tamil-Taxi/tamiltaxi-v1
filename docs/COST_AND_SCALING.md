@@ -23,7 +23,7 @@ Last updated: 13 Dec 2026 (the P-10 ETA change is live, §5). Earlier, 12 Dec 20
 
 | Part | Service | Cost today |
 |---|---|---|
-| API, admin, Postgres, Redis, nginx | One AWS EC2 t3a.small (2 vCPU, 2 GB) in Mumbai, Docker Compose (t3.small until 12 Dec 2026) | About ₹1,600/month with GST (EC2 + 20 GB disk + public IPv4), or ₹0 while AWS free-plan credits last |
+| API, admin, Postgres, Redis, nginx | One AWS EC2 t3.small (2 vCPU, 2 GB, Intel) in Mumbai, Docker Compose (a t3a.small 12–14 Dec 2026: cheaper but ~25% slower for the API) | About ₹2,300/month with GST (EC2 $16.35 + 20 GB disk $1.82 + public IPv4 $3.65), or ₹0 while AWS credits last |
 | Maps, place search, addresses | Google Maps Platform | ₹0 (inside the free monthly calls) |
 | Push notifications | Firebase Cloud Messaging | Free |
 | Live tracking, trip events | Socket.IO on our API | Free (no Google calls during a trip) |
@@ -33,7 +33,8 @@ Last updated: 13 Dec 2026 (the P-10 ETA change is live, §5). Earlier, 12 Dec 20
 Measured capacity of the t3a.small with nginx (load test, 14 Dec 2026): about 1,000 drivers online at once with
 2,000 riders' apps open is the edge (about 700 + 1,400 comfortably), 180 bookings a minute, roughly 8,000–12,000
 trips/day. The API's one core runs out first; a t3.small (Intel, about ₹650 a month more) does the same work in ~25%
-less CPU (see [using.tech.md §9b](tech-docs/using.tech.md#9b-aws-deployment-single-ec2-low-cost)).
+less CPU, so staging moved to one the same day, and "cars nearby" is now shared per hexagon (SD-2): both still to
+measure together (see [using.tech.md §9b](tech-docs/using.tech.md#9b-aws-deployment-single-ec2-low-cost)).
 
 ---
 
@@ -249,7 +250,7 @@ auto scaling, queues, CI/CD, monitoring, backups and the options for each choice
 
 | Stage | Trips/day | Infra | Maps | Monthly |
 |---|---|---|---|---|
-| **0: pilot** | under 100 | t3a.small as it is | Google, inside the free tier | ~₹2k |
+| **0: pilot** | under 100 | t3.small as it is | Google, inside the free tier | ~₹2k |
 | **1: launch** | 100–300 | Same server, plus a domain, nightly `pg_dump` to S3, an SMS provider | **B** (P-10 change); start OSRM shadow mode around 200/day | ₹2–4k |
 | **2: growth** | 300–1,000 | t3.medium or t3.large (the Elastic IP moves over) with OSRM | **C** | ₹4–19k |
 | **3: scale** | 1,000–5,000 | Two zones: ALB + WAF; ECS services api, realtime, worker and admin, each scaling on its own signal (min 2); RDS Postgres Multi-AZ; ElastiCache; Socket.IO Redis adapter (needed before a second API process); BullMQ + outbox; OSRM on its own instance; backups copied to Hyderabad | C, with our own places table growing | ₹40k–1.75 L |
