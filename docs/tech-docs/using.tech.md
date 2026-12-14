@@ -3261,6 +3261,23 @@ for a review number `POST /v1/auth/otp` 200 (no SMS sent), `DEV_OTP_CODE` 401, `
 both API names, `GET /v1/app-config` 200, admin `/login` 200 (admins sign in by email and password, unaffected), no
 codes and no errors in the logs. One rider had signed up by SMS after the morning's SMS-only change, so sends work.
 
+**Changed 14 Dec 2026:** HTTPS by nginx + certbot in place of Caddy (`8fd51d5`, then `7a3acbc`: large responses
+stream instead of going to a temp file), at the owner's request; API and admin unchanged at `52f83df`. Side by side
+on the laptop (2,000 idle TLS websockets each, same upstream) nginx held ~68 KB a socket, Caddy ~170 KB (SD-34). On the
+server: backup `/opt/tamiltaxi/backups/20261214-nginx` (compose files, Caddyfile, `.env`; files 600); the new
+`docker-compose.yml` and `nginx/` copied up, images `nginx:1.30-alpine` and `certbot/certbot:v5.11.0` pulled, the
+config tested with `nginx -t` against throwaway certificates. Then Caddy stopped, certificates `api`
+(`api.tamiltaxi.co.in`, `api.65-0-233-253.sslip.io`) and `admin` (both admin names) issued with `certbot certonly
+--standalone` (no email; valid to 14 Mar 2027), `up -d --no-build nginx certbot`: 38 s without HTTPS. Caddy's
+container is stopped, not removed, with its `caddy_data` volume. Rollback: `docker stop tamiltaxi-nginx-1
+tamiltaxi-certbot-1 && docker start tamiltaxi-caddy-1`, then put the backup's `docker-compose.yml` back; remove the
+Caddy container and volumes after a quiet week. SSH allowed from this laptop's IP, then removed (only 80 and 443
+open). Checked: `/health` 200 over HTTP/2 and `GET /v1/app-config` 200 on both API names, the Socket.IO handshake by
+polling and by websocket, admin `/login` 200 and `/live` 307 on both admin names, `http://` → 301 to HTTPS, the
+certificates from Let's Encrypt with both names each, nginx seeing riders' own public addresses (the per-IP limits
+work), `certbot renew --webroot --dry-run` "all simulated renewals succeeded" through nginx, nginx at 18 MB (Caddy
+22 MB), riders' requests flowing, no errors in the API log.
+
 - **Slow upload (mobile data, ~100 KB/s):** when no `package.json`, `package-lock.json`, Dockerfile or migration changed
   since the deployed build, ship only the build outputs (~3 MB instead of ~450 MB): copy `apps/api/dist`,
   `apps/api/prisma` and `apps/api/src/generated` out of the new API image and `/app/apps/admin` out of the new admin

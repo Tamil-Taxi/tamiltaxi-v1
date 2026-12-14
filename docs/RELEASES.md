@@ -467,7 +467,17 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `52f83df` (API and admin; login codes by SMS only, and only the code sent signs in).
+Staging runs `52f83df` (API and admin; login codes by SMS only, and only the code sent signs in; HTTPS by nginx).
+
+### 14 Dec 2026 · HTTPS by nginx instead of Caddy
+
+Release: `staging-2026-12-14.1` at `7a3acbc`
+
+- **Room for more open apps:** the server's HTTPS front door is now nginx (certificates from Let's Encrypt, renewed by
+  certbot) instead of Caddy. It holds about 2.5× less memory per open app connection, the first limit of one server.
+  Same addresses and certificates' names; nothing changes in the apps.
+
+Backup, rollback and checks: [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 13 Dec 2026 (tenth) · setting: only the code sent signs in
 
