@@ -33,7 +33,20 @@ pre-releases on GitHub.
 
 ## Tamil Taxi (rider) · `com.tamiltaxi.passenger`
 
-### Next release: 0.1.6 (code 7)
+### Next release: 0.1.7 (code 8)
+
+Nothing yet.
+
+### 0.1.6 (code 7) · 14 Dec 2026
+
+Release: `passenger-v0.1.6+7` at `27904ed`
+
+- **Track:** Production (India). **Status:** built 14 Dec 2026, to upload to Production. Bundle
+  `dist/tamiltaxi-passenger-0.1.6-7.aab` (upload key, 65.0 MB). No new permissions or plugins; Data safety unchanged.
+- **Built from** `27904ed`.
+- **Release notes:** "A new floating tab bar for Ride, Parcel, Activity and Account. Every map with a route shows
+  the same clear pickup and drop pins, and Choose a ride now shows the drivers around you even when none of the type
+  you picked is near. The app also stays connected only while you book or ride, which saves battery and data."
 
 - **Floating tab bar:** Ride, Parcel, Activity and Account sit in a white rounded bar lifted off the bottom edge
   (16 dp from the sides, 12 dp above the gesture bar), with the active tab in a coral tint and labels on every tab.
