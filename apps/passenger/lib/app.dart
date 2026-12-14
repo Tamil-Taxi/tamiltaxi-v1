@@ -31,6 +31,7 @@ class _TtPassengerAppState extends ConsumerState<TtPassengerApp> {
   late final GoRouter _router = widget.router ?? createPassengerRouter();
   StreamSubscription<void>? _unauthorized;
   StreamSubscription<PushData>? _pushTaps;
+  StreamSubscription<PushData>? _tripPushes;
   StreamSubscription<SafetyCheck>? _safetyChecks;
   StreamSubscription<Map<String, dynamic>>? _tripUpdates;
   AppLifecycleListener? _lifecycle;
@@ -52,13 +53,12 @@ class _TtPassengerAppState extends ConsumerState<TtPassengerApp> {
         resetSignedInState(ref);
         ref.read(appNoticeProvider.notifier).show('Please sign in again', goTo: Routes.login);
       });
-      // "Is everything OK?" while the app is open (socket), over whatever screen is up.
+      // "Is everything OK?" during a trip (socket), over whatever screen is up; otherwise it comes as a push.
       _safetyChecks = ref.read(liveSafetyProvider).checks().listen((c) => _showSafetyCheck(c, openTrip: false));
-      // Trips the app isn't following (one booked for later starting its search, a driver accepting it) arrive on
-      // the rider's own room: follow them. The socket stays up while signed in for that.
+      // The socket is up only while a trip is followed (`onlyDuringTrips`): riders on Home hold no connection. Another
+      // trip's update on the rider's room meanwhile is followed; with the socket down, its push is ([_onTripPush]).
       _tripUpdates = ref.read(realtimeProvider).on('trip.updated').listen(_onTripUpdated);
       _session = ref.read(apiClientProvider).session..tokenChanges.addListener(_connect);
-      _connect();
       _lifecycle = AppLifecycleListener(onResume: _onResume);
       final push = ref.read(pushProvider);
       if (push != null) {
@@ -66,6 +66,7 @@ class _TtPassengerAppState extends ConsumerState<TtPassengerApp> {
         // still shows.
         push.suppress = (data) => data['type'] == 'trip' && followedTripRoute(ref, data['tripId'] ?? '') != null;
         _pushTaps = push.taps.listen(_onPushTap);
+        _tripPushes = push.received.where((d) => d['type'] == 'trip').listen(_onTripPush);
         WidgetsBinding.instance.addPostFrameCallback((_) {
           final launch = push.takeLaunchTap();
           if (launch != null) _onPushTap(launch);
@@ -74,9 +75,10 @@ class _TtPassengerAppState extends ConsumerState<TtPassengerApp> {
     }
   }
 
-  /// Signed in: keep the socket up (the rider's room carries trips booked for later and their driver).
+  /// While a trip is followed: (re)connect, with the new token after a sign-in or straight away after a resume.
   void _connect() {
-    if (ref.read(authRepositoryProvider).isLoggedIn) ref.read(realtimeProvider).connect();
+    final realtime = ref.read(realtimeProvider);
+    if (ref.read(authRepositoryProvider).isLoggedIn && realtime.hasTrips) realtime.connect();
   }
 
   /// A trip update on the rider's room. One no flow follows, now searching or with a driver, is followed and opened
@@ -89,6 +91,18 @@ class _TtPassengerAppState extends ConsumerState<TtPassengerApp> {
     if (!kOngoingStatuses.contains(json['status'])) return;
     final route = followTrip(ref, LiveTripUpdate.fromJson(json));
     if (route != null && !isSosOpen(_router)) _router.go(route);
+  }
+
+  /// A trip push while the app is open (no socket on Home): a trip booked for later that got its driver opens, as
+  /// [_onTripUpdated] would; the Upcoming list reloads.
+  Future<void> _onTripPush(PushData data) async {
+    final id = data['tripId'];
+    if (id == null || !mounted) return;
+    ref.invalidate(upcomingTripsProvider);
+    if (followedTripRoute(ref, id) != null || isBusyWithTrip(ref)) return;
+    if (!kOngoingStatuses.contains(data['status'])) return;
+    final route = await restoreActiveTrip(ref);
+    if (mounted && route != null && !isSosOpen(_router)) _router.go(route);
   }
 
   /// Back in the app: a trip that started (or got a driver) meanwhile opens; the Upcoming list reloads.
@@ -165,6 +179,7 @@ class _TtPassengerAppState extends ConsumerState<TtPassengerApp> {
     _safetyChecks?.cancel();
     _unauthorized?.cancel();
     _pushTaps?.cancel();
+    _tripPushes?.cancel();
     super.dispose();
   }
 

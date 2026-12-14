@@ -123,26 +123,38 @@ class LiveTrips {
     ShiftingDetails? shifting,
     DateTime? slot,
   }) async {
+    // Up before the trip exists, so its first status change isn't missed.
     realtime.connect();
-    final res = _map(await api.post('/trips', {
-      'kind': kind == TripKind.parcel ? 'PARCEL' : 'RIDE',
-      'vehicleKind': enumToApi(vehicle),
-      'pickup': pointJson(pickup),
-      if (mode?.mode != RideMode.rental) 'drop': pointJson(drop),
-      if (mode != null && mode.mode != RideMode.local) ...mode.toJson(),
-      // Only a server that sends landmarks gets one back (older servers reject unknown fields).
-      if (pickup.landmark != null) 'pickupLandmark': pickup.landmark!.length > 120 ? pickup.landmark!.substring(0, 120) : pickup.landmark,
-      'paymentMode': enumToApi(paymentMode),
-      if (parcel != null) 'parcel': parcelToJson(parcel),
-      if (parcel != null) 'payer': enumToApi(parcel.payer),
-      if (womenDriver.isOn) 'womenDriver': enumToApi(womenDriver),
-      if (rider != null) 'rider': {'name': rider.name.trim(), 'phone': apiPhone(rider.phone), 'isWoman': rider.isWoman},
-      // House shifting: its details and items, for a slot (the server picks LOCAL / OUTSTATION from `between`).
-      if (shifting != null) 'shifting': shifting.toJson(),
-      if (shifting != null && slot != null) 'scheduledAt': slot.toUtc().toIso8601String(),
-    }));
+    final Map<String, dynamic> res;
+    try {
+      res = _map(await api.post('/trips', {
+        'kind': kind == TripKind.parcel ? 'PARCEL' : 'RIDE',
+        'vehicleKind': enumToApi(vehicle),
+        'pickup': pointJson(pickup),
+        if (mode?.mode != RideMode.rental) 'drop': pointJson(drop),
+        if (mode != null && mode.mode != RideMode.local) ...mode.toJson(),
+        // Only a server that sends landmarks gets one back (older servers reject unknown fields).
+        if (pickup.landmark != null) 'pickupLandmark': pickup.landmark!.length > 120 ? pickup.landmark!.substring(0, 120) : pickup.landmark,
+        'paymentMode': enumToApi(paymentMode),
+        if (parcel != null) 'parcel': parcelToJson(parcel),
+        if (parcel != null) 'payer': enumToApi(parcel.payer),
+        if (womenDriver.isOn) 'womenDriver': enumToApi(womenDriver),
+        if (rider != null) 'rider': {'name': rider.name.trim(), 'phone': apiPhone(rider.phone), 'isWoman': rider.isWoman},
+        // House shifting: its details and items, for a slot (the server picks LOCAL / OUTSTATION from `between`).
+        if (shifting != null) 'shifting': shifting.toJson(),
+        if (shifting != null && slot != null) 'scheduledAt': slot.toUtc().toIso8601String(),
+      }));
+    } catch (_) {
+      realtime.releaseIfIdle();
+      rethrow;
+    }
     final update = _update(res);
-    unawaited(realtime.joinTrip(update.trip.id));
+    // A trip for later isn't followed until its search starts (its push or the next app start opens it).
+    if (update.status == 'SCHEDULED') {
+      realtime.releaseIfIdle();
+    } else {
+      unawaited(realtime.joinTrip(update.trip.id));
+    }
     return update;
   }
 
@@ -184,13 +196,12 @@ class LiveTrips {
 
   Future<LiveTripUpdate> poll(String tripId) async => _update(_map(await api.get('/trips/$tripId')));
 
-  /// The passenger's unfinished trip (restores the ride after an app restart), or null.
+  /// The passenger's unfinished trip (restores the ride after an app restart), or null. Following it ([locations])
+  /// joins its room.
   Future<LiveTripUpdate?> active() async {
     final res = await api.get('/trips/active');
     if (res == null) return null;
-    final update = _update(_map(res));
-    unawaited(realtime.joinTrip(update.trip.id));
-    return update;
+    return _update(_map(res));
   }
 
   /// Cancels with a reason [code] (S-03) and an optional [note].

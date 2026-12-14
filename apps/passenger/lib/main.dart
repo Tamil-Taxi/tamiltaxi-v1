@@ -23,7 +23,16 @@ Future<void> main() async {
     final push = await TtPush.create(api, app: PushApp.passenger);
     // A 4xx (429 above all) is shown, never retried in a loop; network trouble is retried with backoff.
     runApp(ProviderScope(
-      overrides: [...liveApiOverrides(api, push: push), installedAppProvider.overrideWithValue(installed)],
+      overrides: [
+        ...liveApiOverrides(api, push: push),
+        installedAppProvider.overrideWithValue(installed),
+        // The socket only while a trip is followed: riders on Home hold no connection on the server.
+        realtimeProvider.overrideWith((ref) {
+          final client = RealtimeClient(api, onlyDuringTrips: true);
+          ref.onDispose(client.dispose);
+          return client;
+        }),
+      ],
       retry: apiRetry,
       child: const TtPassengerApp(),
     ));

@@ -18,9 +18,14 @@ class RealtimeEvent {
 /// Rooms are joined server-side from the token (`user:<id>`, `driver:<id>`); trip rooms are joined with [joinTrip]
 /// and re-joined after every reconnect. Driver GPS goes up with [sendLocation] (no HTTP call per fix).
 class RealtimeClient {
-  RealtimeClient(this._api);
+  RealtimeClient(this._api, {this.onlyDuringTrips = false});
 
   final ApiClient _api;
+
+  /// Rider app: the socket is up only while a trip is followed ([joinTrip] connects, leaving the last trip
+  /// disconnects), so a rider on Home holds no connection on the server (each open socket costs it memory). The
+  /// driver app keeps it up while signed in (requests and GPS).
+  final bool onlyDuringTrips;
   io.Socket? _socket;
   String? _token;
   final _events = StreamController<RealtimeEvent>.broadcast();
@@ -79,6 +84,7 @@ class RealtimeClient {
   /// Joins a trip's room (live location, chat, status for both sides). True when the server accepted.
   Future<bool> joinTrip(String tripId) {
     _trips.add(tripId);
+    if (onlyDuringTrips) connect();
     final socket = _socket;
     if (socket == null || !socket.connected) return Future.value(false);
     final done = Completer<bool>();
@@ -88,7 +94,18 @@ class RealtimeClient {
     return done.future.timeout(const Duration(seconds: 5), onTimeout: () => false);
   }
 
-  void leaveTrip(String tripId) => _trips.remove(tripId);
+  void leaveTrip(String tripId) {
+    _trips.remove(tripId);
+    releaseIfIdle();
+  }
+
+  /// True while a trip room is joined.
+  bool get hasTrips => _trips.isNotEmpty;
+
+  /// [onlyDuringTrips]: disconnects when no trip is followed (e.g. a booking failed or is for later).
+  void releaseIfIdle() {
+    if (onlyDuringTrips && _trips.isEmpty) disconnect();
+  }
 
   /// Driver GPS fix ([DriverFix.toJson]): updates the dispatch index and streams to the passenger of the active trip.
   void sendLocation(Map<String, Object> fix) => _socket?.emit('driver:location', fix);

@@ -38,7 +38,8 @@ const _channels = [
 ///   account's pushes stop (the API drops dead tokens).
 /// - In the background Android shows notifications itself (they carry a channel id). In the foreground they are
 ///   shown locally unless [suppress] says the app already shows that event on screen.
-/// - Taps (from the tray, a cold start or a foreground notification) arrive on [taps].
+/// - Taps (from the tray, a cold start or a foreground notification) arrive on [taps]; pushes that arrive while
+///   the app is open also on [received].
 ///
 /// Needs `google-services.json` in `android/app` (without it [create] returns null and the apps run without push)
 /// and a white-on-transparent `@drawable/ic_notification` status-bar icon.
@@ -50,6 +51,7 @@ class TtPush {
   final FirebaseMessaging _fcm = FirebaseMessaging.instance;
   final FlutterLocalNotificationsPlugin _local = FlutterLocalNotificationsPlugin();
   final _taps = StreamController<PushData>.broadcast();
+  final _received = StreamController<PushData>.broadcast();
   final List<StreamSubscription<Object?>> _subs = [];
   PushData? _launch;
 
@@ -57,6 +59,9 @@ class TtPush {
   bool Function(PushData data)? suppress;
 
   Stream<PushData> get taps => _taps.stream;
+
+  /// Data of every push that arrives while the app is open (shown or [suppress]ed).
+  Stream<PushData> get received => _received.stream;
 
   /// The notification that opened the app from a cold start (read once, after the first screen is up).
   PushData? takeLaunchTap() {
@@ -149,6 +154,7 @@ class TtPush {
 
   void _onForeground(RemoteMessage m) {
     final data = _dataOf(m);
+    if (data.isNotEmpty) _received.add(data);
     final n = m.notification;
     if (n == null || (suppress?.call(data) ?? false)) return;
     final channel = _channels.firstWhere((c) => c.id == data['channel'], orElse: () => _channels[1]);
@@ -185,5 +191,6 @@ class TtPush {
       unawaited(s.cancel());
     }
     _taps.close();
+    _received.close();
   }
 }

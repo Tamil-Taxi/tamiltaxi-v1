@@ -45,6 +45,10 @@ pre-releases on GitHub.
   (PP-06), Outstation (P-35), the driver on the way (P-13, PP-08), the trip and parcel in progress (P-16, PP-09),
   Share trip (P-18) and Trip details (P-22). Outstation's route also keeps drawing itself like P-10's. On P-13 the
   "3 min" bubble sits above the pin; on PP-08, once the driver is at the pickup, the vehicle alone marks it.
+- **Live connection only during a trip:** the app holds its live connection to the server only from booking to the
+  rating, not all the time it is open, so riders on Home use no server memory (more riders and drivers fit on one
+  server) and less battery and data. A trip booked for later that gets its driver while the app is open still opens
+  by itself, from its notification; safety checks outside a trip come as notifications.
 
 ### 0.1.5 (code 6) · 13 Dec 2026
 

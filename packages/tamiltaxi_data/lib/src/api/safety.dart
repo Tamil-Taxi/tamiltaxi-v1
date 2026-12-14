@@ -69,11 +69,11 @@ class LiveSafety {
   final ApiClient api;
   final RealtimeClient? realtime;
 
-  /// Checks pushed on the socket while the app is open (`safety.check` on the passenger's room).
+  /// Checks pushed on the socket while it is up (`safety.check` on the passenger's room; the rider app's socket is
+  /// up during a trip). A check also comes as a push.
   Stream<SafetyCheck> checks() {
     final rt = realtime;
     if (rt == null) return const Stream.empty();
-    rt.connect();
     return rt.on('safety.check').map(SafetyCheck.fromJson);
   }
 
