@@ -13,6 +13,8 @@ Results and what they mean: [docs/tech-docs/using.tech.md §9b](../../docs/tech-
   rider's OTP, drives to the drop and completes.
 - **Rider app:** a Socket.IO connection, nearby vehicles every 15 s on Home; to book: quote, book, join the trip room,
   alternatives every 10 s while searching, live locations on the trip, a rating at the end.
+  `--rider-socket trip` simulates rider 0.1.6 and later: no socket on Home, one from booking to the trip's end.
+  `--rider-own-connection` gives each rider its own HTTPS connection, as a phone has (the default shares a pool).
 
 A plan (`plans/*.json`) is a list of steps: drivers online, riders with the app open, bookings a minute. Each step
 ramps up, settles, then measures. A step passes when HTTP p95 ≤ 500 ms, p99 ≤ 1.5 s, errors (5xx, timeouts,
@@ -39,8 +41,8 @@ network) ≤ 1%, GPS driver → rider p95 ≤ 1 s, ≥ 95% of bookings get a dri
    Encrypt: put self-signed certificates in the `letsencrypt` volume as `live/api/` and `live/admin/`
    (`fullchain.pem`, `privkey.pem`; `openssl req -x509 -newkey rsa:2048 -nodes -subj /CN=api.lt.test …`) and start
    only `nginx`, not `certbot`. nginx routes by the first label, so the host must start with `api.` (`api.lt.test`).
-   A random `JWT_SECRET` and no Google Maps key (no paid calls: the API falls back to local data). `stats.sh` prints `docker stats`, `free -m` and the API's restart
-   count; the runner samples it every 5 s.
+   A random `JWT_SECRET` and no Google Maps key (no paid calls: the API falls back to local data). `stats.sh` (copy
+   it to the target) prints `docker stats`, `free -m`, the API's restarts and the load; the runner samples it every 5 s.
 4. **Accounts:** copy `seed.ts` into the API container and run it (see its header); it writes the tokens file.
 5. **Generator:** `npm install` here, add `<target private IP> api.lt.test` to `/etc/hosts`, then
    `node run.mjs --api https://api.lt.test --plan plans/smoke.json --users lt-users.json --stats "ssh … sh stats.sh"`,

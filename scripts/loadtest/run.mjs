@@ -57,7 +57,7 @@ function pct(h, p) {
 async function workerMain() {
   const { io } = await import('socket.io-client');
   const { Agent, request } = await import('undici');
-  const { api, drivers: myDrivers, riders: myRiders, driverIndex: indexEntries, lastEmitBuffer, timing } = workerData;
+  const { api, drivers: myDrivers, riders: myRiders, driverIndex: indexEntries, lastEmitBuffer, timing, riderMode } = workerData;
   const lastEmit = new Float64Array(lastEmitBuffer);
   const driverIndex = new Map(indexEntries);
   // The throwaway server's nginx uses a self-signed certificate, so certificates aren't checked.
@@ -90,12 +90,12 @@ async function workerMain() {
   };
   const ok = (s) => s >= 200 && s < 300;
 
-  async function http(method, path, token, body, key) {
+  async function http(method, path, token, body, key, dispatcher = agent) {
     const t0 = performance.now();
     try {
       const res = await request(api + path, {
         method,
-        dispatcher: agent,
+        dispatcher,
         headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': 'application/json' } : {}) },
         body: body ? JSON.stringify(body) : undefined,
         headersTimeout: 10_000,
@@ -154,7 +154,8 @@ async function workerMain() {
         }
       });
       socket.on('disconnect', (reason) => {
-        if (!stopping) inc(`socket disconnect ${kind} ${reason}`);
+        // A rider closing its socket after a trip (riderMode.socket 'trip') is not a drop.
+        if (!stopping && reason !== 'io client disconnect') inc(`socket disconnect ${kind} ${reason}`);
       });
     });
   }
@@ -293,38 +294,54 @@ async function workerMain() {
       this.home = around(CENTER, 7);
       this.state = 'off';
       this.trip = null;
+      // A phone has its own HTTPS connection; the shared pool is the 12 Dec 2026 behaviour.
+      this.agent = riderMode.ownConnection
+        ? new Agent({ connections: 1, keepAliveTimeout: 65_000, pipelining: 1, connect: { rejectUnauthorized: false } })
+        : agent;
     }
     async start() {
       this.state = 'starting';
-      this.socket = await connect(this.token, 'rider');
-      this.socket.on('trip.updated', (t) => this.onUpdate(t));
-      this.socket.on('trip.no_drivers', (p) => this.onNoDrivers(p));
-      this.socket.on('trip.location', (p) => this.onLocation(p));
+      if (riderMode.socket === 'always') await this.openSocket();
       this.state = 'home';
       this.homeTimer = setTimeout(() => {
         this.nearby();
         this.homeTimer = setInterval(() => this.nearby(), 15_000);
       }, Math.random() * 15_000);
     }
+    // Rider app 0.1.6 (riderMode.socket 'trip'): the socket opens to book and closes when the trip ends.
+    async openSocket() {
+      this.socket = await connect(this.token, 'rider');
+      this.socket.on('trip.updated', (t) => this.onUpdate(t));
+      this.socket.on('trip.no_drivers', (p) => this.onNoDrivers(p));
+      this.socket.on('trip.location', (p) => this.onLocation(p));
+    }
+    releaseSocket() {
+      if (riderMode.socket !== 'trip' || !this.socket) return;
+      this.socket.close();
+      this.socket = null;
+    }
     stop() {
       clearTimeout(this.homeTimer);
       clearInterval(this.homeTimer);
       this.end();
       this.socket?.close();
+      if (this.agent !== agent) void this.agent.close();
     }
     nearby() {
       if (this.state !== 'home' || stopping) return;
-      void http('GET', `/v1/drivers/nearby?lat=${this.home.lat}&lng=${this.home.lng}`, this.token, null, 'GET /drivers/nearby');
+      void http('GET', `/v1/drivers/nearby?lat=${this.home.lat}&lng=${this.home.lng}`, this.token, null, 'GET /drivers/nearby', this.agent);
     }
     async book(kind) {
       this.state = 'booking';
+      if (!this.socket) await this.openSocket();
       const pickup = around(this.home, 0.3);
       const drop = dropFor(pickup);
-      await http('POST', '/v1/fares/quote', this.token, { pickup, drop }, 'POST /fares/quote');
-      const r = await http('POST', '/v1/trips', this.token, { kind: 'RIDE', vehicleKind: kind, pickup: { ...pickup, name: 'Load pickup' }, drop: { ...drop, name: 'Load drop' } }, 'POST /trips');
+      await http('POST', '/v1/fares/quote', this.token, { pickup, drop }, 'POST /fares/quote', this.agent);
+      const r = await http('POST', '/v1/trips', this.token, { kind: 'RIDE', vehicleKind: kind, pickup: { ...pickup, name: 'Load pickup' }, drop: { ...drop, name: 'Load drop' } }, 'POST /trips', this.agent);
       if (!ok(r.status) || !r.json?.id) {
         inc(`bookings refused ${r.status}`);
         this.state = 'home';
+        this.releaseSocket();
         return;
       }
       inc('bookings');
@@ -333,7 +350,7 @@ async function workerMain() {
       this.state = 'searching';
       this.socket.emit('trip:join', { tripId: this.trip.id });
       this.alt = setInterval(() => {
-        if (this.state === 'searching') void http('GET', `/v1/trips/${this.trip.id}/alternatives`, this.token, null, 'GET /trips/:id/alternatives');
+        if (this.state === 'searching') void http('GET', `/v1/trips/${this.trip.id}/alternatives`, this.token, null, 'GET /trips/:id/alternatives', this.agent);
       }, 10_000);
       this.giveUpTimer = setTimeout(() => this.giveUp(), timing.searchTimeoutSec * 1000);
     }
@@ -348,7 +365,7 @@ async function workerMain() {
         clearTimeout(this.giveUpTimer);
       } else if (t.status === 'COMPLETED') {
         inc('rides completed (rider)');
-        void http('POST', `/v1/trips/${t.id}/rate`, this.token, { rating: 5 }, 'POST /trips/:id/rate');
+        void http('POST', `/v1/trips/${t.id}/rate`, this.token, { rating: 5 }, 'POST /trips/:id/rate', this.agent);
         this.end();
       } else if (t.status === 'CANCELLED' || t.status === 'NO_DRIVERS') {
         inc(this.state === 'searching' ? 'bookings no driver' : 'rides cancelled');
@@ -374,7 +391,7 @@ async function workerMain() {
       inc('bookings timed out');
       const id = this.trip.id;
       this.end();
-      await http('POST', `/v1/trips/${id}/cancel`, this.token, {}, 'POST /trips/:id/cancel');
+      await http('POST', `/v1/trips/${id}/cancel`, this.token, {}, 'POST /trips/:id/cancel', this.agent);
     }
     end() {
       clearInterval(this.alt);
@@ -382,6 +399,7 @@ async function workerMain() {
       this.trip = null;
       this.driverIdx = null;
       if (this.state !== 'off') this.state = 'home';
+      this.releaseSocket();
     }
   }
 
@@ -472,8 +490,14 @@ async function main() {
       stats: { type: 'string', default: '' },
       out: { type: 'string', default: 'results.json' },
       'keep-going': { type: 'boolean', default: false },
+      // Rider app 0.1.6 and later: a socket only from booking to the trip's end (`trip`), not all the time (`always`).
+      'rider-socket': { type: 'string', default: 'always' },
+      // Each rider its own HTTPS connection (as a phone), instead of a shared pool.
+      'rider-own-connection': { type: 'boolean', default: false },
     },
   });
+  const riderMode = { socket: values['rider-socket'], ownConnection: values['rider-own-connection'] };
+  if (!['always', 'trip'].includes(riderMode.socket)) throw new Error('--rider-socket is always or trip');
   if (!values.api || !values.plan) throw new Error('Usage: node run.mjs --api http://host:3000 --plan plans/x.json [--users lt-users.json] [--stats "cmd"] [--out results.json]');
   const plan = JSON.parse(readFileSync(values.plan, 'utf8'));
   const users = JSON.parse(readFileSync(values.users, 'utf8'));
@@ -503,6 +527,7 @@ async function main() {
         driverIndex,
         lastEmitBuffer,
         timing,
+        riderMode,
       },
     });
     worker.on('error', (e) => console.error(`worker ${w}:`, e));
@@ -520,7 +545,7 @@ async function main() {
       if (msg) worker.postMessage(msg);
     });
   await Promise.all(workers.map((w) => ask(w, null, 'ready')));
-  console.log(`${W} workers ready: ${drivers.length} drivers, ${users.riders.length} riders available`);
+  console.log(`${W} workers ready: ${drivers.length} drivers, ${users.riders.length} riders available; rider socket ${riderMode.socket}, ${riderMode.ownConnection ? 'own HTTPS connection each' : 'shared HTTPS pool'}`);
 
   // Server stats (docker stats + free), sampled every 5 s by the --stats command.
   let statSamples = [];
@@ -598,7 +623,7 @@ async function main() {
     results.push(summarize({ step, riders, bookingsPerMin, secs, hist, count, state, statSamples: [...statSamples], generatorCpu }));
     const r = results.at(-1);
     printStep(r);
-    writeFileSync(values.out, JSON.stringify({ slo: SLO, timing, plan, results }, null, 1));
+    writeFileSync(values.out, JSON.stringify({ slo: SLO, timing, plan, riderMode, results }, null, 1));
     if (!r.pass && !values['keep-going']) {
       console.log('\n■ Step failed: stopping (use --keep-going to run every step).');
       break;
