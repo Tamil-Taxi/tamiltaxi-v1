@@ -484,13 +484,19 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `0822824` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs in; HTTPS
+Staging runs `2a4f2b1` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs in; HTTPS
 by nginx).
+
+### 15 Dec 2026 (second) · API and admin at `2a4f2b1`, Analytics shows growth
+
+Release: `staging-2026-12-15.2` at `2a4f2b1`
 
 - **Analytics shows growth (API + admin):** the page opens on **Today**, hour by hour, and the period can be
   Yesterday, the last 7, 30 or 90 days, this month, last month or picked dates. It leads with new riders and new
   drivers against the same time before (today against yesterday by this time) and how many use each app in all, with
   the growth. The Sign-ins list is gone.
+
+Backup, rollback images and checks: [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 15 Dec 2026 · API and admin at `0822824`, admin Analytics
 

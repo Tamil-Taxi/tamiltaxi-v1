@@ -3342,6 +3342,21 @@ admin `/login` 200 on both names and `/analytics`, `/analytics/sign-ins` 307 to 
 key in the running admin, users 124 → 125 and trips 53 → 54 from live use (41 drivers), no errors in the API log. No
 sign-in code was sent and no trips were booked.
 
+**Deployed 15 Dec 2026 (second):** API and admin at `2a4f2b1` (`0822824..2a4f2b1`): Analytics about growth, Today by
+default and by the hour, more periods and picked dates, new users per app with the users in all, no sign-ins list
+(`GET /v1/admin/analytics?from&to`; see "Analytics" in 6 and 6b). No migration, package, Dockerfile or compose change,
+and the admin's traced `node_modules` the same as the running image's: slim release `releases/2a4f2b1` (3.8 MB: the
+API's `dist` and the standalone admin, over the running images), the admin built with the redeploy commands below
+(Maps key and both Map IDs checked in the build and in the running admin). Backup
+`/opt/tamiltaxi/backups/20261215-2a4f2b1` (database dump, compose files, `nginx/`, `.env`; files 600); rollback images
+`tamiltaxi-api:rollback-20261215-0822824` and `tamiltaxi-admin:rollback-20261215-0822824` (tag back to `:local`, then
+`up -d --no-build api admin`). `DEPLOYED_REVISION` now `2a4f2b1 (api), 2a4f2b1 (admin)`. SSH allowed from this
+laptop's IP, then removed (only 80 and 443 open). Checked: both healthy within 18 s, `/health` 200 on both API names,
+`GET /v1/app-config` 200, `GET /v1/admin/analytics` (with and without dates) 401 without a token and
+`/v1/admin/analytics/sign-ins` 404, admin `/login` 200 on both names and `/analytics` 307 to sign-in, 125 users, 54
+trips, 41 drivers and 156 sign-ins before and after, no errors in the API log (nginx logged the admin's name
+unresolved once while it restarted). No sign-in code was sent and no trips were booked.
+
 - **Slow upload (mobile data, ~100 KB/s):** when no `package.json`, `package-lock.json`, Dockerfile or migration changed
   since the deployed build, ship only the build outputs (~3 MB instead of ~450 MB): copy `apps/api/dist`,
   `apps/api/prisma` and `apps/api/src/generated` out of the new API image and `/app/apps/admin` out of the new admin
