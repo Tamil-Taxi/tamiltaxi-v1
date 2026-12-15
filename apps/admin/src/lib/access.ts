@@ -16,6 +16,7 @@ const PAGE_NEEDS: readonly [prefix: string, needs: Permission | "owner"][] = [
   ["/trips", "trips.view"],
   ["/live", "trips.view"],
   ["/heatmap", "trips.view"],
+  ["/analytics", "analytics"],
   ["/cancellation-fees", "finance.view"],
   ["/drivers", "drivers.view"],
   ["/kyc", "drivers.view"],

@@ -1,5 +1,5 @@
 // Staff permissions, as the API has them (apps/api/src/core/auth/permissions.ts): a view and a change permission per
-// area (change includes view), plus CSV exports and deleting accounts. Owners need none; only owners manage the team.
+// area (change includes view), plus analytics, CSV exports and deleting accounts. Owners need none; only owners manage the team.
 
 export const PERMISSION_AREAS = [
   { key: "trips", label: "Trips", hint: "Trips, missed rides, live map, heatmap" },
@@ -15,6 +15,7 @@ export const PERMISSION_AREAS = [
 export type PermissionArea = (typeof PERMISSION_AREAS)[number]["key"];
 
 export const EXTRA_PERMISSIONS = [
+  { key: "analytics", label: "See analytics", hint: "Sign-ins (names and phone numbers), new people, trips over time" },
   { key: "exports", label: "Download CSV exports", hint: "Trips and drivers, with phone numbers" },
   { key: "accounts.delete", label: "Delete accounts", hint: "Wipes a person's details for good" },
 ] as const;

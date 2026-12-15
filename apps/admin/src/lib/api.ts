@@ -9,6 +9,8 @@ import type { SosHandoff, SosHandoffTo, SosPage, SosRecord } from "./safety";
 import { TOKEN_COOKIE, USER_COOKIE, getToken } from "./session";
 import type {
   ActivityEntry,
+  Analytics,
+  AppKind,
   AdminNote,
   AdminStats,
   AdminUser,
@@ -39,6 +41,7 @@ import type {
   HexStats,
   HexStatsSort,
   SettingsRecord,
+  SignInRow,
   Heatmap,
   HeatmapQuery,
   KycQueueItem,
@@ -434,6 +437,8 @@ export const adminApi = {
   updateRole: (id: string, data: Partial<StaffRoleInput>) => apiFetch<StaffRole>(`/admin/team/roles/${encodeURIComponent(id)}`, { method: "PATCH", body: data }),
   deleteRole: (id: string) => apiFetch<void>(`/admin/team/roles/${encodeURIComponent(id)}`, { method: "DELETE" }),
   cityStats: (id: string) => apiFetch<CityStats>(`/admin/cities/${encodeURIComponent(id)}/stats`),
+  analytics: (days: number) => apiFetch<Analytics>("/admin/analytics", { query: { days } }),
+  signIns: (q: { app: AppKind; days: number; page?: number; pageSize?: number }) => apiFetch<Paged<SignInRow>>("/admin/analytics/sign-ins", { query: q }),
   missed: (q: { from?: string; to?: string; page?: number; pageSize?: number } = {}) => apiFetch<MissedSummary>("/admin/missed", { query: q }),
   heatmap: (q: HeatmapQuery = {}) => apiFetch<Heatmap>("/admin/heatmap", { query: { ...q } }),
 };

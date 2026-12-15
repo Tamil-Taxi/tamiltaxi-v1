@@ -29,6 +29,8 @@ describe("activeNav", () => {
       "/": "Dashboard",
       "/live": "Live map",
       "/heatmap": "Heatmap",
+      "/analytics": "Analytics",
+      "/analytics/sign-ins": "Analytics",
       "/trips": "Trips",
       "/trips/abc": "Trips",
       "/cancellation-fees": "Trips",

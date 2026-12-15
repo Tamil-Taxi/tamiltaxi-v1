@@ -487,6 +487,12 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 Staging runs `482a40f` (API) and `52f83df` (admin) on a t3.small (login codes by SMS only, and only the code sent
 signs in; HTTPS by nginx).
 
+- **Analytics (API + admin):** a new Analytics page under Overview for the last 7, 30 or 90 days: rider and driver
+  sign-ins and new people per day, how far new riders and drivers get (from signing in to a completed trip), trips,
+  fares, active riders and drivers, and a day-by-day table. A Sign-ins tab lists who signed in to each app and when.
+  Staff need the new "See analytics" permission. Every sign-in is kept from this deploy on (migration
+  `20261215210000_sign_ins`, which also fills in each account's first and latest sign-in so far).
+
 ### 14 Dec 2026 (second) · API at `482a40f`, server on a t3.small
 
 Release: `staging-2026-12-14.2` at `482a40f`

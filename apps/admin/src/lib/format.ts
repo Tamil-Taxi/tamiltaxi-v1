@@ -89,6 +89,12 @@ export function formatDayLabel(isoDay: string): string {
   return dayFmt.format(new Date(`${isoDay}T00:00:00Z`));
 }
 
+/** A "YYYY-MM-DD" day: "25 Nov" (charts and tables over weeks). */
+export function formatDayMonth(isoDay: string): string {
+  const [, month, day] = isoDay.split("-").map(Number);
+  return `${day} ${MONTHS[month - 1]}`;
+}
+
 /** "+919000000001" → "+91 90000 00001". */
 export function formatPhone(phone: string | null | undefined): string {
   if (!phone) return "–";

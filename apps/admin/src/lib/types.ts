@@ -670,6 +670,79 @@ export interface AdminStats {
   readonly tripsLast7Days: { readonly date: string; readonly count: number }[];
 }
 
+/** Which app someone signed in to. */
+export type AppKind = "PASSENGER" | "DRIVER";
+
+/** A total, and the same total for the time before it (as many days, up to the same time of day). */
+export interface Compared {
+  readonly now: number;
+  readonly before: number;
+}
+
+export interface AppSignIns {
+  readonly total: Compared;
+  /** Their first sign-in to this app: new people. */
+  readonly first: Compared;
+  /** Different people who signed in. */
+  readonly people: number;
+}
+
+/** One IST day of GET /admin/analytics. */
+export interface AnalyticsDay {
+  readonly date: string;
+  readonly riderFirst: number;
+  readonly riderReturning: number;
+  readonly driverFirst: number;
+  readonly driverReturning: number;
+  readonly booked: number;
+  readonly completed: number;
+  readonly cancelled: number;
+  readonly missed: number;
+  readonly fares: number;
+  readonly activeRiders: number;
+  readonly activeDrivers: number;
+}
+
+/** GET /admin/analytics?days=7|30|90. */
+export interface Analytics {
+  readonly days: number;
+  readonly from: string;
+  readonly beforeFrom: string;
+  /** From here every sign-in is counted; earlier, only each person's first and latest. Null: none counted yet. */
+  readonly signInsCompleteFrom: string | null;
+  readonly signIns: { readonly rider: AppSignIns; readonly driver: AppSignIns };
+  readonly trips: {
+    readonly booked: Compared;
+    readonly completed: Compared;
+    readonly missed: Compared;
+    readonly fares: Compared;
+    /** Riders who booked. */
+    readonly activeRiders: Compared;
+    /** Drivers who completed a trip. */
+    readonly activeDrivers: Compared;
+  };
+  /** How far the people who first signed in in this time have got (deleted accounts left out). */
+  readonly riderSteps: { readonly signedIn: number; readonly named: number; readonly booked: number; readonly completed: number; readonly repeated: number };
+  readonly driverSteps: { readonly signedIn: number; readonly registered: number; readonly documents: number; readonly approved: number; readonly completed: number };
+  readonly daily: readonly AnalyticsDay[];
+}
+
+/** One sign-in in GET /admin/analytics/sign-ins. */
+export interface SignInRow {
+  readonly id: string;
+  readonly app: AppKind;
+  readonly at: string;
+  readonly isFirst: boolean;
+  readonly user: {
+    readonly id: string;
+    readonly name: string | null;
+    readonly phone: string;
+    readonly deletedAt: string | null;
+    readonly _count: { readonly trips: number };
+    readonly driver: { readonly id: string; readonly status: DriverStatus } | null;
+  };
+}
+
 /** Trips of a city or zone (GET /admin/cities/:id/stats): today, the last 7 days, wait for a driver, drivers online now. */
 export interface AreaStats {
   readonly bookedToday: number;
