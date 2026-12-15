@@ -1,35 +1,14 @@
-import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { IsOptional, Matches } from 'class-validator';
 
-import { AppKind } from '../../../generated/prisma/enums.js';
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Days an analytics page can cover, today (IST) included. */
-export const ANALYTICS_DAYS = [7, 30, 90] as const;
-
-/** GET /admin/analytics query: ?days=7|30|90 (default 30). */
+/** GET /admin/analytics query: ?from=2026-12-01&to=2026-12-15, IST dates, both days included (default today). */
 export class AnalyticsQueryDto {
   @IsOptional()
-  @Type(() => Number)
-  @IsIn(ANALYTICS_DAYS)
-  days?: number;
-}
-
-/** GET /admin/analytics/sign-ins query: ?app=PASSENGER|DRIVER (default PASSENGER) &days&page&pageSize. */
-export class SignInsQueryDto extends AnalyticsQueryDto {
-  @IsOptional()
-  @IsIn(Object.values(AppKind))
-  app?: AppKind;
+  @Matches(DATE)
+  from?: string;
 
   @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  pageSize?: number;
+  @Matches(DATE)
+  to?: string;
 }

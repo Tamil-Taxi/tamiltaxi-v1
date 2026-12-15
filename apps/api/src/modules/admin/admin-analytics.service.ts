@@ -1,14 +1,18 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { Prisma } from '../../generated/prisma/client.js';
-import { AppKind, type DriverStatus } from '../../generated/prisma/enums.js';
+import { AppKind } from '../../generated/prisma/enums.js';
 import { istDateOf, istDayStart } from '../automations/reminders.js';
 import { UPLOAD_DOCS } from '../kyc/driver-approval.js';
 import { MISSED_SQL } from './admin-missed.service.js';
-import type { Paged } from './admin.types.js';
 
 const DAY_MS = 86_400_000;
+const HOUR_MS = 3_600_000;
+const IST_MS = 19_800_000;
+
+/** The longest period: a year, leap day included. */
+export const MAX_PERIOD_DAYS = 366;
 
 /** A total and the same total for the time before it (as many days, up to the same time of day). */
 export interface Compared {
@@ -16,22 +20,21 @@ export interface Compared {
   readonly before: number;
 }
 
-/** Sign-ins to one app. */
-export interface AppSignIns {
-  readonly total: Compared;
-  /** Their first sign-in to this app: new people. */
-  readonly first: Compared;
-  /** Different people who signed in. */
-  readonly people: number;
+/** One app's users: people who have signed in to it, deleted accounts left out. */
+export interface AppGrowth {
+  /** First signed in to the app in the period. */
+  readonly new: Compared;
+  /** Users when the period ends (now, for a period up to today). */
+  readonly total: number;
+  /** Users when it started. */
+  readonly totalAtStart: number;
 }
 
-/** One IST day. */
-export interface AnalyticsDay {
-  readonly date: string;
-  readonly riderFirst: number;
-  readonly riderReturning: number;
-  readonly driverFirst: number;
-  readonly driverReturning: number;
+/** One hour (a one-day period) or one IST day. */
+export interface AnalyticsBucket {
+  readonly start: string;
+  readonly newRiders: number;
+  readonly newDrivers: number;
   readonly booked: number;
   readonly completed: number;
   /** Cancelled, apart from the missed ones. */
@@ -44,14 +47,18 @@ export interface AnalyticsDay {
 }
 
 export interface Analytics {
-  readonly days: number;
   /** Midnight IST of the first day. */
   readonly from: string;
-  /** Where the time compared with starts. */
+  /** Where the period ends: midnight after its last day, or now. */
+  readonly to: string;
+  /** Days in the period. */
+  readonly days: number;
+  /** One day goes by the hour, longer periods by the day. */
+  readonly unit: 'hour' | 'day';
+  /** The time compared with: as many days before, up to the same time of day. */
   readonly beforeFrom: string;
-  /** From here every sign-in is counted; earlier, only each person's first and latest. Null: none counted yet. */
-  readonly signInsCompleteFrom: string | null;
-  readonly signIns: { readonly rider: AppSignIns; readonly driver: AppSignIns };
+  readonly beforeTo: string;
+  readonly users: { readonly rider: AppGrowth; readonly driver: AppGrowth };
   readonly trips: {
     readonly booked: Compared;
     readonly completed: Compared;
@@ -63,30 +70,20 @@ export interface Analytics {
     /** Drivers who completed a trip. */
     readonly activeDrivers: Compared;
   };
-  /** How far the people who first signed in to the rider app in this time have got; each step is part of the one before. */
+  /** How far the people who first signed in to the rider app in the period have got; each step is part of the one before. */
   readonly riderSteps: { readonly signedIn: number; readonly named: number; readonly booked: number; readonly completed: number; readonly repeated: number };
   /** The same for the driver app. */
   readonly driverSteps: { readonly signedIn: number; readonly registered: number; readonly documents: number; readonly approved: number; readonly completed: number };
-  /** Oldest first, every day of the period. */
-  readonly daily: AnalyticsDay[];
+  /** Oldest first, every hour or day of the period so far. */
+  readonly buckets: AnalyticsBucket[];
 }
 
-/** One sign-in in the list. */
-export interface SignInRow {
-  readonly id: string;
-  readonly app: AppKind;
-  readonly at: Date;
-  /** Their first to this app. */
-  readonly isFirst: boolean;
-  readonly user: {
-    readonly id: string;
-    readonly name: string | null;
-    readonly phone: string;
-    readonly deletedAt: Date | null;
-    /** Trips booked as a rider. */
-    readonly _count: { readonly trips: number };
-    readonly driver: { readonly id: string; readonly status: DriverStatus } | null;
-  };
+/** A period as instants: [start, end). */
+export interface Period {
+  readonly start: Date;
+  readonly end: Date;
+  readonly days: number;
+  readonly unit: 'hour' | 'day';
 }
 
 type Count = bigint | number | null;
@@ -97,68 +94,105 @@ const n = (v: Count | undefined): number => Number(v ?? 0);
 const DONE_SQL = Prisma.sql`status IN ('COMPLETED', 'DELIVERED')`;
 /** No earlier sign-in to the same app: theirs is the first. */
 const IS_FIRST_SQL = Prisma.sql`NOT EXISTS (SELECT 1 FROM "SignIn" e WHERE e."userId" = s."userId" AND e.app = s.app AND e.at < s.at)`;
-/** The IST date ("2026-12-15") of a UTC timestamp column. */
-const istDate = (column: Prisma.Sql): Prisma.Sql => Prisma.sql`to_char(${column} AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD')`;
 
-/** Analytics over the last days: sign-ins to both apps, how far new people get, and trips. */
+/**
+ * [from]–[to] (IST dates like 2026-12-15, both days included; default today) as instants, ending at [now] at the
+ * latest. 400 for a date that isn't one, from after to, a start in the future or more than a year.
+ */
+export function periodOf(from: string | undefined, to: string | undefined, now: Date): Period {
+  const first = istMidnight(from ?? to ?? istDateOf(now));
+  const last = istMidnight(to ?? istDateOf(now));
+  if (!first || !last) throw new BadRequestException('from and to are dates like 2026-12-15');
+  if (first.getTime() > last.getTime()) throw new BadRequestException('from is after to');
+  if (first.getTime() > now.getTime()) throw new BadRequestException('from is in the future');
+  const lastDay = Math.min(last.getTime(), istDayStart(now).getTime());
+  const days = Math.round((lastDay - first.getTime()) / DAY_MS) + 1;
+  if (days > MAX_PERIOD_DAYS) throw new BadRequestException(`A period is at most ${MAX_PERIOD_DAYS} days`);
+  return { start: first, end: new Date(Math.min(lastDay + DAY_MS, now.getTime())), days, unit: days === 1 ? 'hour' : 'day' };
+}
+
+/** Midnight IST of a date like 2026-12-15; null when it isn't a real day. */
+function istMidnight(date: string): Date | null {
+  const at = new Date(`${date}T00:00:00+05:30`);
+  return Number.isNaN(at.getTime()) || istDateOf(at) !== date ? null : at;
+}
+
+/** The IST hour ("2026-12-15 09") or day ("2026-12-15") of an instant, as bucketSql() writes it. */
+function bucketOf(at: Date, unit: Period['unit']): string {
+  return new Date(at.getTime() + IST_MS).toISOString().slice(0, unit === 'hour' ? 13 : 10).replace('T', ' ');
+}
+
+/** The same for a UTC timestamp column. */
+function bucketSql(column: Prisma.Sql, unit: Period['unit']): Prisma.Sql {
+  return Prisma.sql`to_char(${column} AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Kolkata', ${unit === 'hour' ? 'YYYY-MM-DD HH24' : 'YYYY-MM-DD'})`;
+}
+
+/** Each person's first sign-in to each app before [end], deleted accounts left out. */
+function firstsSql(end: Date): Prisma.Sql {
+  return Prisma.sql`SELECT s.app, MIN(s.at) AS at FROM "SignIn" s JOIN "User" u ON u.id = s."userId" AND u."deletedAt" IS NULL
+    WHERE s.at < ${end} GROUP BY s.app, s."userId"`;
+}
+
+/** Analytics over a period: how many new people the apps got, how far they get, and trips. */
 @Injectable()
 export class AdminAnalyticsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async overview(days: number, now = new Date()): Promise<Analytics> {
-    const from = periodStart(days, now);
-    // The time before it, as long as this one so far: today's unfinished day is compared with an unfinished day.
-    const beforeFrom = new Date(from.getTime() - days * DAY_MS);
-    const beforeTo = new Date(now.getTime() - days * DAY_MS);
-    const [signInDays, signInTotals, tripDays, tripTotals, riderSteps, driverSteps, complete] = await Promise.all([
-      this.prisma.$queryRaw<({ app: AppKind; date: string } & Counts<'total' | 'first'>)[]>`
-        SELECT s.app::text AS app, ${istDate(Prisma.sql`s.at`)} AS date, COUNT(*) AS total, COUNT(*) FILTER (WHERE ${IS_FIRST_SQL}) AS first
-        FROM "SignIn" s WHERE s.at >= ${from} GROUP BY 1, 2`,
-      this.prisma.$queryRaw<({ app: AppKind } & Counts<'total' | 'totalbefore' | 'first' | 'firstbefore' | 'people'>)[]>`
-        SELECT app::text AS app,
-          COUNT(*) FILTER (WHERE at >= ${from}) AS total, COUNT(*) FILTER (WHERE at < ${beforeTo}) AS totalbefore,
-          COUNT(*) FILTER (WHERE at >= ${from} AND "isFirst") AS first, COUNT(*) FILTER (WHERE at < ${beforeTo} AND "isFirst") AS firstbefore,
-          COUNT(DISTINCT "userId") FILTER (WHERE at >= ${from}) AS people
-        FROM (SELECT s.app, s.at, s."userId", ${IS_FIRST_SQL} AS "isFirst" FROM "SignIn" s WHERE s.at >= ${beforeFrom}) x
-        GROUP BY 1`,
-      this.prisma.$queryRaw<({ date: string } & Counts<'booked' | 'completed' | 'cancelled' | 'missed' | 'fares' | 'riders' | 'drivers'>)[]>`
-        SELECT ${istDate(Prisma.sql`"createdAt"`)} AS date, COUNT(*) AS booked,
+  async overview(from: string | undefined, to: string | undefined, now = new Date()): Promise<Analytics> {
+    const { start, end, days, unit } = periodOf(from, to, now);
+    // As many days before, so today so far is compared with yesterday up to the same time.
+    const beforeFrom = new Date(start.getTime() - days * DAY_MS);
+    const beforeTo = new Date(end.getTime() - days * DAY_MS);
+    const [userTotals, userBuckets, tripBuckets, tripTotals, riderSteps, driverSteps] = await Promise.all([
+      this.prisma.$queryRaw<({ app: AppKind } & Counts<'total' | 'atstart' | 'new' | 'newbefore'>)[]>`
+        SELECT app::text AS app, COUNT(*) AS total, COUNT(*) FILTER (WHERE at < ${start}) AS atstart,
+          COUNT(*) FILTER (WHERE at >= ${start}) AS new, COUNT(*) FILTER (WHERE at >= ${beforeFrom} AND at < ${beforeTo}) AS newbefore
+        FROM (${firstsSql(end)}) f GROUP BY 1`,
+      this.prisma.$queryRaw<({ app: AppKind; bucket: string } & Counts<'new'>)[]>`
+        SELECT app::text AS app, ${bucketSql(Prisma.sql`at`, unit)} AS bucket, COUNT(*) AS new
+        FROM (${firstsSql(end)}) f WHERE at >= ${start} GROUP BY 1, 2`,
+      this.prisma.$queryRaw<({ bucket: string } & Counts<'booked' | 'completed' | 'cancelled' | 'missed' | 'fares' | 'riders' | 'drivers'>)[]>`
+        SELECT ${bucketSql(Prisma.sql`"createdAt"`, unit)} AS bucket, COUNT(*) AS booked,
           COUNT(*) FILTER (WHERE ${DONE_SQL}) AS completed,
           COUNT(*) FILTER (WHERE status = 'CANCELLED' AND NOT ${MISSED_SQL}) AS cancelled,
           COUNT(*) FILTER (WHERE ${MISSED_SQL}) AS missed,
           SUM("fareTotal") FILTER (WHERE ${DONE_SQL}) AS fares,
           COUNT(DISTINCT "passengerId") AS riders,
           COUNT(DISTINCT "driverId") FILTER (WHERE ${DONE_SQL}) AS drivers
-        FROM "Trip" WHERE "createdAt" >= ${from} AND status <> 'SCHEDULED' GROUP BY 1`,
+        FROM "Trip" WHERE "createdAt" >= ${start} AND "createdAt" < ${end} AND status <> 'SCHEDULED' GROUP BY 1`,
       this.prisma.$queryRaw<({ isnow: boolean } & Counts<'booked' | 'completed' | 'missed' | 'fares' | 'riders' | 'drivers'>)[]>`
-        SELECT "createdAt" >= ${from} AS isnow, COUNT(*) AS booked,
+        SELECT "createdAt" >= ${start} AS isnow, COUNT(*) AS booked,
           COUNT(*) FILTER (WHERE ${DONE_SQL}) AS completed,
           COUNT(*) FILTER (WHERE ${MISSED_SQL}) AS missed,
           SUM("fareTotal") FILTER (WHERE ${DONE_SQL}) AS fares,
           COUNT(DISTINCT "passengerId") AS riders,
           COUNT(DISTINCT "driverId") FILTER (WHERE ${DONE_SQL}) AS drivers
         FROM "Trip"
-        WHERE ("createdAt" >= ${from} OR ("createdAt" >= ${beforeFrom} AND "createdAt" < ${beforeTo})) AND status <> 'SCHEDULED'
+        WHERE (("createdAt" >= ${start} AND "createdAt" < ${end}) OR ("createdAt" >= ${beforeFrom} AND "createdAt" < ${beforeTo}))
+          AND status <> 'SCHEDULED'
         GROUP BY 1`,
-      this.riderSteps(from),
-      this.driverSteps(from),
-      this.prisma.signIn.findFirst({ where: { isBackfilled: false }, orderBy: { at: 'asc' }, select: { at: true } }),
+      this.riderSteps(start, end),
+      this.driverSteps(start, end),
     ]);
 
-    const signInsOf = (app: AppKind): AppSignIns => {
-      const r = signInTotals.find((t) => t.app === app);
-      return { total: { now: n(r?.total), before: n(r?.totalbefore) }, first: { now: n(r?.first), before: n(r?.firstbefore) }, people: n(r?.people) };
+    const usersOf = (app: AppKind): AppGrowth => {
+      const r = userTotals.find((t) => t.app === app);
+      return { new: { now: n(r?.new), before: n(r?.newbefore) }, total: n(r?.total), totalAtStart: n(r?.atstart) };
     };
     const tripsNow = tripTotals.find((t) => t.isnow);
     const tripsBefore = tripTotals.find((t) => !t.isnow);
     const compared = (key: 'booked' | 'completed' | 'missed' | 'fares' | 'riders' | 'drivers'): Compared => ({ now: n(tripsNow?.[key]), before: n(tripsBefore?.[key]) });
+    const step = unit === 'hour' ? HOUR_MS : DAY_MS;
+    const starts = Array.from({ length: Math.ceil((end.getTime() - start.getTime()) / step) }, (_, i) => new Date(start.getTime() + i * step));
 
     return {
+      from: start.toISOString(),
+      to: end.toISOString(),
       days,
-      from: from.toISOString(),
+      unit,
       beforeFrom: beforeFrom.toISOString(),
-      signInsCompleteFrom: complete?.at.toISOString() ?? null,
-      signIns: { rider: signInsOf(AppKind.PASSENGER), driver: signInsOf(AppKind.DRIVER) },
+      beforeTo: beforeTo.toISOString(),
+      users: { rider: usersOf(AppKind.PASSENGER), driver: usersOf(AppKind.DRIVER) },
       trips: {
         booked: compared('booked'),
         completed: compared('completed'),
@@ -169,17 +203,14 @@ export class AdminAnalyticsService {
       },
       riderSteps,
       driverSteps,
-      daily: Array.from({ length: days }, (_, i) => {
-        const date = istDateOf(new Date(from.getTime() + i * DAY_MS));
-        const rider = signInDays.find((s) => s.date === date && s.app === AppKind.PASSENGER);
-        const driver = signInDays.find((s) => s.date === date && s.app === AppKind.DRIVER);
-        const trips = tripDays.find((t) => t.date === date);
+      buckets: starts.map((at) => {
+        const bucket = bucketOf(at, unit);
+        const users = (app: AppKind) => n(userBuckets.find((u) => u.bucket === bucket && u.app === app)?.new);
+        const trips = tripBuckets.find((t) => t.bucket === bucket);
         return {
-          date,
-          riderFirst: n(rider?.first),
-          riderReturning: n(rider?.total) - n(rider?.first),
-          driverFirst: n(driver?.first),
-          driverReturning: n(driver?.total) - n(driver?.first),
+          start: at.toISOString(),
+          newRiders: users(AppKind.PASSENGER),
+          newDrivers: users(AppKind.DRIVER),
           booked: n(trips?.booked),
           completed: n(trips?.completed),
           cancelled: n(trips?.cancelled),
@@ -192,54 +223,25 @@ export class AdminAnalyticsService {
     };
   }
 
-  /** Sign-ins to [app], newest first. */
-  async signIns(q: { app: AppKind; days: number; page: number; pageSize: number }, now = new Date()): Promise<Paged<SignInRow>> {
-    const where = { app: q.app, at: { gte: periodStart(q.days, now) } };
-    const [total, rows] = await Promise.all([
-      this.prisma.signIn.count({ where }),
-      this.prisma.signIn.findMany({
-        where,
-        orderBy: [{ at: 'desc' }, { id: 'desc' }],
-        skip: (q.page - 1) * q.pageSize,
-        take: q.pageSize,
-        select: {
-          id: true,
-          app: true,
-          at: true,
-          user: {
-            select: { id: true, name: true, phone: true, deletedAt: true, _count: { select: { trips: true } }, driver: { select: { id: true, status: true } } },
-          },
-        },
-      }),
-    ]);
-    const firsts = await this.prisma.signIn.groupBy({
-      by: ['userId'],
-      where: { app: q.app, userId: { in: [...new Set(rows.map((r) => r.user.id))] } },
-      _min: { at: true },
-    });
-    const firstAt = new Map(firsts.map((f) => [f.userId, f._min.at?.getTime()]));
-    return { items: rows.map((r) => ({ ...r, isFirst: firstAt.get(r.user.id) === r.at.getTime() })), total, page: q.page, pageSize: q.pageSize };
-  }
-
-  /** People whose first rider-app sign-in is since [from], without deleted accounts. */
-  private async riderSteps(from: Date): Promise<Analytics['riderSteps']> {
+  /** People whose first rider-app sign-in is in [start, end), without deleted accounts. */
+  private async riderSteps(start: Date, end: Date): Promise<Analytics['riderSteps']> {
     const [r] = await this.prisma.$queryRaw<Counts<'signedin' | 'named' | 'booked' | 'completed' | 'repeated'>[]>`
       SELECT COUNT(*) AS signedin,
         COUNT(*) FILTER (WHERE u.name IS NOT NULL OR t.booked > 0) AS named,
         COUNT(*) FILTER (WHERE t.booked > 0) AS booked,
         COUNT(*) FILTER (WHERE t.done > 0) AS completed,
         COUNT(*) FILTER (WHERE t.done > 1) AS repeated
-      FROM (${joinedSince(AppKind.PASSENGER, from)}) j
+      FROM (${joinedIn(AppKind.PASSENGER, start, end)}) j
       JOIN "User" u ON u.id = j."userId" AND u."deletedAt" IS NULL
       CROSS JOIN LATERAL (SELECT COUNT(*) AS booked, COUNT(*) FILTER (WHERE ${DONE_SQL}) AS done FROM "Trip" WHERE "passengerId" = u.id) t`;
     return { signedIn: n(r?.signedin), named: n(r?.named), booked: n(r?.booked), completed: n(r?.completed), repeated: n(r?.repeated) };
   }
 
   /**
-   * People whose first driver-app sign-in is since [from], without deleted accounts. A driver who completed a trip was
-   * approved, and an approved one (or one put on hold since) had sent their documents, whatever those say now.
+   * People whose first driver-app sign-in is in [start, end), without deleted accounts. A driver who completed a trip
+   * was approved, and an approved one (or one put on hold since) had sent their documents, whatever those say now.
    */
-  private async driverSteps(from: Date): Promise<Analytics['driverSteps']> {
+  private async driverSteps(start: Date, end: Date): Promise<Analytics['driverSteps']> {
     const [r] = await this.prisma.$queryRaw<Counts<'signedin' | 'registered' | 'documents' | 'approved' | 'completed'>[]>`
       SELECT COUNT(*) AS signedin,
         COUNT(*) FILTER (WHERE "isRegistered") AS registered,
@@ -251,7 +253,7 @@ export class AdminAnalyticsService {
           COALESCE(d.status IN ('APPROVED', 'ON_HOLD'), false) AS "isApproved",
           (SELECT COUNT(*) FROM "KycDocument" k WHERE k."driverId" = d.id AND k.status <> 'NOT_UPLOADED' AND k.type::text IN (${Prisma.join([...UPLOAD_DOCS])})) AS docs,
           (SELECT COUNT(*) FROM "Trip" WHERE "driverId" = d.id AND ${DONE_SQL}) AS done
-        FROM (${joinedSince(AppKind.DRIVER, from)}) j
+        FROM (${joinedIn(AppKind.DRIVER, start, end)}) j
         JOIN "User" u ON u.id = j."userId" AND u."deletedAt" IS NULL
         LEFT JOIN "Driver" d ON d."userId" = u.id
       ) x`;
@@ -259,12 +261,7 @@ export class AdminAnalyticsService {
   }
 }
 
-/** Midnight IST [days] − 1 days ago: the period's last day is today. */
-function periodStart(days: number, now: Date): Date {
-  return new Date(istDayStart(now).getTime() - (days - 1) * DAY_MS);
-}
-
-/** The people whose first sign-in to [app] is since [from]. */
-function joinedSince(app: AppKind, from: Date): Prisma.Sql {
-  return Prisma.sql`SELECT s."userId" FROM "SignIn" s WHERE s.app = ${app}::"AppKind" AND s.at >= ${from} AND ${IS_FIRST_SQL} GROUP BY 1`;
+/** The people whose first sign-in to [app] is in [start, end). */
+function joinedIn(app: AppKind, start: Date, end: Date): Prisma.Sql {
+  return Prisma.sql`SELECT s."userId" FROM "SignIn" s WHERE s.app = ${app}::"AppKind" AND s.at >= ${start} AND s.at < ${end} AND ${IS_FIRST_SQL} GROUP BY 1`;
 }

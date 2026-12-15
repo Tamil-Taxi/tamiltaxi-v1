@@ -1,4 +1,4 @@
-// End-to-end Admin › Analytics: sign-ins kept per app, the steps new people take, and trips per day. Same set-up as
+// End-to-end Admin › Analytics: new users per app, the steps new people take, and trips per hour and day. Same set-up as
 // app.e2e-spec.ts; the test database keeps earlier runs' rows, so totals are compared before and after.
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -7,7 +7,8 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { PrismaService } from '../src/core/prisma/prisma.service.js';
 import { RedisService } from '../src/core/redis/redis.service.js';
-import type { Analytics, SignInRow } from '../src/modules/admin/admin-analytics.service.js';
+import type { Analytics } from '../src/modules/admin/admin-analytics.service.js';
+import { istDateOf } from '../src/modules/automations/reminders.js';
 import { ADMIN_PHONE, ownerLogin, panelLogin } from './admin-auth.js';
 
 type Auth = { Authorization: string };
@@ -47,36 +48,33 @@ describe('Tamil Taxi admin analytics (e2e)', () => {
     await http.post('/v1/auth/otp').send({ phone: p }).expect(200);
     return (await http.post('/v1/auth/verify').send({ phone: p, code: '123456', app: appName }).expect(200)).body.user.id as string;
   }
-  const overview = async (days = 7): Promise<Analytics> => (await http.get(`/v1/admin/analytics?days=${days}`).set(owner).expect(200)).body as Analytics;
+  /** The last 7 IST days, today included; with no dates, today by the hour. */
+  const week = (): string => `?from=${istDateOf(new Date(Date.now() - 6 * DAY_MS))}&to=${istDateOf(new Date())}`;
+  const overview = async (query = week()): Promise<Analytics> => (await http.get(`/v1/admin/analytics${query}`).set(owner).expect(200)).body as Analytics;
 
-  it('keeps every sign-in under its app and tells new people from returning ones', async () => {
-    const before = await overview();
+  it('counts new users per app, today by the hour', async () => {
+    const [before, beforeToday] = [await overview(), await overview('')];
     const p = phone();
-    const userId = await signIn(p, 'driver');
+    await signIn(p, 'driver');
     await signIn(p, 'driver');
     // An older app names no app: without a driver profile that is the rider app. New there, though not to Tamil Taxi.
     await signIn(p);
-    const after = await overview();
+    const [after, today] = [await overview(), await overview('')];
 
-    expect(after.signIns.driver.total.now - before.signIns.driver.total.now).toBe(2);
-    expect(after.signIns.driver.first.now - before.signIns.driver.first.now).toBe(1);
-    expect(after.signIns.driver.people - before.signIns.driver.people).toBe(1);
-    expect(after.signIns.rider.total.now - before.signIns.rider.total.now).toBe(1);
-    expect(after.signIns.rider.first.now - before.signIns.rider.first.now).toBe(1);
-    expect(after.signInsCompleteFrom).not.toBeNull();
-    expect(after.daily).toHaveLength(7);
-    const today = [before.daily[6]!, after.daily[6]!];
-    expect(today[1]!.driverFirst - today[0]!.driverFirst).toBe(1);
-    expect(today[1]!.driverReturning - today[0]!.driverReturning).toBe(1);
-    expect(today[1]!.riderFirst - today[0]!.riderFirst).toBe(1);
+    expect(after.users.driver.new.now - before.users.driver.new.now).toBe(1);
+    expect(after.users.driver.total - before.users.driver.total).toBe(1);
+    expect(after.users.driver.totalAtStart).toBe(before.users.driver.totalAtStart);
+    expect(after.users.rider.new.now - before.users.rider.new.now).toBe(1);
+    expect(after.users.rider.total - after.users.rider.totalAtStart).toBe(after.users.rider.new.now);
+    expect([after.days, after.unit, after.buckets.length]).toEqual([7, 'day', 7]);
+    expect(after.buckets[6]!.newDrivers - before.buckets[6]!.newDrivers).toBe(1);
 
-    const list = (await http.get('/v1/admin/analytics/sign-ins?app=DRIVER&days=7&pageSize=2').set(owner).expect(200)).body as { items: SignInRow[]; total: number };
-    expect(list.items.map((r) => [r.user.id, r.app, r.isFirst])).toEqual([
-      [userId, 'DRIVER', false],
-      [userId, 'DRIVER', true],
-    ]);
-    expect(list.items[0]!.user).toMatchObject({ phone: `+91${p}`, name: null, driver: null, _count: { trips: 0 } });
-    expect(list.total).toBe(after.signIns.driver.total.now);
+    expect([today.days, today.unit]).toEqual([1, 'hour']);
+    expect(today.buckets.length).toBe(Math.ceil((new Date(today.to).getTime() - new Date(today.from).getTime()) / 3_600_000));
+    expect(today.users.rider.new.now - beforeToday.users.rider.new.now).toBe(1);
+    const newRiders = (a: Analytics) => a.buckets.reduce((sum, b) => sum + b.newRiders, 0);
+    expect(newRiders(today)).toBe(today.users.rider.new.now);
+    expect(newRiders(today) - newRiders(beforeToday)).toBe(1);
   });
 
   it('counts how far new people get, and trips on their day in India', async () => {
@@ -139,18 +137,19 @@ describe('Tamil Taxi admin analytics (e2e)', () => {
       // Their trips say they were approved, whatever the status says now.
       expect(stepped('driverSteps')).toEqual({ signedIn: 1, registered: 1, documents: 1, approved: 1, completed: 1 });
 
-      const day = [before.daily[5]!, after.daily[5]!];
+      const day = [before.buckets[5]!, after.buckets[5]!];
       const added = (key: 'booked' | 'completed' | 'cancelled' | 'missed' | 'fares' | 'activeRiders' | 'activeDrivers') => day[1]![key] - day[0]![key];
       expect([added('booked'), added('completed'), added('cancelled'), added('missed'), added('fares')]).toEqual([3, 1, 1, 1, 110]);
       expect([added('activeRiders'), added('activeDrivers')]).toEqual([1, 1]);
       expect(after.trips.booked.now - before.trips.booked.now).toBe(3);
       expect(after.trips.fares.before - before.trips.fares.before).toBe(110);
 
-      // A deleted account leaves the steps; its sign-ins still count.
+      // A deleted account leaves the steps and the users.
       await prisma.user.update({ where: { id: idle }, data: { deletedAt: new Date() } });
       const deleted = await overview();
       expect(deleted.riderSteps.signedIn).toBe(after.riderSteps.signedIn - 1);
-      expect(deleted.signIns.rider.total.now).toBe(after.signIns.rider.total.now);
+      expect(deleted.users.rider.total).toBe(after.users.rider.total - 1);
+      expect(deleted.users.rider.new.now).toBe(after.users.rider.new.now - 1);
     } finally {
       await prisma.trip.deleteMany({ where: { id: { in: trips.map((t) => t.id) } } });
     }
@@ -163,10 +162,10 @@ describe('Tamil Taxi admin analytics (e2e)', () => {
     await http.post('/v1/admin/team/staff').set(owner).send({ phone: phone(), name: 'Ravi', email, password: 'ravi first pw', level: 'SUPPORT', roleId: role.id }).expect(201);
     const staff = await panelLogin(http, email, 'ravi first pw');
     await http.get('/v1/admin/analytics').set(staff).expect(403);
-    await http.get('/v1/admin/analytics/sign-ins').set(staff).expect(403);
     await http.patch(`/v1/admin/team/roles/${role.id}`).set(owner).send({ permissions: ['analytics'] }).expect(200);
     await http.get('/v1/admin/analytics').set(staff).expect(200);
-    await http.get('/v1/admin/analytics/sign-ins').set(staff).expect(200);
-    await http.get('/v1/admin/analytics?days=5').set(owner).expect(400);
+    for (const query of ['?from=15-12-2026', '?from=2026-12-10&to=2026-12-01', '?from=2020-01-01&to=2026-12-01', '?from=2099-01-01']) {
+      await http.get(`/v1/admin/analytics${query}`).set(owner).expect(400);
+    }
   });
 });
