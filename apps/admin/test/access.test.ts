@@ -27,8 +27,8 @@ describe("admin access", () => {
     expect(canOpen(kyc, "/users")).toBe(false);
     expect(canOpen(kyc, "/settings")).toBe(false);
     expect(canOpen(kyc, "/cancellation-fees")).toBe(false);
-    expect(canOpen(kyc, "/analytics/sign-ins")).toBe(false);
-    expect(canOpen({ ...kyc, permissions: ["analytics"] }, "/analytics/sign-ins")).toBe(true);
+    expect(canOpen(kyc, "/analytics")).toBe(false);
+    expect(canOpen({ ...kyc, permissions: ["analytics"] }, "/analytics")).toBe(true);
     expect(canOpen(kyc, "/team")).toBe(false);
     expect(canOpen(kyc, "/")).toBe(true);
     expect(canOpen(owner, "/team/roles")).toBe(true);

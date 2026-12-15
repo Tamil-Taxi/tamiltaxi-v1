@@ -55,14 +55,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { label: "Dashboard", icon: LayoutDashboardIcon, pages: [{ href: "/", label: "Dashboard" }] },
       { label: "Live map", icon: RadarIcon, pages: [{ href: "/live", label: "Live map" }] },
       { label: "Heatmap", icon: FlameIcon, pages: [{ href: "/heatmap", label: "Heatmap" }] },
-      {
-        label: "Analytics",
-        icon: ChartColumnIcon,
-        pages: [
-          { href: "/analytics", label: "Overview" },
-          { href: "/analytics/sign-ins", label: "Sign-ins" },
-        ],
-      },
+      { label: "Analytics", icon: ChartColumnIcon, pages: [{ href: "/analytics", label: "Analytics" }] },
     ],
   },
   {

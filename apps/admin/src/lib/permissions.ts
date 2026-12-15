@@ -15,7 +15,7 @@ export const PERMISSION_AREAS = [
 export type PermissionArea = (typeof PERMISSION_AREAS)[number]["key"];
 
 export const EXTRA_PERMISSIONS = [
-  { key: "analytics", label: "See analytics", hint: "Sign-ins (names and phone numbers), new people, trips over time" },
+  { key: "analytics", label: "See analytics", hint: "New riders and drivers, how far they get, trips over time" },
   { key: "exports", label: "Download CSV exports", hint: "Trips and drivers, with phone numbers" },
   { key: "accounts.delete", label: "Delete accounts", hint: "Wipes a person's details for good" },
 ] as const;

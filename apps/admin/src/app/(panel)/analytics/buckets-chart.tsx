@@ -3,19 +3,19 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
-import { formatDayMonth } from "@/lib/format";
-import type { AnalyticsDay } from "@/lib/types";
+import { bucketLabel } from "@/lib/analytics";
+import type { Analytics, AnalyticsBucket } from "@/lib/types";
 
-export interface DaySeries {
-  readonly key: Exclude<keyof AnalyticsDay, "date">;
+export interface BucketSeries {
+  readonly key: Exclude<keyof AnalyticsBucket, "start">;
   readonly label: string;
   readonly color: string;
 }
 
-/** One bar a day, the [series] stacked from the bottom up (GET /admin/analytics → daily). */
-export function DaysChart({ data, series }: { data: readonly AnalyticsDay[]; series: readonly DaySeries[] }) {
+/** One bar an hour or a day, the [series] stacked from the bottom up (GET /admin/analytics → buckets). */
+export function BucketsChart({ data, series, unit }: { data: readonly AnalyticsBucket[]; series: readonly BucketSeries[]; unit: Analytics["unit"] }) {
   const config: ChartConfig = Object.fromEntries(series.map((s) => [s.key, { label: s.label, color: s.color }]));
-  const rows = data.map((d) => ({ ...d, label: formatDayMonth(d.date) }));
+  const rows = data.map((b) => ({ ...b, label: bucketLabel(b.start, unit) }));
   return (
     <ChartContainer config={config} className="aspect-auto h-56 w-full">
       <BarChart data={rows} margin={{ top: 8, left: -8, right: 8 }} barCategoryGap={2} accessibilityLayer>
@@ -28,7 +28,7 @@ export function DaysChart({ data, series }: { data: readonly AnalyticsDay[]; ser
           <Bar
             key={s.key}
             dataKey={s.key}
-            stackId="day"
+            stackId="bucket"
             fill={`var(--color-${s.key})`}
             stroke="var(--card)"
             strokeWidth={1}

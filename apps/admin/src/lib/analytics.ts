@@ -1,33 +1,123 @@
-// Admin › Analytics: the period filter, changes against the time before, and the steps new people take (unit-tested).
-import { formatCount } from "./format";
-import type { Analytics, AnalyticsDay, Compared } from "./types";
+// Admin › Analytics: the period filter, changes against the time before, growth and the steps new people take (unit-tested).
+import { formatCount, formatDayMonth } from "./format";
+import type { Analytics, AnalyticsBucket, AppGrowth, Compared } from "./types";
 
-const DAYS = [7, 30, 90] as const;
-const DEFAULT_DAYS = 30;
+const DAY_MS = 86_400_000;
+const IST_MS = 19_800_000;
+/** The API's longest period: a year, leap day included. */
+const MAX_DAYS = 366;
 
-/** ?days= on the Analytics pages. */
-export function parseDays(value: string | undefined): number {
-  const days = Number(value);
-  return (DAYS as readonly number[]).includes(days) ? days : DEFAULT_DAYS;
+export const PERIODS = [
+  { value: "today", label: "Today" },
+  { value: "yesterday", label: "Yesterday" },
+  { value: "7d", label: "Last 7 days" },
+  { value: "30d", label: "Last 30 days" },
+  { value: "90d", label: "Last 90 days" },
+  { value: "month", label: "This month" },
+  { value: "last-month", label: "Last month" },
+  { value: "custom", label: "Pick dates" },
+] as const;
+
+export type PeriodKey = (typeof PERIODS)[number]["value"];
+
+/** The days an Analytics page covers: IST dates, both included. */
+export interface Period {
+  readonly key: PeriodKey;
+  readonly from: string;
+  readonly to: string;
+  readonly days: number;
+  readonly endsToday: boolean;
 }
 
-/** ?days in a link: left out for the default. */
-export function daysParam(days: number): number | undefined {
-  return days === DEFAULT_DAYS ? undefined : days;
+/** The IST date ("2026-12-15") of an instant. */
+export function istDate(at: Date): string {
+  return new Date(at.getTime() + IST_MS).toISOString().slice(0, 10);
 }
 
-export const DAYS_FILTER = {
-  name: "days",
-  label: "Dates",
-  defaultValue: String(DEFAULT_DAYS),
-  options: DAYS.map((d) => ({ value: String(d), label: `Last ${d} days` })),
-};
+function addDays(day: string, n: number): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+}
 
-/** "+12 vs the 30 days before". */
-export function changeText({ now, before }: Compared, days: number, format: (n: number) => string = formatCount): string {
+function daysFrom(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
+}
+
+function isDay(value: string | undefined): value is string {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const at = Date.parse(`${value}T00:00:00Z`);
+  return !Number.isNaN(at) && new Date(at).toISOString().slice(0, 10) === value;
+}
+
+/**
+ * ?period (default today) and, for "custom", ?from&to. Picked dates the wrong way round are swapped, kept to today
+ * at the latest and to a year at most; a missing or broken one falls back to today.
+ */
+export function parsePeriod(q: { period?: string; from?: string; to?: string }, now = new Date()): Period {
+  const today = istDate(now);
+  const key: PeriodKey = PERIODS.find((p) => p.value === q.period)?.value ?? "today";
+  const monthStart = `${today.slice(0, 8)}01`;
+  const lastMonthEnd = addDays(monthStart, -1);
+  const ranges: Record<PeriodKey, () => [string, string]> = {
+    today: () => [today, today],
+    yesterday: () => [addDays(today, -1), addDays(today, -1)],
+    "7d": () => [addDays(today, -6), today],
+    "30d": () => [addDays(today, -29), today],
+    "90d": () => [addDays(today, -89), today],
+    month: () => [monthStart, today],
+    "last-month": () => [`${lastMonthEnd.slice(0, 8)}01`, lastMonthEnd],
+    custom: () => {
+      const a = isDay(q.from) && q.from < today ? q.from : today;
+      const b = isDay(q.to) && q.to < today ? q.to : today;
+      const [first, last] = a <= b ? [a, b] : [b, a];
+      return [daysFrom(first, last) < MAX_DAYS ? first : addDays(last, -(MAX_DAYS - 1)), last];
+    },
+  };
+  const [from, to] = ranges[key]();
+  return { key, from, to, days: daysFrom(from, to) + 1, endsToday: to === today };
+}
+
+/** "15 Dec 2026", "9–15 Dec 2026", "28 Nov – 4 Dec 2026", "28 Dec 2025 – 3 Jan 2026". */
+export function rangeText(from: string, to: string): string {
+  const year = (day: string) => day.slice(0, 4);
+  if (from === to) return `${formatDayMonth(to)} ${year(to)}`;
+  if (from.slice(0, 7) === to.slice(0, 7)) return `${Number(from.slice(8))}–${formatDayMonth(to)} ${year(to)}`;
+  if (year(from) === year(to)) return `${formatDayMonth(from)} – ${formatDayMonth(to)} ${year(to)}`;
+  return `${formatDayMonth(from)} ${year(from)} – ${formatDayMonth(to)} ${year(to)}`;
+}
+
+/** "Today, 15 Dec 2026"; picked dates show only the dates. */
+export function periodText(p: Period): string {
+  const dates = rangeText(p.from, p.to);
+  return p.key === "custom" ? dates : `${PERIODS.find((x) => x.value === p.key)!.label}, ${dates}`;
+}
+
+/** What each total is compared with: as many days before, up to the same time of day for a period up to today. */
+export function comparedWith(p: Pick<Period, "days" | "endsToday">): string {
+  if (p.days === 1) return p.endsToday ? "yesterday by this time" : "the day before";
+  return `the ${p.days} days before`;
+}
+
+/** "+12 vs yesterday by this time". */
+export function changeText({ now, before }: Compared, against: string, format: (n: number) => string = formatCount): string {
   const diff = now - before;
-  if (diff === 0) return `Same as the ${days} days before`;
-  return `${diff > 0 ? "+" : "−"}${format(Math.abs(diff))} vs the ${days} days before`;
+  if (diff === 0) return `Same as ${against}`;
+  return `${diff > 0 ? "+" : "−"}${format(Math.abs(diff))} vs ${against}`;
+}
+
+/** How much an app's users grew: "+12 (+1.2%) from 1,002". */
+export function growthText(g: AppGrowth): string {
+  if (g.new.now === 0) return "No new users in this time";
+  if (g.totalAtStart === 0) return `All ${formatCount(g.new.now)} new in this time`;
+  const pct = (g.new.now / g.totalAtStart) * 100;
+  return `+${formatCount(g.new.now)} (+${pct >= 10 ? Math.round(pct) : Math.round(pct * 10) / 10}%) from ${formatCount(g.totalAtStart)}`;
+}
+
+/** A chart or table label: "9 am" for an hour, "15 Dec" for a day. */
+export function bucketLabel(start: string, unit: Analytics["unit"]): string {
+  const at = new Date(start);
+  if (unit === "day") return formatDayMonth(istDate(at));
+  const hour = new Date(at.getTime() + IST_MS).getUTCHours();
+  return `${hour % 12 || 12} ${hour < 12 ? "am" : "pm"}`;
 }
 
 /** Part of a whole in whole percent (0 of nothing). */
@@ -70,17 +160,7 @@ export function biggestDrop(steps: readonly Step[]): { label: string; lost: numb
   return worst;
 }
 
-/** Sign-ins that can be compared with the time before: both sides have every sign-in. */
-export function canCompareSignIns(a: Pick<Analytics, "signInsCompleteFrom" | "beforeFrom">): boolean {
-  return a.signInsCompleteFrom !== null && a.signInsCompleteFrom <= a.beforeFrom;
-}
-
-/** Whether the period has days from before every sign-in was kept. */
-export function hasPartialSignIns(a: Pick<Analytics, "signInsCompleteFrom" | "from">): boolean {
-  return a.signInsCompleteFrom === null || a.signInsCompleteFrom > a.from;
-}
-
-/** Whether any of [keys] has something on any day (else the chart is an empty state). */
-export function hasAny(daily: readonly AnalyticsDay[], keys: readonly Exclude<keyof AnalyticsDay, "date">[]): boolean {
-  return daily.some((d) => keys.some((k) => d[k] > 0));
+/** Whether any of [keys] has something in any hour or day (else the chart is an empty state). */
+export function hasAny(buckets: readonly AnalyticsBucket[], keys: readonly Exclude<keyof AnalyticsBucket, "start">[]): boolean {
+  return buckets.some((b) => keys.some((k) => b[k] > 0));
 }
