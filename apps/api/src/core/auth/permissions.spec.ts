@@ -2,9 +2,10 @@ import { ALL_PERMISSIONS, grants, isPermission } from './permissions.js';
 import { neededFor } from './roles.guard.js';
 
 describe('staff permissions', () => {
-  it('lists a view and a change permission per area, plus exports and deleting accounts', () => {
+  it('lists a view and a change permission per area, plus analytics, exports and deleting accounts', () => {
     expect(ALL_PERMISSIONS).toContain('trips.view');
     expect(ALL_PERMISSIONS).toContain('cities.manage');
+    expect(ALL_PERMISSIONS).toContain('analytics');
     expect(ALL_PERMISSIONS).toContain('exports');
     expect(isPermission('accounts.delete')).toBe(true);
     expect(isPermission('team.manage')).toBe(false);

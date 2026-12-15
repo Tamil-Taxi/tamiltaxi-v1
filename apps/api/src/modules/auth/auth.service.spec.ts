@@ -7,8 +7,8 @@ import type { Env } from '../../core/config/env.js';
 import type { PrismaService } from '../../core/prisma/prisma.service.js';
 import { TooManyRequestsException } from '../../core/rate-limit/rate-limit.js';
 import type { RedisService } from '../../core/redis/redis.service.js';
-import { AdminLevel, Role } from '../../generated/prisma/enums.js';
-import { ADMIN_MAX_FAILURES, ADMIN_TOKEN_TTL, AuthService, loginRole } from './auth.service.js';
+import { AdminLevel, AppKind, Role } from '../../generated/prisma/enums.js';
+import { ADMIN_MAX_FAILURES, ADMIN_TOKEN_TTL, AuthService, loginRole, signInApp } from './auth.service.js';
 import type { OtpService } from './otp.service.js';
 
 describe('loginRole', () => {
@@ -26,6 +26,15 @@ describe('loginRole', () => {
     expect(loginRole({ app: 'passenger', role: Role.DRIVER, hasDriver: true })).toBe(Role.PASSENGER);
     expect(loginRole({ app: 'driver', role: Role.DRIVER, hasDriver: true })).toBe(Role.DRIVER);
     expect(loginRole({ role: Role.DRIVER, hasDriver: true })).toBe(Role.DRIVER);
+  });
+});
+
+describe('signInApp', () => {
+  it("is the app the login names; without one, a driver's is the driver app", () => {
+    expect(signInApp('driver', Role.PASSENGER)).toBe(AppKind.DRIVER);
+    expect(signInApp('passenger', Role.DRIVER)).toBe(AppKind.PASSENGER);
+    expect(signInApp(undefined, Role.DRIVER)).toBe(AppKind.DRIVER);
+    expect(signInApp(undefined, Role.PASSENGER)).toBe(AppKind.PASSENGER);
   });
 });
 

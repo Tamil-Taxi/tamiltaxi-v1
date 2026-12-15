@@ -10,7 +10,7 @@ import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { countHit, TooManyRequestsException } from '../../core/rate-limit/rate-limit.js';
 import { RedisService } from '../../core/redis/redis.service.js';
 import type { User } from '../../generated/prisma/client.js';
-import { AdminLevel, Role } from '../../generated/prisma/enums.js';
+import { AdminLevel, AppKind, Role } from '../../generated/prisma/enums.js';
 import type { LoginApp } from './dto/verify-otp.dto.js';
 import { OtpService } from './otp.service.js';
 
@@ -31,6 +31,11 @@ export function loginRole(p: { app?: LoginApp; role: Role; hasDriver: boolean })
   if (p.app === 'passenger') return Role.PASSENGER;
   if (p.role !== Role.ADMIN) return p.role;
   return p.hasDriver ? Role.DRIVER : Role.PASSENGER;
+}
+
+/** The app a phone-code login is kept under ([SignIn]): the one it names; older apps name none, and then a driver's is the driver app. */
+export function signInApp(app: LoginApp | undefined, role: Role): AppKind {
+  return app === 'driver' || (!app && role === Role.DRIVER) ? AppKind.DRIVER : AppKind.PASSENGER;
 }
 
 /** Wrong passwords for one admin email: more than this in [ADMIN_FAIL_WINDOW_S] pauses that email's sign-in. */
@@ -64,7 +69,12 @@ export class AuthService {
     if (existing?.isBlocked) throw new ForbiddenException(existing.blockedReason ?? 'Your account is blocked. Contact support.');
     const created = existing ?? (await this.prisma.user.create({ data: { phone }, include: { driver: true } }));
     const role = loginRole({ app: params.app, role: created.role, hasDriver: !!created.driver });
-    const user = await this.prisma.user.update({ where: { id: created.id }, data: { lastSignInAt: new Date() }, include: { driver: true } });
+    const now = new Date();
+    const user = await this.prisma.user.update({
+      where: { id: created.id },
+      data: { lastSignInAt: now, signIns: { create: { app: signInApp(params.app, role), at: now } } },
+      include: { driver: true },
+    });
     // A passenger token never acts as the account's driver profile.
     const driverId = role === Role.PASSENGER ? undefined : user.driver?.id;
     const accessToken = await this.issueToken({ sub: user.id, role, driverId, app: params.app });

@@ -7,7 +7,7 @@ import { SetMetadata } from '@nestjs/common';
  */
 export const PERMISSION_AREAS = ['trips', 'drivers', 'riders', 'support', 'cities', 'engage', 'finance', 'settings', 'system'] as const;
 export type PermissionArea = (typeof PERMISSION_AREAS)[number];
-export const EXTRA_PERMISSIONS = ['exports', 'accounts.delete'] as const;
+export const EXTRA_PERMISSIONS = ['analytics', 'exports', 'accounts.delete'] as const;
 export type Permission = `${PermissionArea}.view` | `${PermissionArea}.manage` | (typeof EXTRA_PERMISSIONS)[number];
 
 export const ALL_PERMISSIONS: readonly Permission[] = [

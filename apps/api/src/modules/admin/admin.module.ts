@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 
+import { AdminAnalyticsController } from './admin-analytics.controller.js';
+import { AdminAnalyticsService } from './admin-analytics.service.js';
 import { AdminApprovalsService } from './admin-approvals.service.js';
 import { AdminPeopleService } from './admin-people.service.js';
 import { AdminSearchService } from './admin-search.service.js';
@@ -33,7 +35,7 @@ import { TripsModule } from '../trips/trips.module.js';
 /** Admin panel API (ADMIN role only) and public announcements. */
 @Module({
   imports: [KycModule, TripsModule, DriversModule, RealtimeModule, UsersModule, MapsModule],
-  controllers: [AdminController, AdminMeController, AdminTeamController, AdminCitiesController, AdminUsersController, AdminOpsController, AnnouncementsController],
-  providers: [AdminService, AdminApprovalsService, AdminPeopleService, AdminSearchService, AdminStatsService, AdminCitiesService, AdminCityStatsService, AdminUsersService, AdminOpsService, AdminDispatchService, AdminHeatmapService, AdminMissedService, AdminSystemService, AdminTeamService, AuditInterceptor, DriverStatusSync, QuietDriverSweep],
+  controllers: [AdminController, AdminMeController, AdminTeamController, AdminCitiesController, AdminUsersController, AdminOpsController, AdminAnalyticsController, AnnouncementsController],
+  providers: [AdminService, AdminAnalyticsService, AdminApprovalsService, AdminPeopleService, AdminSearchService, AdminStatsService, AdminCitiesService, AdminCityStatsService, AdminUsersService, AdminOpsService, AdminDispatchService, AdminHeatmapService, AdminMissedService, AdminSystemService, AdminTeamService, AuditInterceptor, DriverStatusSync, QuietDriverSweep],
 })
 export class AdminModule {}

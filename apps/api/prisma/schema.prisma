@@ -304,9 +304,26 @@ model User {
   notesWritten       AdminNote[]        @relation("AdminNotesBy")
   /// Automated pushes this rider got (search and usual-trip reminders).
   reminders          Reminder[]
+  signIns            SignIn[]
 
   /// Admin lists: riders / accounts by role, newest first.
   @@index([role, createdAt])
+}
+
+/// One sign-in to an app with a phone code (Admin › Analytics). Admin panel sign-ins aren't kept here. A deleted account
+/// keeps its rows, as it keeps its trips: they point at the wiped user.
+model SignIn {
+  id           String   @id @default(cuid())
+  userId       String
+  app          AppKind
+  at           DateTime @default(now())
+  /// Written by the migration from what each account already kept (its first and its latest sign-in), so the days before
+  /// this table are a minimum and the app is the likely one.
+  isBackfilled Boolean  @default(false)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, app, at])
+  @@index([at])
 }
 
 model EmergencyContact {
