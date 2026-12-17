@@ -7,12 +7,13 @@ import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 import { TextSize } from "./text-size";
 
-/** Sections of the home page (a test checks each one exists). */
+/** Sections of the home page and user manual (a test checks every home anchor exists). */
 export const nav = [
   { href: "/#ride", label: "Ride" },
   { href: "/#deliver", label: "Deliver" },
   { href: "/#drive", label: "Drive" },
   { href: "/#safety", label: "Safety" },
+  { href: "/manual/", label: "Manual" },
   { href: "/#faq", label: "FAQ" },
 ] as const;
 

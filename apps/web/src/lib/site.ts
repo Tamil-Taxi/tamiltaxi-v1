@@ -41,14 +41,25 @@ export const openGraphBase = {
       width: 1200,
       height: 630,
       alt:
-        `${site.name}: rides and parcels across ${site.city} with 0% commission. The rider app choosing a ride, ` +
-        "and the driver app showing a ₹38 request that is 100% the driver's.",
+        `${site.name}: rides and parcels across ${site.city} with 0% commission. The rider app choosing a ride ` +
+        "from Gandhipuram to Coimbatore International Airport, and the driver app showing a ₹38 ride request.",
     },
   ],
 } satisfies NonNullable<Metadata["openGraph"]>;
 
 /** Every page, for the sitemap (a test checks each one exists). */
-export const pages = ["/", "/contributors/", "/links/", "/privacy/", "/terms/", "/delete-account/"] as const;
+export const pages = [
+  "/",
+  "/manual/",
+  "/manual/book-a-trip/",
+  "/manual/accept-trips/",
+  "/manual/raise-a-ticket/",
+  "/contributors/",
+  "/links/",
+  "/privacy/",
+  "/terms/",
+  "/delete-account/",
+] as const;
 
 /**
  * Pages shown without the site header and footer (SiteChrome). /links/ is the link-in-bio page for Instagram. These

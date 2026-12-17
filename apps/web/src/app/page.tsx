@@ -100,24 +100,24 @@ const steps: { icon: LucideIcon; title: string; body: string; screen: string; al
     title: "Choose where to go",
     body: "Enter your drop and pick a bike, auto or cab. Every fare is shown before you book, and it stays locked.",
     screen: "/screens/rider-choose-ride.webp",
-    alt: "Choosing a ride: Bike ₹38, Auto ₹72 or Cab ₹145, each with how far away it is",
-    focus: "50% 66%",
+    alt: "Choosing a ride from Gandhipuram to Coimbatore International Airport on Google Maps: Bike ₹64, Scooty ₹72, Auto ₹245, Mini ₹240 or Sedan ₹287",
+    focus: "50% 65%",
   },
   {
     icon: UserCheck,
     title: "Meet your driver",
     body: "A nearby driver accepts. Check the name and number plate, then give your ride code to start.",
     screen: "/screens/rider-on-trip.webp",
-    alt: "On the trip: the driver's name, number plate TN 37 AB 4521 and the fare",
+    alt: "On the trip to Coimbatore International Airport on Google Maps: Karthik S, number plate TN 37 AB 4521 and the locked ₹68 fare",
     focus: "50% 100%",
   },
   {
     icon: Wallet,
     title: "Pay the driver directly",
     body: "Cash or UPI at the end of the trip. Tamil Taxi takes nothing, so the driver keeps it all.",
-    screen: "/screens/driver-fare-kept.webp",
-    alt: "The driver's fare breakdown for a ₹38 bike ride: you kept ₹38, commission ₹0",
-    focus: "50% 88%",
+    screen: "/screens/rider-pay-driver.webp",
+    alt: "Ride completed: pay Karthik ₹64 directly by cash or UPI with 0% commission taken by Tamil Taxi",
+    focus: "50% 64%",
   },
 ];
 
@@ -289,7 +289,7 @@ export default function Home() {
             <div className="relative row-span-2 overflow-hidden rounded-3xl bg-linear-to-b from-coral-500 to-coral-700">
               <Phone
                 src="/screens/rider-choose-ride.webp"
-                alt="Tamil Taxi rider app: choosing between bike, auto and cab, each with its fare"
+                alt="Tamil Taxi rider app: route on Google Maps from Gandhipuram to Coimbatore International Airport with Bike ₹64, Scooty ₹72, Auto ₹245, Mini ₹240 and Sedan ₹287"
                 className="absolute top-8 left-1/2 w-[78%] -translate-x-1/2"
                 eager
               />
@@ -360,6 +360,12 @@ export default function Home() {
             <h2 id="how-title" className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
               How to ride with Tamil Taxi
             </h2>
+            <p className="mt-3 text-base text-navy-500">
+              Want the full walkthrough?{" "}
+              <Link href="/manual/book-a-trip/" className="font-medium text-coral-600 hover:underline">
+                Read the step-by-step booking guide →
+              </Link>
+            </p>
           </div>
           <ol className="mt-12 grid gap-12 md:grid-cols-3 md:gap-8">
             {steps.map(({ icon: Icon, title, body, screen, alt, focus }, i) => (
@@ -422,7 +428,7 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
           <Phone
             src="/screens/rider-on-trip.webp"
-            alt="Tamil Taxi rider app during a ride: the driver on the map with Share trip and SOS buttons"
+            alt="Tamil Taxi rider app during a ride on Google Maps: live route to Coimbatore International Airport with Share trip and SOS buttons"
             className="order-last mx-auto w-60 sm:w-64 lg:order-first"
           />
           <div>
@@ -522,7 +528,7 @@ export default function Home() {
               </div>
               <Phone
                 src="/screens/driver-request.webp"
-                alt="Tamil Taxi Driver app: a new ride request showing the fare, cash or UPI to the driver, 100% theirs"
+                alt="Tamil Taxi Driver app: incoming ₹38 (₹9/km) ride request on Google Maps with pickup, drop and Swipe to accept"
                 className="absolute -right-2 -bottom-8 hidden w-40 sm:block lg:-right-8 lg:w-44"
               />
             </div>
@@ -539,7 +545,10 @@ export default function Home() {
                 <PlayButton app="driver" />
                 <p className="max-w-xs text-sm text-navy-500">
                   Sign up in the app: photos of your Aadhaar and driving licence with your profile photo for the identity
-                  check, then photos of your RC and insurance.
+                  check, then photos of your RC and insurance.{" "}
+                  <Link href="/manual/accept-trips/" className="font-medium text-coral-600 hover:underline">
+                    Read the driver trip guide →
+                  </Link>
                 </p>
               </div>
             </div>
@@ -614,11 +623,19 @@ export default function Home() {
       {/* FAQ */}
       <section id="faq" className="bg-page">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.6fr]">
-          <SectionHeading
-            eyebrow="FAQ"
-            title="Questions, answered"
-            body={`Anything else? Write to ${site.email}.`}
-          />
+          <div>
+            <SectionHeading
+              eyebrow="FAQ"
+              title="Questions, answered"
+              body={`Anything else? Write to ${site.email}.`}
+            />
+            <p className="mt-4 text-sm text-navy-500">
+              Looking for screenshots?{" "}
+              <Link href="/manual/" className="font-medium text-coral-600 hover:underline">
+                Open the app user manual →
+              </Link>
+            </p>
+          </div>
           <div className="divide-y divide-divider rounded-2xl bg-white ring-1 ring-divider">
             {faqs.map((f) => (
               <details key={f.q} className="group px-5 sm:px-6">

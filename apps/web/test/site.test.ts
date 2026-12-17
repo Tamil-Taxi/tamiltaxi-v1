@@ -8,6 +8,7 @@ import { nav } from "@/components/site-header";
 import { contributors, initials } from "@/lib/contributors";
 import { faqs } from "@/lib/faq";
 import { deletion, legalUpdated, privacy, terms } from "@/lib/legal";
+import { manualGuides } from "@/lib/manual";
 import { openGraphBase, pages, playStoreUrl, site, standalonePages } from "@/lib/site";
 import { vision } from "@/lib/vision";
 
@@ -63,6 +64,25 @@ describe("site config", () => {
     expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([image.width, image.height]);
     expect(existsSync(path.join(appDir, "favicon.ico"))).toBe(true);
+  });
+});
+
+describe("manual pages", () => {
+  it("covers booking, accepting trips and raising a ticket", () => {
+    const slugs = manualGuides.map((g) => g.slug);
+    expect(slugs).toEqual(["book-a-trip", "accept-trips", "raise-a-ticket"]);
+  });
+
+  it("lists every guide in pages and ships every screenshot it shows", () => {
+    expect(pages).toContain("/manual/");
+    for (const guide of manualGuides) {
+      expect(pages).toContain(guide.href);
+      expect(existsSync(path.join(publicDir, guide.previewScreen)), guide.previewScreen).toBe(true);
+      expect(guide.steps.length).toBeGreaterThan(0);
+      for (const step of guide.steps) {
+        expect(existsSync(path.join(publicDir, step.screen)), step.screen).toBe(true);
+      }
+    }
   });
 });
 

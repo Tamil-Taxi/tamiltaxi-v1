@@ -13,6 +13,7 @@ export const footerColumns: { title: string; links: { href: string; label: strin
     links: [
       { href: "/#ride", label: "Bike, auto and cab" },
       { href: "/#ride", label: "Rentals and outstation" },
+      { href: "/manual/book-a-trip/", label: "How to book a trip" },
       { href: "/#safety", label: "Safety and Pink Taxi" },
     ],
   },
@@ -27,6 +28,7 @@ export const footerColumns: { title: string; links: { href: string; label: strin
     title: "Drive",
     links: [
       { href: "/#drive", label: "Drive with Tamil Taxi" },
+      { href: "/manual/accept-trips/", label: "How to accept trips" },
       { href: "/#faq", label: "How to sign up" },
     ],
   },
@@ -35,6 +37,8 @@ export const footerColumns: { title: string; links: { href: string; label: strin
     links: [
       { href: "/#free", label: "Why it's free" },
       { href: "/#vision", label: "The Government's vision" },
+      { href: "/manual/", label: "App user manual" },
+      { href: "/manual/raise-a-ticket/", label: "How to raise a ticket" },
       { href: "/contributors/", label: "Contributors" },
       { href: site.github, label: "Source code on GitHub" },
     ],
