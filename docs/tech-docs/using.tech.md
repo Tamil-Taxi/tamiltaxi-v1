@@ -3361,6 +3361,18 @@ laptop's IP, then removed (only 80 and 443 open). Checked: both healthy within 1
 trips, 41 drivers and 156 sign-ins before and after, no errors in the API log (nginx logged the admin's name
 unresolved once while it restarted). No sign-in code was sent and no trips were booked.
 
+**Deployed 18 Dec 2026:** admin only at `bd435e9` (`2a4f2b1..bd435e9`; API unchanged): Last location on the rider and
+driver pages shown as an embedded map view (`LastLocationMap`) with a 110 m circle for riders and a halo pin for drivers
+instead of `lat, lng` coordinates, keeping the timestamp and "Open map" link. No package, Dockerfile, compose or
+migration change: slim release `releases/bd435e9` (3.1 MB, the standalone admin over the running image), the admin built
+with the redeploy commands below (Maps key and both Map IDs checked in the build and in the running admin). Backup
+`/opt/tamiltaxi/backups/20261218-bd435e9` (database dump, compose files, `nginx/`, `.env`; files 600); rollback image
+`tamiltaxi-admin:rollback-20261218-2a4f2b1` (tag back to `:local`, then `up -d --no-build admin`). `DEPLOYED_REVISION`
+now `2a4f2b1 (api), bd435e9 (admin)`. SSH allowed from this laptop's IP, then removed (only 80 and 443 open). Checked:
+admin healthy, both Map IDs and the Maps key in the running admin's `.next/static`, `/health` 200 on both API names,
+admin `/login` 200 on both names and `/users/test`, `/drivers/test` 307 to sign-in when signed out, 141 users, 61 trips
+and 44 drivers before and after, no errors in the admin log.
+
 - **Slow upload (mobile data, ~100 KB/s):** when no `package.json`, `package-lock.json`, Dockerfile or migration changed
   since the deployed build, ship only the build outputs (~3 MB instead of ~450 MB): copy `apps/api/dist`,
   `apps/api/prisma` and `apps/api/src/generated` out of the new API image and `/app/apps/admin` out of the new admin

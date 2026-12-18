@@ -484,8 +484,18 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `2a4f2b1` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs in; HTTPS
-by nginx).
+Staging runs `2a4f2b1` (API) and `bd435e9` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
+in; HTTPS by nginx).
+
+### 18 Dec 2026 · admin at `bd435e9`, last location in map view
+
+Release: `staging-2026-12-18` at `bd435e9`
+
+- **Last location in map view (admin):** the rider and driver pages show the person's last seen location as an embedded
+  Google Map pin (110 m radius wash for riders, halo pin for drivers) with the timestamp and an "Open map" link instead
+  of raw `lat, lng` coordinates.
+
+Backup, rollback image and checks: [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 15 Dec 2026 (second) · API and admin at `2a4f2b1`, Analytics shows growth
 
