@@ -11,7 +11,7 @@ import { ExpiryNote, KycProgress, OnlineDot, PlateBadge, StatusBadge } from "@/c
 import { TripRouteCell } from "@/components/common/trip-bits";
 import { PageTabs } from "@/components/layout/page-tabs";
 import { DocumentReviewer } from "@/components/people/document-reviewer";
-import { LastLocationValue } from "@/components/people/last-location";
+import { LastLocationCard } from "@/components/people/last-location";
 import { EditDetailsButton, PersonMenu, type DriverFields } from "@/components/people/person-menu";
 import { PersonRecord } from "@/components/people/person-record";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -319,11 +319,6 @@ function OverviewTab({
               <Row label="Licence and Aadhaar">
                 <StatusBadge status={d.user.identityStatus ?? "NOT_STARTED"} />
               </Row>
-              {d.lastLocation !== undefined && (
-                <Row label="Last location">
-                  <LastLocationValue location={d.lastLocation} />
-                </Row>
-              )}
             </dl>
           </CardContent>
         </Card>
@@ -448,6 +443,10 @@ function OverviewTab({
           </dl>
         </CardContent>
       </Card>
+
+      {d.lastLocation !== undefined && (
+        <LastLocationCard location={d.lastLocation} kind="driver" className="mt-4" mapClassName="flex-none h-64" />
+      )}
 
       {(pausedUntil || blocks.length > 0) && (
         <Card className="mt-4 gap-0">
