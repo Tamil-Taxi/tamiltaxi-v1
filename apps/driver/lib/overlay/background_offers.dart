@@ -131,6 +131,9 @@ class BackgroundOffers {
     if (checkPermission) _overlayAllowed = await FlutterOverlayWindow.isPermissionGranted();
     if (_disposed) return;
     final s = _ref.read(driverSessionProvider);
+    // Sent every time, not only on a change: Android may have recreated the screen, which loses the flag.
+    // Not awaited: the bubble never waits for it.
+    unawaited(OfferAlerts.keepScreenOn(s.online));
     final incoming = s.incoming;
     final surface = backgroundSurfaceFor(
       inBackground: _background,
@@ -316,6 +319,7 @@ class BackgroundOffers {
   }
 
   Future<void> _hideAll() async {
+    unawaited(OfferAlerts.keepScreenOn(false));
     await _closeOverlay();
     final ringing = _alertFor;
     if (ringing != null) await OfferAlerts.cancelOfferNotification(ringing);

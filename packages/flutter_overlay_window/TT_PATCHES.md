@@ -20,3 +20,5 @@ Used by `apps/driver` via `dependency_overrides`. Patches (search for "Tamil Tax
 9. `resizeOverlay` treats height -1 / -1999 as MATCH_PARENT (the condition was always true).
 10. The overlay's foreground-service notification uses the app's `@drawable/ic_notification` (white "தமிழ் Taxi" name) as its
     status-bar icon. It used `@mipmap/ic_launcher`, whose opaque adaptive background turned into a white blob.
+11. The overlay window has `FLAG_KEEP_SCREEN_ON`: the phone doesn't lock by itself while the bubble or a request card
+    shows (the bubble shows only while the driver is online).

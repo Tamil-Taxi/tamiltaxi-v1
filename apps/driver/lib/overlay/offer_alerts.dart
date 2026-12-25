@@ -104,6 +104,16 @@ abstract final class OfferAlerts {
     }
   }
 
+  /// Stops the phone locking by itself while the app's screen shows (the bubble's window does the same over other
+  /// apps). The power button still locks it.
+  static Future<void> keepScreenOn(bool on) async {
+    try {
+      await _native.invokeMethod<void>('keepScreenOn', on);
+    } catch (e) {
+      debugPrint('keepScreenOn failed: $e');
+    }
+  }
+
   /// Android 14+: whether requests may open full screen on a locked phone (always true before 14).
   static Future<bool> canUseFullScreenIntent() async {
     try {

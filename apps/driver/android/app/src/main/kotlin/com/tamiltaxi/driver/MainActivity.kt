@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.WindowManager
 import android.content.Context
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -17,8 +18,8 @@ import io.flutter.plugin.common.MethodChannel
 
 /**
  * Small native bridge for background ride requests (`tamiltaxi/driver_app`, see lib/overlay/offer_alerts.dart):
- * bring the app to the front after Accept on the floating overlay, and the Android 14+ full-screen-intent
- * permission (check, and open its settings page).
+ * bring the app to the front after Accept on the floating overlay, keep the screen on while online, and the
+ * Android 14+ full-screen-intent permission (check, and open its settings page).
  */
 class MainActivity : FlutterActivity() {
     /**
@@ -95,6 +96,14 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tamiltaxi/driver_app").setMethodCallHandler { call, result ->
             when (call.method) {
                 "bringToFront" -> result.success(bringToFront())
+                "keepScreenOn" -> {
+                    if (call.arguments == true) {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    } else {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    }
+                    result.success(null)
+                }
                 "canUseFullScreenIntent" -> {
                     if (Build.VERSION.SDK_INT >= 34) {
                         val nm = getSystemService(NotificationManager::class.java)

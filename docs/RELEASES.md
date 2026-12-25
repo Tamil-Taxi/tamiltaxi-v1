@@ -226,6 +226,9 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ### Next release: 0.1.7 (code 9)
 
+- **Fix · Phone no longer locks by itself while online:** the screen stays on while the driver is online, with the
+  bubble over other apps or with Tamil Taxi open, so a request can be accepted without unlocking the phone first. The
+  power button still locks it, and offline the phone locks as usual.
 - **Same route pins as the rider app:** the trip maps show the pickup as the navy person pin and the drop as the
   flag pin instead of the green dot and red pin: going to the pickup (D-16), the ride in progress (D-18), the
   delivery in progress (D-21) and the meter's "trip so far" map (D-42, the person pin where the meter started). At a

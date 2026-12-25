@@ -192,6 +192,26 @@ void main() {
     await _finish(tester, _container, platform);
   });
 
+  testWidgets('the screen stays on while online, and may lock again when offline', (tester) async {
+    final platform = FakeOverlayPlatform()..install(tester);
+    final sent = <Object?>[];
+    const native = MethodChannel('tamiltaxi/driver_app');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(native, (call) async {
+      if (call.method == 'keepScreenOn') sent.add(call.arguments);
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(native, null));
+    final offers = await _pumpOnline(tester);
+    offers.onSession();
+    await _settle(tester, const Duration(seconds: 1));
+    expect(sent.last, isTrue);
+    _container.read(driverSessionProvider.notifier).goOffline();
+    offers.onSession();
+    await _settle(tester, const Duration(seconds: 1));
+    expect(sent.last, isFalse);
+    await _finish(tester, _container, platform);
+  });
+
   testWidgets('offline: no bubble in the background', (tester) async {
     final platform = FakeOverlayPlatform()..install(tester);
     final container = ProviderContainer();
