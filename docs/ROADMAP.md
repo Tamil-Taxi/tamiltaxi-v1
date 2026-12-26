@@ -286,7 +286,7 @@ request, the screen that stays on while online, smaller cab trips for bigger cab
 - [x] Deploy the API it needs to staging first: `4dd3a43`, 27 Dec 2026
 - [x] Build the bundle: `cd apps/driver && ../../scripts/flutter.sh build appbundle` (upload key)
 - [ ] On a phone: a request rings with the screen off, and with the app closed
-- [ ] Upload it to Production (India) with the release notes in RELEASES.md
+- [x] Upload it to Production (India) with the release notes in RELEASES.md (sent for review 27 Dec 2026)
 - [ ] Once live: Latest version `0.1.7` in admin Settings › Apps (minimum stays empty)
 - [x] In RELEASES.md, turn "Next release" into the 0.1.7 entry with its `Release:` line
 
