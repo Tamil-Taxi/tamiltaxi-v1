@@ -64,6 +64,7 @@ abstract final class Routes {
   static const bookingPreferences = '/account/booking-preferences';
   static const services = '/account/services';
   static const rateCard = '/account/rate-card';
+  static const carOwner = '/account/car-owner';
   static const help = '/help';
   /// [tripId]: the ticket is about that trip (support sees which one).
   static String newTicket({String? topic, String? tripId}) {

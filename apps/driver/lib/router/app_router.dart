@@ -4,6 +4,7 @@ import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 
 import '../common/driver_shell.dart';
 import '../features/account/booking_preferences_screen.dart';
+import '../features/account/car_owner_screen.dart';
 import '../features/account/d26_account_screen.dart';
 import '../features/account/driver_emergency_contact_screen.dart';
 import '../features/account/driver_help_screen.dart';
@@ -197,6 +198,7 @@ GoRouter createDriverRouter({
                 ),
                 GoRoute(path: 'services', builder: (_, _) => const ServicesScreen()),
                 GoRoute(path: 'rate-card', builder: (_, _) => const RateCardScreen()),
+                GoRoute(path: 'car-owner', builder: (_, _) => const CarOwnerScreen()),
                 GoRoute(
                   path: 'emergency-contact',
                   builder: (_, _) => const DriverEmergencyContactScreen(),

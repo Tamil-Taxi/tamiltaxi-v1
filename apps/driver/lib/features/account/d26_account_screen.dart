@@ -8,6 +8,7 @@ import '../../common/flags.dart';
 import '../../common/showcase.dart';
 import '../../router/routes.dart';
 import '../../state/booking_prefs.dart';
+import '../../state/car_owner.dart';
 import '../../state/driver_account.dart';
 import '../../state/registration.dart';
 import '../../state/live_helpers.dart';
@@ -15,7 +16,7 @@ import '../home/widgets/navy_header.dart';
 import 'account_providers.dart';
 import 'services_screen.dart';
 
-/// D-26 Driver account: profile header, Vehicle & documents, Services, Rate card, Booking preferences, UPI ID,
+/// D-26 Driver account: profile header, Vehicle & documents, Car owner (only when one invited them), Services, Rate card, Booking preferences, UPI ID,
 /// Emergency contact, Help & support, Terms, Design gallery (dev builds) and Log out. No Delete account:
 /// a driver's records are kept at least 6 months for police enquiries, so drivers ask support to close it.
 class D26AccountScreen extends ConsumerStatefulWidget {
@@ -83,6 +84,8 @@ class _D26AccountScreenState extends ConsumerState<D26AccountScreen> {
             : '$verified of $steps verified';
     // Not approved yet: the registration page (uploads and what is left); approved: the vehicle and the documents.
     final awaiting = !widget.showcase && (ref.watch(driverApprovalProvider).value?.awaitingApproval ?? false);
+    // Only for drivers a car owner invited: everyone else drives their own vehicle.
+    final carOwner = widget.showcase ? null : ref.watch(carOwnerProvider).value;
     final vehicleSub = profile?.vehicleLabel ?? (profileFailed ? 'Not loaded' : 'Loading…');
 
     return Scaffold(
@@ -108,6 +111,13 @@ class _D26AccountScreenState extends ConsumerState<D26AccountScreen> {
                   subtitle: awaiting ? '$vehicleSub · verify to go online' : '$vehicleSub · $docsSub',
                   onTap: act(() => context.push(awaiting ? Routes.documents : Routes.accountDocuments)),
                 ),
+                if (carOwner != null && !carOwner.isEmpty)
+                  TtListTile(
+                    icon: Symbols.car_rental_rounded,
+                    title: 'Car owner',
+                    subtitle: carOwner.invites.isEmpty ? carOwner.current!.name : '${carOwner.invites.first.name} invited you',
+                    onTap: act(() => context.push(Routes.carOwner)),
+                  ),
                 TtListTile(
                   icon: Symbols.apps_rounded,
                   title: 'Services',

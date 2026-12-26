@@ -243,6 +243,10 @@ Release: `passenger-v0.1.0+1` at `42008b6`
   to a smaller cab's trip doesn't lower the driver's place in the queue. A Mini never gets a Sedan or SUV trip.
 - **Choose which cab trips you get:** Account › Services has a Mini trips switch for Sedan and SUV drivers and a Sedan
   trips switch for SUV drivers. On by default; switch one off, or pause it for 30 minutes, 2 or 4 hours.
+- **Car owner invites:** a car owner using Tamil Taxi Operator can invite a driver by phone number. The driver sees the
+  invite on Home and in Account › Car owner, with exactly what the owner will see (car, trips, fares, live location while
+  online, never the passenger), and accepts, declines or leaves later. Two drivers of one owner can share a car in shifts.
+- **Privacy policy:** says what a car owner sees after the driver accepts.
 
 ### 0.1.6 (code 8) · 13 Dec 2026
 

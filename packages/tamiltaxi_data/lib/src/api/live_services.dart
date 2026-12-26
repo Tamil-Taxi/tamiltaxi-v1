@@ -7,6 +7,7 @@ import '../ride_modes.dart';
 import '../models/booking_prefs.dart';
 import '../rate_card.dart';
 import '../models/cancellation.dart';
+import '../models/car_owner.dart';
 import '../models/driver.dart';
 import '../models/driver_fix.dart';
 import '../models/people.dart';
@@ -296,6 +297,14 @@ class LiveJobs {
         if (at != null) 'lat': at.latitude.toStringAsFixed(5),
         if (at != null) 'lng': at.longitude.toStringAsFixed(5),
       })));
+
+  /// The car owner the driver drives for, and invites from car owners.
+  Future<CarOwnerInfo> carOwner() async => CarOwnerInfo.fromJson(_map(await api.get('/drivers/me/operator')));
+
+  Future<void> acceptCarOwner(String linkId) => api.post('/drivers/me/operator/$linkId/accept');
+
+  /// Declines an invite, or leaves the owner.
+  Future<void> leaveCarOwner(String linkId) => api.delete('/drivers/me/operator/$linkId');
 
   /// The driver's cancellation rate (Home banner) and pause.
   Future<DriverCancelRate> cancelRate() async => DriverCancelRate.fromJson(_map(await api.get('/drivers/me/cancel-rate')));

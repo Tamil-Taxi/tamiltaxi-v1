@@ -42,6 +42,7 @@ export 'src/mock/mock_database.dart';
 export 'src/mock/mock_repositories.dart';
 export 'src/models/booking_prefs.dart';
 export 'src/models/cancellation.dart';
+export 'src/models/car_owner.dart';
 export 'src/models/driver.dart';
 export 'src/models/driver_fix.dart';
 export 'src/models/people.dart';

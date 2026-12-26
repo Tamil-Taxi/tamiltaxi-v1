@@ -16,13 +16,13 @@ export type LegalSection = {
 export type LegalDoc = { title: string; updated: string; intro: string; sections: readonly LegalSection[] };
 
 /** The date on both documents and on the apps' legal screens. */
-export const legalUpdated = "13 December 2026";
+export const legalUpdated = "26 December 2026";
 
 export const privacy: LegalDoc = {
   title: "Privacy policy",
   updated: legalUpdated,
   intro:
-    `This policy covers the ${site.apps.rider.name} rider app, the ${site.apps.driver.name} app and this website. ` +
+    `This policy covers the ${site.apps.rider.name} rider app, the ${site.apps.driver.name} app, the Tamil Taxi Operator app for car owners and this website. ` +
     "We collect only what we need to run rides, deliveries and house moves. We do not show ads and we never sell " +
     "your data.",
   sections: [
@@ -83,6 +83,16 @@ export const privacy: LegalDoc = {
       ],
     },
     {
+      heading: "Car owners",
+      paragraphs: [
+        "A car owner can invite a driver in the Tamil Taxi Operator app. Only after the driver accepts does the owner " +
+          "see that driver's name, phone number, vehicle, rating, trips (time, places, distance and fare), online hours, " +
+          "live location while online, and which documents are verified and when they end. The owner never sees a " +
+          "rider's name or number, or the driver's document photos or UPI ID. The driver can leave at any time, and the " +
+          "owner then sees nothing more. Of car owners we keep the mobile number, the name they give and the numbers they invite.",
+      ],
+    },
+    {
       heading: "Location",
       paragraphs: [
         "The rider app uses your location only while the app is open or a trip is in progress. You can turn it off " +
@@ -106,7 +116,7 @@ export const privacy: LegalDoc = {
     {
       heading: "Who we share it with",
       paragraphs: [
-        "Only with the other person on your trip; with your emergency contacts when you share a trip or use SOS; " +
+        "Only with the other person on your trip; for drivers, with the car owner whose invite they accepted; with your emergency contacts when you share a trip or use SOS; " +
           "with the police or emergency services when a safety incident needs it; with the service providers " +
           "below, for the work they do for us; and when the law requires it.",
       ],

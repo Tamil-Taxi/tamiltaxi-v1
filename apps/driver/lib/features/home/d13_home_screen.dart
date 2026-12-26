@@ -15,6 +15,7 @@ import '../../overlay/background_permissions.dart';
 import '../../state/app_permissions.dart';
 import '../../state/booking_prefs.dart';
 import '../../router/routes.dart';
+import '../../state/car_owner.dart';
 import '../../state/demand_map.dart';
 import '../../state/driver_account.dart';
 import '../../state/driver_location.dart';
@@ -294,6 +295,7 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
     final missing = _api
         ? [for (final p in ref.watch(missingPermissionsProvider)) if (p != AppPermission.location) p]
         : const <AppPermission>[];
+    final invite = _api ? ref.watch(carOwnerProvider).value?.invites.firstOrNull : null;
     if (access == LocationAccess.serviceOff ||
         access == LocationAccess.denied ||
         access == LocationAccess.deniedForever ||
@@ -374,6 +376,16 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
         icon: Symbols.warning_rounded,
         title: cancelRate.title!,
         message: cancelRate.body,
+      );
+    } else if (invite != null && job == null) {
+      topCard = TtBanner(
+        type: TtBannerType.warning,
+        icon: Symbols.car_rental_rounded,
+        title: '${invite.name} invited you',
+        message: 'They want to add you as the driver of their car.',
+        actionLabel: 'View',
+        onAction: _act(() => context.push(Routes.carOwner)),
+        inlineAction: true,
       );
     } else if (!gpsLost && !missed && !quiet) {
       topCard = TodayCard(

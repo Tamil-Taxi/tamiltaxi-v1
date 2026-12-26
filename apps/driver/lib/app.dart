@@ -11,6 +11,7 @@ import 'features/states/s18_update_required_screen.dart';
 import 'overlay/background_offers.dart';
 import 'router/app_router.dart';
 import 'router/routes.dart';
+import 'state/car_owner.dart';
 import 'state/driver_account.dart';
 import 'state/driver_session.dart';
 
@@ -74,6 +75,9 @@ class _TtDriverAppState extends ConsumerState<TtDriverApp> with WidgetsBindingOb
         ref.invalidate(identityProvider);
         ref.invalidate(driverProfileProvider);
         if (!_authPaths.contains(_path)) _router.go(Routes.splash);
+      case 'operator_invite':
+        ref.invalidate(carOwnerProvider);
+        if (!_authPaths.contains(_path) && ref.read(driverSessionProvider).job == null) _router.go(Routes.carOwner);
       case 'support':
         // Support's reply to a ticket: Help & support lists it (back leads Home); never during a job.
         ref.invalidate(driverTicketsProvider);
@@ -104,7 +108,9 @@ class _TtDriverAppState extends ConsumerState<TtDriverApp> with WidgetsBindingOb
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _background?.onLifecycle(state);
-    if (state == AppLifecycleState.resumed) ref.read(driverSessionProvider.notifier).onAppResumed();
+    if (state != AppLifecycleState.resumed) return;
+    ref.read(driverSessionProvider.notifier).onAppResumed();
+    ref.invalidate(carOwnerProvider);
   }
 
   String get _path => _router.routerDelegate.currentConfiguration.uri.path;

@@ -2445,7 +2445,8 @@ The passenger pays the driver; how owner and driver share the money is between t
   `DELETE /v1/operator/links/:linkId`.
 - **Driver:** `GET /v1/drivers/me/operator` (`{current, invites}`), `POST /v1/drivers/me/operator/:linkId/accept` (409 while
   they have another owner), `DELETE /v1/drivers/me/operator/:linkId` (decline or leave). An invite pushes to the driver app
-  (`type: operator_invite`, from `DomainEvents.OperatorInvited`).
+  (`type: operator_invite`, from `DomainEvents.OperatorInvited`). Driver app 0.1.7: a banner on Home and Account › Car owner
+  (`car_owner_screen.dart`, shown only with an owner or an invite), which lists what the owner sees before the driver accepts.
 - **Sharing a car:** `Driver.plate` and `Driver.vehicleId` are no longer unique. A plate another driver has is still a 409,
   unless one operator has both drivers: the one who has the car accepted, the other is at least invited
   (`saveDriverVehicle`). The car's details stay as on record, `Vehicle.operatorId` is set and `ownerId` stays the first
