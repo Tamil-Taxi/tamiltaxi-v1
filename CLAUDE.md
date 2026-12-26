@@ -47,6 +47,7 @@ Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
 | `refactor` | no behaviour change | | `passenger` | `apps/passenger` |
 | `perf` | performance | | `driver` | `apps/driver` |
 | | | | `team` | `apps/team` |
+| | | | `operator` | `apps/operator` |
 | | | | `web` | `apps/web` |
 | `test` | tests only | | `ui` | `packages/tamiltaxi_ui` |
 | `docs` | docs / CLAUDE.md | | `data` | `packages/tamiltaxi_data` |
@@ -185,6 +186,7 @@ apps/
   passenger/    @tamiltaxi/passenger  Flutter app "Tamil Taxi"         (com.tamiltaxi.passenger)
   driver/       @tamiltaxi/driver     Flutter app "Tamil Taxi Driver"  (com.tamiltaxi.driver); lib/overlay = background bubble
   team/         @tamiltaxi/team       Flutter staff app "Tamil Taxi Team"   (com.tamiltaxi.team); internal APK, never on Google Play
+  operator/     @tamiltaxi/operator   Flutter car owners' app "Tamil Taxi Operator" (com.tamiltaxi.operator): their drivers, cars and fares
 packages/
   tamiltaxi_ui/      @tamiltaxi/ui         theme, widgets (TtMap, TtButton…), illustrations, fonts
   tamiltaxi_data/    @tamiltaxi/data       models, seed, fare engine, repositories (mock + api), simulator
@@ -223,6 +225,7 @@ npm run check                         # analyze + test everything (Turborepo, ca
 npm run passenger | npm run driver    # flutter run
 ./scripts/build_apks.sh [passenger|driver]   # one release APK per app → dist/ (debug-signed)
 ./scripts/build_apks.sh team          # internal staff app → dist/tamiltaxi-team.apk
+./scripts/build_apks.sh operator      # car owners' app → dist/tamiltaxi-operator.apk
 ../../scripts/flutter.sh build appbundle     # in apps/<app>: Play bundle, signed with android/key.properties
 python3 scripts/export_design.py      # screenshot every app screen → docs/design/ (+ index)
 
@@ -323,3 +326,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 14 Dec 2026 | Rule 1.4: staging on a t3.small (Intel; the t3a.small was ~25% slower for the API) |
 | 26 Dec 2026 | Key facts: cab fares by the km only (Mini ₹26, Sedan ₹30, SUV ₹60); demo quotes updated |
 | 26 Dec 2026 | Repo map, `team` scope, commands: internal staff app `apps/team` |
+| 26 Dec 2026 | Repo map, `operator` scope, commands: car owners' app `apps/operator` |

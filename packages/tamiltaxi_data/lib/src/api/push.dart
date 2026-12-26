@@ -15,7 +15,10 @@ enum PushApp {
   driver('DRIVER', ['all', 'drivers']),
 
   /// The internal staff app (apps/team): no announcement topics.
-  team('ADMIN', []);
+  team('ADMIN', []),
+
+  /// Tamil Taxi Operator (apps/operator), for car owners: no pushes yet.
+  operator('OPERATOR', []);
 
   const PushApp(this.apiName, this.topics);
 

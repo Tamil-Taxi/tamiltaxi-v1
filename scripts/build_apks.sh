@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Builds one release APK per app into ./dist: dist/tamiltaxi-passenger.apk and dist/tamiltaxi-driver.apk (same result as
-# `npm run build:apk`, no Node needed); `team` builds the internal staff app, dist/tamiltaxi-team.apk. Each APK runs on every Android phone (arm64 + 32-bit arm; the x86_64
+# `npm run build:apk`, no Node needed); `team` builds the internal staff app, dist/tamiltaxi-team.apk,
+# and `operator` the car owners' app, dist/tamiltaxi-operator.apk. Each APK runs on every Android phone (arm64 + 32-bit arm; the x86_64
 # emulator build is left out to keep it smaller). Older APKs of that app in dist/ are deleted first.
 #
 #   ./scripts/build_apks.sh                 # both apps
-#   ./scripts/build_apks.sh passenger       # one app (passenger | driver | team)
+#   ./scripts/build_apks.sh passenger       # one app (passenger | driver | team | operator)
 #
 # Google keys come from the git-ignored .dart-defines.json (GOOGLE_MAPS_API_KEY for the app, MAPS_API_KEY for the
 # map SDK, read by Gradle). Without it the apps build fine and use the CARTO / OSRM fallback.
@@ -14,8 +15,8 @@ FL="$ROOT/scripts/flutter.sh"
 APPS=()
 for arg in "$@"; do
   case "$arg" in
-    passenger|driver|team) APPS+=("$arg") ;;
-    *) echo "Unknown argument: $arg (use passenger, driver or team)" >&2; exit 1 ;;
+    passenger|driver|team|operator) APPS+=("$arg") ;;
+    *) echo "Unknown argument: $arg (use passenger, driver, team or operator)" >&2; exit 1 ;;
   esac
 done
 [ ${#APPS[@]} -eq 0 ] && APPS=(passenger driver)
@@ -36,7 +37,7 @@ for app in "${APPS[@]}"; do
   out="$ROOT/dist/tamiltaxi-$app.apk"
   cp build/app/outputs/flutter-apk/app-release.apk "$out"
   # Check the map SDK key made it into the manifest.
-  if [ -n "$AAPT" ] && [ "$app" != team ]; then
+  if [ -n "$AAPT" ] && [ "$app" != team ] && [ "$app" != operator ]; then
     if "$AAPT" dump xmltree "$out" AndroidManifest.xml | grep -A1 "geo.API_KEY" | grep -q 'AIza'; then
       echo "   map key: set"
     else

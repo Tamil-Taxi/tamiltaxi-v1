@@ -414,6 +414,9 @@ Labels: api, plan
 
 - [ ] Push to the car owner when a driver accepts, or a document is about to expire
 - [ ] Accounts for any dates, not only today, 7 days and 4 weeks
+- [ ] Google map in the app (it uses the CARTO map now)
+- [ ] Delete the account from the app
+- [ ] Google Play: upload key, store page and Data safety answers
 
 ### Approvals list shows new documents from approved drivers
 

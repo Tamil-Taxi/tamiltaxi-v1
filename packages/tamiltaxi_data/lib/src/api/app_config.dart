@@ -30,7 +30,7 @@ class AppConfig {
   AppRelease releaseOf(PushApp app) => switch (app) {
         PushApp.passenger => passengerRelease,
         PushApp.driver => driverRelease,
-        PushApp.team => AppRelease.none,
+        PushApp.team || PushApp.operator => AppRelease.none,
       };
 
   /// The API's default lead, for servers that don't send it.
