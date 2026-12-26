@@ -1,5 +1,5 @@
 import { VehicleKind } from '../../generated/prisma/enums.js';
-import { DRIVER_VEHICLE_KINDS, driverKindsFor, isSmallerCabTrip, servedAs } from './vehicle-match.js';
+import { DRIVER_VEHICLE_KINDS, driverKindsFor, isSmallerCabTrip, servedAs, smallerCabService } from './vehicle-match.js';
 
 describe('vehicle match', () => {
   it('bike and scooter drivers are searched for goods-bike parcels, never the other way round', () => {
@@ -46,6 +46,7 @@ describe('vehicle match', () => {
     expect(isSmallerCabTrip(SEDAN, SEDAN, [])).toBe(false);
     expect(isSmallerCabTrip(SEDAN, CAB, [SEDAN])).toBe(false);
     expect(isSmallerCabTrip(SCOOTY, BIKE, [])).toBe(false);
+    expect([CAB, SEDAN, SUV, BIKE].map(smallerCabService)).toEqual(['miniTrips', 'sedanTrips', null, null]);
   });
 
   it('booking tiers are not vehicles a driver registers with', () => {

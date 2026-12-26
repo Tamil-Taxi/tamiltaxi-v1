@@ -216,6 +216,26 @@ void main() {
     await tester.pump(const Duration(seconds: 5)); // snack
   });
 
+  testWidgets('Services: an SUV driver switches Mini trips off and keeps Sedan trips', (tester) async {
+    final container = await pumpRoute(tester, '/account/services', overrides: [driverProfileProvider.overrideWith(_SuvDriver.new)]);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('SUV rides'), findsOneWidget);
+    expect(find.text('Mini trips'), findsOneWidget);
+    expect(find.text('Sedan trips'), findsOneWidget);
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Pause Mini trips?'), findsOneWidget);
+    await tester.tap(find.text('Until I switch it on'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(TtButton, 'Pause'));
+    await tester.pumpAndSettle();
+    final saved = container.read(bookingPrefsProvider).value!;
+    bool on(DriverService s) => saved.isOn(s, VehicleKind.suv, DateTime.now());
+    expect((on(DriverService.miniTrips), on(DriverService.sedanTrips)), (false, true));
+    expect(find.text('Off until you switch it on'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5)); // snack
+  });
+
   testWidgets('Rate card: an auto driver sees Auto and Parcels rates', (tester) async {
     await pumpRoute(tester, '/account/rate-card', overrides: [driverProfileProvider.overrideWith(_AutoDriver.new)]);
     await tester.pump(const Duration(milliseconds: 300));
@@ -348,4 +368,9 @@ class _Mover extends DriverProfileController {
 class _AutoDriver extends DriverProfileController {
   @override
   Future<DriverProfile> build() async => Seed.murugan;
+}
+
+class _SuvDriver extends DriverProfileController {
+  @override
+  Future<DriverProfile> build() async => Seed.murugan.copyWith(vehicleKind: VehicleKind.suv);
 }

@@ -283,6 +283,8 @@ export class DriversService {
       stayIn,
       // Older apps send parcels for bikes only; an auto takes parcels only when switched on in Services.
       parcels: PARCEL_TWO_WHEELERS.includes(vehicleKind) ? (dto.parcels ?? current.parcels) : current.parcels,
+      miniTrips: current.miniTrips,
+      sedanTrips: current.sedanTrips,
       rentals: current.rentals,
       outstation: current.outstation,
       areas: dto.areas === undefined ? (current.areas ?? []) : (dto.areas ?? []).map(place),

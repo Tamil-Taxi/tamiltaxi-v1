@@ -7,7 +7,7 @@ import { Prisma, type Trip } from '../../generated/prisma/client.js';
 import { CancelCode, CancelledBy, Gender, RideMode, TripOfferOutcome, TripStatus, type VehicleKind, WomenDriverPref } from '../../generated/prisma/enums.js';
 import { DriverLocationService } from '../drivers/driver-location.service.js';
 import { fitsPrefs, readPrefs, serviceOn, shiftHelpersOf, takesShift } from '../drivers/booking-prefs.js';
-import { isSmallerCabTrip, servedAs } from '../drivers/vehicle-match.js';
+import { isSmallerCabTrip, servedAs, smallerCabService } from '../drivers/vehicle-match.js';
 import { TripDriversService } from '../drivers/trip-drivers.service.js';
 import { applyWomenPref, womenAmong } from '../drivers/women-drivers.js';
 import { roadKm } from '../geo/eta-model.js';
@@ -368,9 +368,10 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
   /**
    * [drivers] whose booking preferences accept [trip] (one query for all of them). A house shift goes only to movers
    * who switched shifting on and bring at least the helpers it needs (no saved preferences: not a mover); a rental or
-   * an outstation trip only to drivers with that service on and not paused (Services).
+   * an outstation trip only to drivers with that service on and not paused (Services). So does a smaller cab's trip:
+   * checked here too because "Book any" can find an SUV as a Sedan that would take the trip as a Mini.
    */
-  private async fittingPrefs<T extends { driverId: string; lat: number; lng: number; distanceKm: number }>(drivers: T[], trip: Trip): Promise<T[]> {
+  private async fittingPrefs<T extends { driverId: string; kind: VehicleKind; lat: number; lng: number; distanceKm: number }>(drivers: T[], trip: Trip): Promise<T[]> {
     if (!drivers.length) return drivers;
     const helpers = shiftHelpersOf(trip);
     const service = trip.rideMode === RideMode.RENTAL ? 'rentals' : trip.rideMode === RideMode.OUTSTATION ? 'outstation' : null;
@@ -385,6 +386,10 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
       const p = prefs.get(d.driverId);
       if (helpers !== null && !takesShift(p, helpers)) return false;
       if (service && !serviceOn(p, service)) return false;
+      if (isSmallerCabTrip(d.kind, trip.vehicleKind, trip.alsoKinds)) {
+        const cab = smallerCabService(servedAs(d.kind, trip.vehicleKind, trip.alsoKinds));
+        if (cab && !serviceOn(p, cab)) return false;
+      }
       return !p || fitsPrefs(p, d, trip);
     });
   }

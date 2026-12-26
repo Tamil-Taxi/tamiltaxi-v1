@@ -18,7 +18,7 @@ export const DEFAULT_HELPERS = 2;
 
 /** Services a driver switches on or off, or pauses for a while (Services in the driver app). The vehicle's main
  *  service (rides; parcels for goods vehicles) is always on. */
-export const SERVICE_KEYS = ['parcels', 'rentals', 'outstation', 'shifting'] as const;
+export const SERVICE_KEYS = ['parcels', 'miniTrips', 'sedanTrips', 'rentals', 'outstation', 'shifting'] as const;
 export type ServiceKey = (typeof SERVICE_KEYS)[number];
 /** Longest timed pause (minutes); longer is "until I start it again". */
 export const MAX_PAUSE_MINUTES = 24 * 60;
@@ -31,7 +31,7 @@ export interface ServicePause {
 
 /**
  * The services a vehicle can switch on and off: parcels for bikes, scooters and autos (Parcel on Auto), rentals and
- * outstation for cabs, goods to another town (outstation) and Packers & Movers (shifting) for goods trucks.
+ * outstation for cabs, the smaller cabs' trips for Sedans (Mini) and SUVs (Mini, Sedan), goods to another town (outstation) and Packers & Movers (shifting) for goods trucks.
  */
 export function servicesFor(kind: VehicleKind): ServiceKey[] {
   switch (kind) {
@@ -40,9 +40,11 @@ export function servicesFor(kind: VehicleKind): ServiceKey[] {
     case VehicleKind.AUTO:
       return ['parcels'];
     case VehicleKind.CAB:
-    case VehicleKind.SEDAN:
-    case VehicleKind.SUV:
       return ['rentals', 'outstation'];
+    case VehicleKind.SEDAN:
+      return ['miniTrips', 'rentals', 'outstation'];
+    case VehicleKind.SUV:
+      return ['miniTrips', 'sedanTrips', 'rentals', 'outstation'];
     case VehicleKind.THREE_WHEELER:
     case VehicleKind.MINI_TRUCK:
     case VehicleKind.PICKUP:
@@ -55,17 +57,19 @@ export function servicesFor(kind: VehicleKind): ServiceKey[] {
 
 /**
  * Whether [key] is on for a driver with [prefs] (read with readPrefs: a pause still in it is running). Unset, parcels
- * are on for two-wheelers and off for autos (their passenger seat), rentals and outstation on, shifting off.
+ * are on for two-wheelers and off for autos (their passenger seat), smaller cabs' trips, rentals and
+ * outstation on, shifting off.
  */
 export function serviceOn(prefs: BookingPrefs | undefined, key: ServiceKey, driverKind?: VehicleKind): boolean {
   if (prefs?.pauses?.[key]) return false;
   switch (key) {
     case 'parcels':
       return prefs?.parcels ?? driverKind !== VehicleKind.AUTO;
+    case 'miniTrips':
+    case 'sedanTrips':
     case 'rentals':
-      return prefs?.rentals ?? true;
     case 'outstation':
-      return prefs?.outstation ?? true;
+      return prefs?.[key] ?? true;
     case 'shifting':
       return !!prefs?.shifting;
   }
@@ -95,7 +99,7 @@ export interface StayIn extends Area {
  * within [maxPickupKm] (straight line), whose length is within [minTripKm]…[maxTripKm], while [goTo] is on whose drop
  * takes the driver towards it, and while [stayIn] is on that start and end inside it (one of the two at a time).
  * Services ([serviceOn]): [parcels] a bike, scooter or auto also takes parcels (unset: the vehicle's default),
- * [rentals] / [outstation] (unset: on), [shifting] a goods-truck driver takes house shifting jobs (off by default:
+ * [miniTrips] / [sedanTrips] a bigger cab also takes these cabs' trips, [rentals] / [outstation] (all unset: on), [shifting] a goods-truck driver takes house shifting jobs (off by default:
  * they need helpers), bringing up to [helpers] helpers; [pauses] the services paused for now. [areas]: saved places.
  * Null / absent filters = no filter.
  */
@@ -106,6 +110,8 @@ export interface BookingPrefs {
   goTo?: GoTo | null;
   stayIn?: StayIn | null;
   parcels?: boolean;
+  miniTrips?: boolean;
+  sedanTrips?: boolean;
   rentals?: boolean;
   outstation?: boolean;
   areas?: Area[];
@@ -156,6 +162,8 @@ export function readPrefs(raw: unknown, now: Date): BookingPrefs {
     goTo: timed(raw.goTo, now),
     stayIn: stayInOn && radiusKm ? { ...stayInOn, radiusKm } : null,
     parcels: flag(raw.parcels),
+    miniTrips: flag(raw.miniTrips),
+    sedanTrips: flag(raw.sedanTrips),
     rentals: flag(raw.rentals),
     outstation: flag(raw.outstation),
     areas: areas.slice(0, MAX_AREAS),

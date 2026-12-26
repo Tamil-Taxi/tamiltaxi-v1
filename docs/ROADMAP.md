@@ -284,6 +284,7 @@ the cab the rider booked. The driver sees which cab was booked and takes it or n
 
 - [x] API: matching, the booked cab's fare, a no to a smaller cab's trip not counted in ranking
 - [x] Driver app: "Mini trip" / "Sedan trip" / "SUV trip" badge on the request card and the background bubble
+- [x] Mini trips / Sedan trips switches in Account › Services (a driver asked, 26 Dec 2026)
 - [ ] Deploy the API with the 0.1.7 release
 - [ ] On a real phone: a Sedan driver gets a Mini request with the badge and completes it at the Mini fare
 

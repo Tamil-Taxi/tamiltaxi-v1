@@ -52,6 +52,8 @@ class BookingPrefsController extends AsyncNotifier<BookingPrefs> {
     state = AsyncData(p.copyWith(
       pauses: pauses,
       parcels: service == DriverService.parcels ? value : null,
+      miniTrips: service == DriverService.miniTrips ? value : null,
+      sedanTrips: service == DriverService.sedanTrips ? value : null,
       rentals: service == DriverService.rentals ? value : null,
       outstation: service == DriverService.outstation ? value : null,
       shifting: service == DriverService.shifting ? value : null,

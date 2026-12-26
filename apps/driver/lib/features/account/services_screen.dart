@@ -10,7 +10,7 @@ import '../../state/live_helpers.dart';
 
 /// Account › Services: the work this driver gets. The vehicle's main service (rides; parcels for goods vehicles) is
 /// always on; the others switch on and off: parcels for bikes, scooters and autos (Parcel on Auto, up to 100 kg),
-/// rentals and outstation for cabs, goods to another town and Packers & Movers for goods trucks. Switching one off
+/// rentals and outstation for cabs, Mini trips for Sedans and SUVs, Sedan trips for SUVs, goods to another town and Packers & Movers for goods trucks. Switching one off
 /// asks for how long (30 min, 2 or 4 hours, or until switched on again) and, optionally, why. Dispatch skips a
 /// service that is off or paused.
 class ServicesScreen extends ConsumerStatefulWidget {
@@ -129,6 +129,7 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
 
   static List<String> _reasonsFor(DriverService s) => switch (s) {
         DriverService.parcels => const ['Too far', 'Long waits', 'Low pay', 'Other'],
+        DriverService.miniTrips || DriverService.sedanTrips => const ['Low pay', 'Enough trips of my own', 'Other'],
         DriverService.rentals => const ['Long hours', 'Low pay', 'Other'],
         DriverService.outstation => const ['Too far from home', 'Low pay', 'Other'],
         DriverService.shifting => const ['No helpers today', 'Low pay', 'Other'],
@@ -193,6 +194,8 @@ ServiceCopy serviceCopy(DriverService s, VehicleKind kind) => switch (s) {
           title: 'Parcels',
           subtitle: 'Small parcels up to 10 kg on your bike, between rides',
         ),
+      DriverService.miniTrips => (icon: VehicleKind.cab.icon, title: 'Mini trips', subtitle: 'More requests, at the Mini fare'),
+      DriverService.sedanTrips => (icon: VehicleKind.sedan.icon, title: 'Sedan trips', subtitle: 'More requests, at the Sedan fare'),
       DriverService.rentals => (icon: Symbols.timer_rounded, title: 'Rentals', subtitle: 'Riders book you by the hour, with km included'),
       DriverService.outstation when kind.isGoods => (
           icon: Symbols.local_shipping_rounded,

@@ -321,6 +321,19 @@ describe('Tamil Taxi API (e2e)', () => {
     const second = await book('CAB');
     expect((await acceptWhenOffered(second.id, sedan)).body).toMatchObject({ vehicleKind: 'CAB', fareTotal: second.fareTotal });
     await http.post(`/v1/trips/${second.id}/cancel`).set(pax).send({}).expect(200);
+
+    // Mini trips switched off in Services: none come, also after saving the other preferences.
+    const auth = { Authorization: `Bearer ${sedan}` };
+    await http.put('/v1/drivers/me/services/sedanTrips').set(auth).send({ on: false }).expect(400);
+    await http.put('/v1/drivers/me/services/miniTrips').set(auth).send({ on: false }).expect(200);
+    expect((await http.put('/v1/drivers/me/booking-preferences').set(auth).send({}).expect(200)).body).toMatchObject({ miniTrips: false });
+    const off = await book('CAB');
+    expect(await offered(sedan, off.id, 16)).toBeUndefined();
+    await http.post(`/v1/trips/${off.id}/cancel`).set(pax).send({}).expect(200);
+    // Their own Sedan trips still do.
+    const own = await book('SEDAN');
+    expect((await offered(sedan, own.id))?.trip).toMatchObject({ vehicleKind: 'SEDAN' });
+    await http.post(`/v1/trips/${own.id}/cancel`).set(pax).send({}).expect(200);
     await http.post('/v1/drivers/me/offline').set('Authorization', `Bearer ${sedan}`).expect(200);
 
     const mini = await onlineDriver('CAB', near);
@@ -328,7 +341,7 @@ describe('Tamil Taxi API (e2e)', () => {
     expect(await offered(mini, third.id, 16)).toBeUndefined();
     await http.post(`/v1/trips/${third.id}/cancel`).set(pax).send({}).expect(200);
     await http.post('/v1/drivers/me/offline').set('Authorization', `Bearer ${mini}`).expect(200);
-  }, 40_000);
+  }, 60_000);
 
   it('rents a sedan by the hour, end to end, at the package price', async () => {
     // Away from the Gandhipuram tests (their demand doesn't touch these fixed prices anyway).

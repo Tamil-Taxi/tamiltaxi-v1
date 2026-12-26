@@ -9,6 +9,12 @@ enum DriverService {
   /// Bikes, scooters and autos: parcels too (two-wheelers on by default, autos off: it's their passenger seat).
   parcels,
 
+  /// Sedans and SUVs: Mini trips too, at the Mini fare.
+  miniTrips,
+
+  /// SUVs: Sedan trips too, at the Sedan fare.
+  sedanTrips,
+
   /// Cabs: rentals by the hour.
   rentals,
 
@@ -21,7 +27,9 @@ enum DriverService {
   /// The services [kind] can switch on and off (same as the API's `servicesFor`).
   static List<DriverService> availableFor(VehicleKind kind) => switch (kind) {
         VehicleKind.bike || VehicleKind.scooty || VehicleKind.auto => const [parcels],
-        VehicleKind.cab || VehicleKind.sedan || VehicleKind.suv => const [rentals, outstation],
+        VehicleKind.cab => const [rentals, outstation],
+        VehicleKind.sedan => const [miniTrips, rentals, outstation],
+        VehicleKind.suv => const [miniTrips, sedanTrips, rentals, outstation],
         VehicleKind.threeWheeler || VehicleKind.miniTruck || VehicleKind.pickup || VehicleKind.truck => const [outstation, shifting],
         _ => const [],
       };
@@ -139,6 +147,8 @@ class BookingPrefs {
     this.goTo,
     this.stayIn,
     this.parcels,
+    this.miniTrips,
+    this.sedanTrips,
     this.rentals,
     this.outstation,
     this.areas = const [],
@@ -154,7 +164,9 @@ class BookingPrefs {
   /// Parcels too, as the driver chose it; null: the vehicle's default ([isOn]).
   final bool? parcels;
 
-  /// Rentals / outstation as chosen; null: on.
+  /// Smaller cabs' trips, rentals and outstation as chosen; null: on.
+  final bool? miniTrips;
+  final bool? sedanTrips;
   final bool? rentals;
   final bool? outstation;
   final List<SavedArea> areas;
@@ -169,6 +181,8 @@ class BookingPrefs {
     if (pauseOf(service, now) != null) return false;
     return switch (service) {
       DriverService.parcels => parcels ?? kind != VehicleKind.auto,
+      DriverService.miniTrips => miniTrips ?? true,
+      DriverService.sedanTrips => sedanTrips ?? true,
       DriverService.rentals => rentals ?? true,
       DriverService.outstation => outstation ?? true,
       DriverService.shifting => shifting,
@@ -225,6 +239,8 @@ class BookingPrefs {
     GoToDestination? Function()? goTo,
     StayInArea? Function()? stayIn,
     bool? parcels,
+    bool? miniTrips,
+    bool? sedanTrips,
     bool? rentals,
     bool? outstation,
     List<SavedArea>? areas,
@@ -239,6 +255,8 @@ class BookingPrefs {
         goTo: goTo != null ? goTo() : this.goTo,
         stayIn: stayIn != null ? stayIn() : this.stayIn,
         parcels: parcels ?? this.parcels,
+        miniTrips: miniTrips ?? this.miniTrips,
+        sedanTrips: sedanTrips ?? this.sedanTrips,
         rentals: rentals ?? this.rentals,
         outstation: outstation ?? this.outstation,
         areas: areas ?? this.areas,
@@ -265,7 +283,7 @@ class BookingPrefs {
         'maxTripKm': maxTripKm,
         'goTo': goTo?.toJson(),
         'stayIn': stayIn?.toJson(),
-        // Unset stays unset (an auto's parcels are off until switched on in Services). Rentals, outstation and the
+        // Unset stays unset (an auto's parcels are off until switched on in Services). Smaller cabs' trips, rentals, outstation and the
         // pauses are set in Services (`PUT /drivers/me/services/…`); the server keeps them.
         'parcels': ?parcels,
         'areas': [for (final a in areas) a.toJson()],
@@ -282,6 +300,8 @@ class BookingPrefs {
       goTo: GoToDestination.fromJson(j['goTo']),
       stayIn: StayInArea.fromJson(j['stayIn']),
       parcels: j['parcels'] is bool ? j['parcels'] as bool : null,
+      miniTrips: j['miniTrips'] is bool ? j['miniTrips'] as bool : null,
+      sedanTrips: j['sedanTrips'] is bool ? j['sedanTrips'] as bool : null,
       rentals: j['rentals'] is bool ? j['rentals'] as bool : null,
       outstation: j['outstation'] is bool ? j['outstation'] as bool : null,
       pauses: {

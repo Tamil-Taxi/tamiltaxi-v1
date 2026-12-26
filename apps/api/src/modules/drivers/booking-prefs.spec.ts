@@ -101,7 +101,9 @@ describe('services', () => {
   it('each vehicle has its own optional services; the main one is always on', () => {
     expect(servicesFor(VehicleKind.BIKE)).toEqual(['parcels']);
     expect(servicesFor(VehicleKind.AUTO)).toEqual(['parcels']);
-    expect(servicesFor(VehicleKind.SEDAN)).toEqual(['rentals', 'outstation']);
+    expect(servicesFor(VehicleKind.CAB)).toEqual(['rentals', 'outstation']);
+    expect(servicesFor(VehicleKind.SEDAN)).toEqual(['miniTrips', 'rentals', 'outstation']);
+    expect(servicesFor(VehicleKind.SUV)).toEqual(['miniTrips', 'sedanTrips', 'rentals', 'outstation']);
     expect(servicesFor(VehicleKind.MINI_TRUCK)).toEqual(['outstation', 'shifting']);
     expect(servicesFor(VehicleKind.GOODS_BIKE)).toEqual([]);
   });
@@ -111,6 +113,13 @@ describe('services', () => {
     expect(serviceOn(undefined, 'parcels', VehicleKind.AUTO)).toBe(false);
     expect(serviceOn(readPrefs({ parcels: true }, now), 'parcels', VehicleKind.AUTO)).toBe(true);
     expect(serviceOn(readPrefs({ parcels: false }, now), 'parcels', VehicleKind.SCOOTY)).toBe(false);
+  });
+
+  it("a smaller cab's trips: on until the driver switches them off, each on its own", () => {
+    expect(serviceOn(undefined, 'miniTrips', VehicleKind.SEDAN)).toBe(true);
+    const prefs = readPrefs({ miniTrips: false }, now);
+    expect(serviceOn(prefs, 'miniTrips', VehicleKind.SUV)).toBe(false);
+    expect(serviceOn(prefs, 'sedanTrips', VehicleKind.SUV)).toBe(true);
   });
 
   it('a timed pause holds the service off until it ends; "until I start it" holds it off', () => {

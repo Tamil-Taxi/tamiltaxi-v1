@@ -1,6 +1,6 @@
 import type { PrismaService } from '../../core/prisma/prisma.service.js';
 import { VehicleKind } from '../../generated/prisma/enums.js';
-import { readPrefs, serviceOn } from './booking-prefs.js';
+import { readPrefs, type ServiceKey, serviceOn } from './booking-prefs.js';
 
 /**
  * Which drivers can take a trip booked as a vehicle kind.
@@ -12,7 +12,8 @@ import { readPrefs, serviceOn } from './booking-prefs.js';
  *   it's their passenger seat) and goods 3-wheelers.
  * - Scooters (SCOOTY) also take Bike rides (a two-wheeler either way, at the Bike fare); bikes don't take Scooty rides.
  * - Cabs also take the smaller cabs' trips, at the booked cab's fare (like Rapido, Ola and Uber): a Mini trip goes to
- *   Minis, Sedans and SUVs, a Sedan trip to Sedans and SUVs, an SUV trip to SUVs only.
+ *   Minis, Sedans and SUVs, a Sedan trip to Sedans and SUVs, an SUV trip to SUVs only. A driver can switch the smaller
+ *   cabs' trips off or pause them (Services).
  */
 
 /** Two-wheelers that can carry goods-bike parcels too. */
@@ -67,12 +68,15 @@ export function isSmallerCabTrip(driverKind: VehicleKind, booked: VehicleKind, a
   return CABS.indexOf(servedAs(driverKind, booked, also)) < CABS.indexOf(driverKind);
 }
 
-/**
- * The ids among [drivers] (passenger vehicles offered a parcel) who don't take parcels now: switched off, paused, or
- * an auto driver who never switched them on.
- */
-export async function noParcelsAmong(
+/** The service (booking-prefs.ts) a bigger cab's driver needs on for a [kind] trip; null for the other vehicles. */
+export function smallerCabService(kind: VehicleKind): ServiceKey | null {
+  return kind === VehicleKind.CAB ? 'miniTrips' : kind === VehicleKind.SEDAN ? 'sedanTrips' : null;
+}
+
+/** The ids among [drivers] who don't take [service] now: switched off, paused, or never on (an auto's parcels). */
+export async function serviceOffAmong(
   prisma: PrismaService,
+  service: ServiceKey,
   drivers: readonly { driverId: string; kind: VehicleKind }[],
   now: Date,
 ): Promise<Set<string>> {
@@ -82,5 +86,5 @@ export async function noParcelsAmong(
     select: { id: true, bookingPrefs: true },
   });
   const prefs = new Map(rows.map((r) => [r.id, readPrefs(r.bookingPrefs, now)]));
-  return new Set(drivers.filter((d) => !serviceOn(prefs.get(d.driverId), 'parcels', d.kind)).map((d) => d.driverId));
+  return new Set(drivers.filter((d) => !serviceOn(prefs.get(d.driverId), service, d.kind)).map((d) => d.driverId));
 }
