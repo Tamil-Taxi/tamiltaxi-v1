@@ -237,8 +237,7 @@ Release: `driver-v0.1.7+9` at `2183424`
 - **Track:** Production (India). **Status:** bundle built 27 Dec 2026, not uploaded yet
   (`dist/tamiltaxi-driver-0.1.7-9.aab`, upload key, 65.6 MB). No new permissions; one new plugin of our own
   (`packages/tamiltaxi_offer_ring`). The API it needs is on staging since 27 Dec (`4dd3a43`).
-- **Built from** `2183424` (`kDriverAppVersion` 0.1.7).
-- **Checked on a phone** (Nothing A001, Android 16, on vibrate with Bedtime mode on, a test build of the ring): it rang with
+- **Built from** `2183424` (`kDriverAppVersion` 0.1.7). Checked on a phone (Nothing A001, Android 16, on vibrate with Bedtime mode on, a test build of the ring): it rang with
   the app open, behind other apps for the full 30 s, and on the lock screen, and stopped on accept and on the rider's
   cancel. Not checked: the screen off when the request comes, and the app closed.
 - **Release notes:** "New requests now ring loudly until you answer, even when your phone is on silent. The screen stays
