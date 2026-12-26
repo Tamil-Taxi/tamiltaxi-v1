@@ -3397,6 +3397,18 @@ No city has its own fares, so every city changed. The only file that differed fr
 healthy, `/health` and `GET /v1/app-config` 200 on both API names, the running image's fare engine at 4.2 / 10 km: Mini
 ₹109 / 260, Sedan ₹126 / 300, SUV ₹252 / 600, Auto unchanged (₹110 / 255), no errors in the API log. No trips were booked.
 
+**Deployed 26 Dec 2026 (second):** API and admin at `0bf3764` (`2d63c98..0bf3764` API, `bd435e9..0bf3764` admin): campaigns
+to the rider or the driver app (see 6k). Migration `20261226100000_campaign_app` applied on start; the one earlier
+campaign is a rider one. No package, Dockerfile or compose change, and the admin's `node_modules` the same as the
+running image's: slim release `releases/0bf3764` (4 MB), the admin built with the redeploy commands below (Maps key and
+both Map IDs checked in the build). Backup `/opt/tamiltaxi/backups/20261226-0bf3764`; rollback images
+`tamiltaxi-api:rollback-20261226-2d63c98` and `tamiltaxi-admin:rollback-20261226-bd435e9` (tag back to `:local`, then
+`up -d --no-build api admin`; the `app` column can stay). `DEPLOYED_REVISION` now `0bf3764 (api), 0bf3764 (admin)`. SSH
+allowed from this laptop's IP, then removed. Checked: no trip under way, both healthy, `/health` 200 on both API names,
+`GET /v1/app-config` 200, `GET /v1/admin/campaigns` 401 without a token, admin `/login` 200 on both names and
+`/engage/campaigns` 307 to sign-in, 439 users, 91 trips and 171 drivers before and after, no errors in either log. No
+campaign was sent.
+
 - **Slow upload (mobile data, ~100 KB/s):** when no `package.json`, `package-lock.json`, Dockerfile or migration changed
   since the deployed build, ship only the build outputs (~3 MB instead of ~450 MB): copy `apps/api/dist`,
   `apps/api/prisma` and `apps/api/src/generated` out of the new API image and `/app/apps/admin` out of the new admin
