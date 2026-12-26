@@ -10,11 +10,33 @@ import '../permission_prompts.dart';
 import 'api_client.dart';
 
 /// Which app this is (the API keeps one device list per app).
-enum PushApp { passenger, driver }
+enum PushApp {
+  passenger('PASSENGER', ['all', 'passengers']),
+  driver('DRIVER', ['all', 'drivers']),
 
-/// A notification's data: `type` (trip, chat, offer, kyc, announcement, safety, sos, suggest, campaign), `tripId`,
+  /// The internal staff app (apps/team): no announcement topics.
+  team('ADMIN', []);
+
+  const PushApp(this.apiName, this.topics);
+
+  /// The API's `AppKind`.
+  final String apiName;
+
+  /// FCM topics this app subscribes to.
+  final List<String> topics;
+}
+
+/// A notification's data: `type` (trip, chat, offer, kyc, announcement, safety, sos, suggest, campaign; staff app: review, ticket), `tripId`,
 /// `status`, `channel`.
 typedef PushData = Map<String, String>;
+
+/// The staff app's channels: its own alerts and SOS.
+const _teamChannels = [
+  AndroidNotificationChannel('staff', 'Team alerts',
+      description: 'Documents to verify and new support tickets', importance: Importance.high),
+  AndroidNotificationChannel('safety', 'SOS',
+      description: 'SOS alerts from riders and drivers', importance: Importance.max, playSound: true, enableVibration: true),
+];
 
 /// Android channels; ids match the API's `PushChannel`.
 const _channels = [
@@ -83,11 +105,12 @@ class TtPush {
     return push;
   }
 
-  List<String> get _topics => ['all', _app == PushApp.driver ? 'drivers' : 'passengers'];
+  List<String> get _topics => _app.topics;
+  List<AndroidNotificationChannel> get _appChannels => _app == PushApp.team ? _teamChannels : _channels;
 
   Future<void> _start() async {
     final android = _local.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-    for (final c in _channels) {
+    for (final c in _appChannels) {
       await android?.createNotificationChannel(c);
     }
     await _local.initialize(
@@ -135,7 +158,7 @@ class TtPush {
   Future<void> _register(String token) async {
     if (!_api.session.isLoggedIn) return;
     try {
-      await _api.post('/me/devices', {'token': token, 'app': _app == PushApp.driver ? 'DRIVER' : 'PASSENGER', 'platform': 'android'});
+      await _api.post('/me/devices', {'token': token, 'app': _app.apiName, 'platform': 'android'});
     } catch (e) {
       debugPrint('Push token not saved: $e');
     }
@@ -157,7 +180,7 @@ class TtPush {
     if (data.isNotEmpty) _received.add(data);
     final n = m.notification;
     if (n == null || (suppress?.call(data) ?? false)) return;
-    final channel = _channels.firstWhere((c) => c.id == data['channel'], orElse: () => _channels[1]);
+    final channel = _appChannels.firstWhere((c) => c.id == data['channel'], orElse: () => _app == PushApp.team ? _teamChannels.first : _channels[1]);
     unawaited(_local.show(
       id: (data['tripId'] ?? m.messageId ?? '${DateTime.now().millisecondsSinceEpoch}').hashCode & 0x7fffffff,
       title: n.title,

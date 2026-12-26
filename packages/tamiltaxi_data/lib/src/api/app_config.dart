@@ -27,7 +27,11 @@ class AppConfig {
   final AppRelease passengerRelease;
   final AppRelease driverRelease;
 
-  AppRelease releaseOf(PushApp app) => app == PushApp.driver ? driverRelease : passengerRelease;
+  AppRelease releaseOf(PushApp app) => switch (app) {
+        PushApp.passenger => passengerRelease,
+        PushApp.driver => driverRelease,
+        PushApp.team => AppRelease.none,
+      };
 
   /// The API's default lead, for servers that don't send it.
   static const defaultDispatchLeadMin = 30;
