@@ -11,7 +11,8 @@ import { readPrefs, serviceOn } from './booking-prefs.js';
  * - Parcel on Auto (AUTO_PARCEL, up to 100 kg inside the auto): auto drivers who switched parcels on (off by default:
  *   it's their passenger seat) and goods 3-wheelers.
  * - Scooters (SCOOTY) also take Bike rides (a two-wheeler either way, at the Bike fare); bikes don't take Scooty rides.
- * Cab tiers (Mini, Sedan, SUV) are served only by their own vehicles.
+ * - Cabs also take the smaller cabs' trips, at the booked cab's fare (like Rapido, Ola and Uber): a Mini trip goes to
+ *   Minis, Sedans and SUVs, a Sedan trip to Sedans and SUVs, an SUV trip to SUVs only.
  */
 
 /** Two-wheelers that can carry goods-bike parcels too. */
@@ -19,6 +20,9 @@ export const PARCEL_TWO_WHEELERS: readonly VehicleKind[] = [VehicleKind.BIKE, Ve
 
 /** Passenger vehicles that can take parcels too (Services › Parcels): the two-wheelers and autos. */
 export const PARCEL_RIDE_VEHICLES: readonly VehicleKind[] = [...PARCEL_TWO_WHEELERS, VehicleKind.AUTO];
+
+/** The cabs, smallest first: each also takes the trips of those before it. */
+const CABS: readonly VehicleKind[] = [VehicleKind.CAB, VehicleKind.SEDAN, VehicleKind.SUV];
 
 /** Booking tiers: served by other vehicles, never a driver's own. */
 const BOOKING_TIERS: readonly VehicleKind[] = [VehicleKind.SCOOTY_PARCEL, VehicleKind.AUTO_PARCEL];
@@ -37,6 +41,9 @@ export function driverKindsFor(kind: VehicleKind): VehicleKind[] {
       return [VehicleKind.AUTO_PARCEL, VehicleKind.AUTO, VehicleKind.THREE_WHEELER];
     case VehicleKind.BIKE:
       return [VehicleKind.BIKE, VehicleKind.SCOOTY];
+    case VehicleKind.CAB:
+    case VehicleKind.SEDAN:
+      return CABS.slice(CABS.indexOf(kind));
     default:
       return [kind];
   }
@@ -45,12 +52,19 @@ export function driverKindsFor(kind: VehicleKind): VehicleKind[] {
 /**
  * The vehicle a [driverKind] driver takes a trip booked as [booked] as, with the [also] vehicles the rider added ("Book
  * any"): the booked one when they serve it, else their own vehicle, else the first added one they serve (a bike on a
- * parcel is a goods bike; a scooter a goods bike or Parcel on Scooty; an auto Parcel on Auto).
+ * parcel is a goods bike; a scooter a goods bike or Parcel on Scooty; an auto Parcel on Auto). A cab the rider added
+ * goes as itself, at its own fare, even when it could serve a smaller booked one.
  */
 export function servedAs(driverKind: VehicleKind, booked: VehicleKind, also: readonly VehicleKind[]): VehicleKind {
+  if (CABS.includes(driverKind) && also.includes(driverKind)) return driverKind;
   if (driverKindsFor(booked).includes(driverKind)) return booked;
   if (also.includes(driverKind)) return driverKind;
   return also.find((k) => driverKindsFor(k).includes(driverKind)) ?? booked;
+}
+
+/** A cab driver offered a smaller cab's trip: theirs to refuse, so a no doesn't count against them in ranking. */
+export function isSmallerCabTrip(driverKind: VehicleKind, booked: VehicleKind, also: readonly VehicleKind[]): boolean {
+  return CABS.indexOf(servedAs(driverKind, booked, also)) < CABS.indexOf(driverKind);
 }
 
 /**

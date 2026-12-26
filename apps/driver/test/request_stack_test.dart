@@ -55,6 +55,20 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a cab request says which cab was booked; other vehicles keep the plain tag', (tester) async {
+    final closes = DateTime.now().add(const Duration(seconds: 9));
+    for (final (kind, label) in [
+      (VehicleKind.cab, 'Mini trip'),
+      (VehicleKind.sedan, 'Sedan trip'),
+      (VehicleKind.suv, 'SUV trip'),
+      (VehicleKind.bike, 'Bike'),
+    ]) {
+      await pump(tester, [(request: Seed.rideRequest.copyWith(id: 'r', vehicle: kind), expiresAt: closes)]);
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets("the rider's extra shows as ₹50 + ₹20 with its own line; the Go To bar sits above the cards", (tester) async {
     final now = DateTime.now();
     await pump(tester, [

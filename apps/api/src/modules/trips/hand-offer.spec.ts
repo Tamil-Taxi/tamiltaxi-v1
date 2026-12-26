@@ -55,11 +55,12 @@ describe('handOfferCheck', () => {
 });
 
 describe('servesTrip', () => {
-  it('follows vehicle-match: scooters take Bike rides, bikes take goods-bike parcels, cabs only their own tier', () => {
+  it('follows vehicle-match: scooters take Bike rides, bikes take goods-bike parcels, cabs the smaller cabs\' trips', () => {
     expect(servesTrip('SCOOTY', 'BIKE', [])).toBe(true);
     expect(servesTrip('BIKE', 'SCOOTY', [])).toBe(false);
     expect(servesTrip('BIKE', 'GOODS_BIKE', [])).toBe(true);
-    expect(servesTrip('SEDAN', 'CAB', [])).toBe(false);
+    expect(servesTrip('SEDAN', 'CAB', [])).toBe(true);
+    expect(servesTrip('CAB', 'SEDAN', [])).toBe(false);
   });
 
   it('takes the vehicles the rider added ("Book any")', () => {

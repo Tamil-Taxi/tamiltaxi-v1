@@ -275,6 +275,18 @@ history.
 
 > The Tamil Taxi Driver upload after 0.1.6
 
+### Bigger cabs take smaller cabs' trips
+
+Labels: plan, api, driver
+
+A Mini trip goes to Minis, Sedans and SUVs, a Sedan trip to Sedans and SUVs, an SUV trip to SUVs only, at the fare of
+the cab the rider booked. The driver sees which cab was booked and takes it or not (26 Dec 2026).
+
+- [x] API: matching, the booked cab's fare, a no to a smaller cab's trip not counted in ranking
+- [x] Driver app: "Mini trip" / "Sedan trip" / "SUV trip" badge on the request card and the background bubble
+- [ ] Deploy the API with the 0.1.7 release
+- [ ] On a real phone: a Sedan driver gets a Mini request with the badge and completes it at the Mini fare
+
 ---
 
 ## Production launch

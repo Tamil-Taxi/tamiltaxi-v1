@@ -306,6 +306,8 @@ class _RailItem extends StatelessWidget {
   }
 }
 
+const _cabs = {VehicleKind.cab, VehicleKind.sedan, VehicleKind.suv};
+
 class _RequestCard extends StatelessWidget {
   const _RequestCard({
     super.key,
@@ -363,7 +365,11 @@ class _RequestCard extends StatelessWidget {
               Expanded(
                 child: Wrap(spacing: 6, runSpacing: 6, children: [
                   _Tag(icon: Symbols.star_rounded, label: r.customerRating.toStringAsFixed(1), bg: TtColors.warningTint, fg: TtColors.warningText),
-                  _Tag(icon: r.vehicle.icon, label: r.vehicle.label, bg: TtColors.infoTint, fg: TtColors.navy900),
+                  // Cabs also get smaller cabs' trips: a solid badge says which cab the rider booked (and pays for).
+                  if (_cabs.contains(r.vehicle))
+                    _Tag(icon: r.vehicle.icon, label: '${r.vehicle.label} trip', bg: TtColors.navy900, fg: Colors.white)
+                  else
+                    _Tag(icon: r.vehicle.icon, label: r.vehicle.label, bg: TtColors.infoTint, fg: TtColors.navy900),
                   for (final p in perks)
                     if (p.comparative) _Tag(icon: p.icon, label: p.label, bg: p.bg, fg: p.fg),
                   if (shift != null) ...[

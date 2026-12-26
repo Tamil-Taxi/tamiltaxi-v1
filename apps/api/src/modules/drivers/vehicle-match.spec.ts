@@ -1,5 +1,5 @@
 import { VehicleKind } from '../../generated/prisma/enums.js';
-import { DRIVER_VEHICLE_KINDS, driverKindsFor, servedAs } from './vehicle-match.js';
+import { DRIVER_VEHICLE_KINDS, driverKindsFor, isSmallerCabTrip, servedAs } from './vehicle-match.js';
 
 describe('vehicle match', () => {
   it('bike and scooter drivers are searched for goods-bike parcels, never the other way round', () => {
@@ -12,10 +12,10 @@ describe('vehicle match', () => {
     expect(driverKindsFor(VehicleKind.SCOOTY)).toEqual([VehicleKind.SCOOTY]);
   });
 
-  it('autos and cab tiers are served only by their own vehicles', () => {
+  it('a cab also takes the smaller cabs\' trips, never a bigger one\'s; autos only their own', () => {
     expect(driverKindsFor(VehicleKind.AUTO)).toEqual([VehicleKind.AUTO]);
-    expect(driverKindsFor(VehicleKind.CAB)).toEqual([VehicleKind.CAB]);
-    expect(driverKindsFor(VehicleKind.SEDAN)).toEqual([VehicleKind.SEDAN]);
+    expect(driverKindsFor(VehicleKind.CAB)).toEqual([VehicleKind.CAB, VehicleKind.SEDAN, VehicleKind.SUV]);
+    expect(driverKindsFor(VehicleKind.SEDAN)).toEqual([VehicleKind.SEDAN, VehicleKind.SUV]);
     expect(driverKindsFor(VehicleKind.SUV)).toEqual([VehicleKind.SUV]);
   });
 
@@ -28,6 +28,24 @@ describe('vehicle match', () => {
     // Its own vehicle before a tier it also serves.
     expect(servedAs(THREE_WHEELER, GOODS_BIKE, [AUTO_PARCEL, THREE_WHEELER])).toBe(THREE_WHEELER);
     expect(servedAs(AUTO, GOODS_BIKE, [THREE_WHEELER])).toBe(GOODS_BIKE);
+  });
+
+  it('a bigger cab goes at the booked cab, or as itself when the rider added it', () => {
+    const { AUTO, CAB, SEDAN, SUV } = VehicleKind;
+    expect(servedAs(SUV, CAB, [])).toBe(CAB);
+    expect(servedAs(SEDAN, CAB, [AUTO, SEDAN, SUV])).toBe(SEDAN);
+    expect(servedAs(SUV, CAB, [AUTO, SEDAN])).toBe(CAB);
+    expect(servedAs(SUV, AUTO, [SEDAN])).toBe(SEDAN);
+    expect(servedAs(CAB, CAB, [SEDAN, SUV])).toBe(CAB);
+  });
+
+  it("only a smaller cab's trip is free to refuse", () => {
+    const { BIKE, CAB, SCOOTY, SEDAN, SUV } = VehicleKind;
+    expect(isSmallerCabTrip(SEDAN, CAB, [])).toBe(true);
+    expect(isSmallerCabTrip(SUV, SEDAN, [])).toBe(true);
+    expect(isSmallerCabTrip(SEDAN, SEDAN, [])).toBe(false);
+    expect(isSmallerCabTrip(SEDAN, CAB, [SEDAN])).toBe(false);
+    expect(isSmallerCabTrip(SCOOTY, BIKE, [])).toBe(false);
   });
 
   it('booking tiers are not vehicles a driver registers with', () => {

@@ -238,6 +238,10 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 - **Cab rates by the km:** trip details show Mini ₹26, Sedan ₹30 and SUV ₹60 a km next to the distance; the server already
   charges them.
 
+- **Smaller cab trips for bigger cabs:** a Sedan driver also gets Mini trips and an SUV driver Mini and Sedan trips, at
+  the fare of the cab the rider booked. Each request has a badge, "Mini trip", "Sedan trip" or "SUV trip"; saying no
+  to a smaller cab's trip doesn't lower the driver's place in the queue. A Mini never gets a Sedan or SUV trip.
+
 ### 0.1.6 (code 8) · 13 Dec 2026
 
 Release: `driver-v0.1.6+8` at `ede8f8e`
@@ -493,6 +497,10 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `0bf3764` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
+
+- **Bigger cabs take smaller cabs' trips (API):** Mini trips go to Minis, Sedans and SUVs, Sedan trips to Sedans and
+  SUVs, at the booked cab's fare. **Deploy it with the driver app 0.1.7**, which has the badge that says which cab was
+  booked.
 
 ### 26 Dec 2026 (second) · API and admin at `0bf3764`, campaigns to drivers
 

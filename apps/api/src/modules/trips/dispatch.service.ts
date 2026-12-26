@@ -7,7 +7,7 @@ import { Prisma, type Trip } from '../../generated/prisma/client.js';
 import { CancelCode, CancelledBy, Gender, RideMode, TripOfferOutcome, TripStatus, type VehicleKind, WomenDriverPref } from '../../generated/prisma/enums.js';
 import { DriverLocationService } from '../drivers/driver-location.service.js';
 import { fitsPrefs, readPrefs, serviceOn, shiftHelpersOf, takesShift } from '../drivers/booking-prefs.js';
-import { servedAs } from '../drivers/vehicle-match.js';
+import { isSmallerCabTrip, servedAs } from '../drivers/vehicle-match.js';
 import { TripDriversService } from '../drivers/trip-drivers.service.js';
 import { applyWomenPref, womenAmong } from '../drivers/women-drivers.js';
 import { roadKm } from '../geo/eta-model.js';
@@ -195,10 +195,20 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
 
   /** The driver said no: never offer them this trip again, give their place to the next candidate. */
   async decline(tripId: string, driverId: string): Promise<void> {
-    await this.offerStats.record(driverId, 'declined');
+    await this.recordNo(tripId, driverId, 'declined');
     await this.redis.multi().sadd(declinedKey(tripId), driverId).expire(declinedKey(tripId), 900).exec();
     await this.log.answered(tripId, driverId, TripOfferOutcome.DECLINED);
     await this.next(tripId, driverId);
+  }
+
+  /** Counts a no against [driverId] in ranking, unless it was a smaller cab's trip (they may choose). */
+  private async recordNo(tripId: string, driverId: string, event: 'declined' | 'ignored'): Promise<void> {
+    const [trip, driver] = await Promise.all([
+      this.prisma.trip.findUnique({ where: { id: tripId }, select: { vehicleKind: true, alsoKinds: true } }),
+      this.prisma.driver.findUnique({ where: { id: driverId }, select: { vehicleKind: true } }),
+    ]);
+    if (trip && driver && isSmallerCabTrip(driver.vehicleKind, trip.vehicleKind, trip.alsoKinds)) return;
+    await this.offerStats.record(driverId, event);
   }
 
   /** [driverId] declined, let the offer time out or was released: their place goes to the next candidate. */
@@ -326,14 +336,14 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
       // A driver booking in the passenger app is never offered their own trip.
       this.prisma.driver.findUnique({ where: { userId: trip.passengerId }, select: { id: true } }),
     ]);
+    // One entry per driver: several of the trip's vehicles can find the same one (an SUV on "Book any").
+    const found = [...new Map(perKind.flat().map((d) => [d.driverId, d])).values()];
     // Paused drivers (too many cancellations) are offline anyway; this covers an index entry left behind.
-    const paused = await this.blocks.pausedAmong(perKind.flat().map((d) => d.driverId));
-    const inRange = perKind.flat().filter((d) => !declined.includes(d.driverId) && !paused.has(d.driverId) && d.driverId !== own?.id);
+    const paused = await this.blocks.pausedAmong(found.map((d) => d.driverId));
+    const inRange = found.filter((d) => !declined.includes(d.driverId) && !paused.has(d.driverId) && d.driverId !== own?.id);
     // Drivers' booking preferences (pickup distance, trip length, go-to destination): only trips that fit.
     const nearby = await this.fittingPrefs(inRange, trip);
-    // A driver can show up under several vehicles (a bike for both a Bike ride and a goods-bike parcel): count them once.
-    const count = (ds: { driverId: string }[]) => new Set(ds.map((d) => d.driverId)).size;
-    await this.log.searched(trip.id, { radiusKm, inRange: count(perKind.flat()), eligible: count(nearby) });
+    await this.log.searched(trip.id, { radiusKm, inRange: found.length, eligible: nearby.length });
     // One ETA lookup for every candidate (per-cell cache, then a single Route Matrix call for the misses).
     const etas = await etasByMode(
       nearby.map((d) => ({ at: d, vehicleKind: d.kind })),
@@ -597,7 +607,7 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
   private async onTimeout(tripId: string, driverId: string): Promise<void> {
     if (!(await this.isOfferedTo(tripId, driverId))) return;
     this.logger.debug(`Offer for ${tripId} to ${driverId} timed out`);
-    await this.offerStats.record(driverId, 'ignored');
+    await this.recordNo(tripId, driverId, 'ignored');
     await this.log.answered(tripId, driverId, TripOfferOutcome.TIMED_OUT);
     await this.next(tripId, driverId);
   }
@@ -606,7 +616,7 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
 /**
  * [trip] as matched with a driver of [driverKind]: an added vehicle ("Book any") takes its own quote from
  * `alsoFares` (a bike driver on a parcel takes it as a goods bike, [servedAs]); a driver who can serve the booked
- * vehicle (a scooter on a Bike ride) or an unknown one leaves the trip as it is.
+ * vehicle (a scooter on a Bike ride, a Sedan on a Mini trip) or an unknown one leaves the trip as it is.
  */
 export function asVehicle(trip: Trip, driverKind: VehicleKind | undefined): Trip {
   const kind = driverKind && servedAs(driverKind, trip.vehicleKind, trip.alsoKinds);

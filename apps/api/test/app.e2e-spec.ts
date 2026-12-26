@@ -22,6 +22,7 @@ import { statsKey } from '../src/modules/trips/driver-rank.js';
 import { DEMAND_RES, DemandService, SURGE_CELLS_KEY } from '../src/modules/geo/demand.service.js';
 import { cellAt } from '../src/modules/geo/h3.util.js';
 import { haversineMeters } from '../src/modules/fares/fare-engine.js';
+import { DriverOfferStatsService } from '../src/modules/trips/driver-offer-stats.service.js';
 import { DriverLocationService } from '../src/modules/drivers/driver-location.service.js';
 import { istHourOf } from '../src/modules/safety/night-window.js';
 import { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_PHONE, ownerLogin, panelLogin, setAdminLogin } from './admin-auth.js';
@@ -290,6 +291,44 @@ describe('Tamil Taxi API (e2e)', () => {
     await http.post(`/v1/trips/${bike.id}/cancel`).set(pax).send({}).expect(200);
     await http.post('/v1/drivers/me/offline').set('Authorization', `Bearer ${scooty}`).expect(200);
   }, 30_000);
+
+  it('a Sedan sees and takes a Mini trip at the Mini fare, may refuse it freely, and a Mini never gets a Sedan trip', async () => {
+    const pickup = { lat: 10.9905, lng: 76.9405, name: 'Perur Road' };
+    const near = { lat: 10.9907, lng: 76.9407 };
+    const pax = { Authorization: `Bearer ${await login()}` };
+    const book = async (vehicleKind: string) => (await http.post('/v1/trips').set(pax).send({ kind: 'RIDE', vehicleKind, pickup, drop: BROOKEFIELDS }).expect(201)).body;
+    const offered = async (driver: string, tripId: string, tries = 24): Promise<{ trip: { vehicleKind: string; fareTotal: number } } | undefined> => {
+      for (let i = 0; i < tries; i++) {
+        const open = (await http.get('/v1/trips/offers').set('Authorization', `Bearer ${driver}`).expect(200)).body as { trip: { id: string; vehicleKind: string; fareTotal: number } }[];
+        const hit = open.find((o) => o.trip.id === tripId);
+        if (hit) return hit;
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      return undefined;
+    };
+    const sedan = await onlineDriver('SEDAN', near);
+    const sedanId = (await http.get('/v1/drivers/me').set({ Authorization: `Bearer ${sedan}` }).expect(200)).body.id as string;
+
+    // Refused: the trip says Mini, and the no isn't counted against the driver.
+    const first = await book('CAB');
+    expect((await offered(sedan, first.id))?.trip).toMatchObject({ vehicleKind: 'CAB', fareTotal: first.fareTotal });
+    await http.post(`/v1/trips/${first.id}/decline`).set({ Authorization: `Bearer ${sedan}` }).expect(204);
+    const stats = (await app.get(DriverOfferStatsService).forDrivers([sedanId])).get(sedanId)!.stats;
+    expect(stats).toMatchObject({ offered: 1, declined: 0, ignored: 0 });
+    await http.post(`/v1/trips/${first.id}/cancel`).set(pax).send({}).expect(200);
+
+    // Taken: it stays a Mini trip at the Mini fare.
+    const second = await book('CAB');
+    expect((await acceptWhenOffered(second.id, sedan)).body).toMatchObject({ vehicleKind: 'CAB', fareTotal: second.fareTotal });
+    await http.post(`/v1/trips/${second.id}/cancel`).set(pax).send({}).expect(200);
+    await http.post('/v1/drivers/me/offline').set('Authorization', `Bearer ${sedan}`).expect(200);
+
+    const mini = await onlineDriver('CAB', near);
+    const third = await book('SEDAN');
+    expect(await offered(mini, third.id, 16)).toBeUndefined();
+    await http.post(`/v1/trips/${third.id}/cancel`).set(pax).send({}).expect(200);
+    await http.post('/v1/drivers/me/offline').set('Authorization', `Bearer ${mini}`).expect(200);
+  }, 40_000);
 
   it('rents a sedan by the hour, end to end, at the package price', async () => {
     // Away from the Gandhipuram tests (their demand doesn't touch these fixed prices anyway).
