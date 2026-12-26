@@ -113,7 +113,9 @@ class _D19CollectPaymentScreenState extends ConsumerState<D19CollectPaymentScree
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         const Icon(Symbols.verified_rounded, fill: 1, color: Colors.white, size: 18),
                         const SizedBox(width: 6),
-                        Text('Delivered · OTP verified', style: t.bodySmallMedium.copyWith(color: Colors.white)),
+                        Flexible(
+                          child: Text('Delivered · OTP verified', style: t.bodySmallMedium.copyWith(color: Colors.white)),
+                        ),
                       ]),
                     )
                   else

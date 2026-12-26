@@ -247,6 +247,8 @@ Release: `passenger-v0.1.0+1` at `42008b6`
   invite on Home and in Account › Car owner, with exactly what the owner will see (car, trips, fares, live location while
   online, never the passenger), and accepts, declines or leaves later. Two drivers of one owner can share a car in shifts.
 - **Privacy policy:** says what a car owner sees after the driver accepts.
+- **Fix · Collect screen on small phones:** "Delivered · OTP verified" no longer runs off the edge on a narrow screen or with
+  large text; it wraps.
 
 ### 0.1.6 (code 8) · 13 Dec 2026
 
