@@ -491,11 +491,17 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `2a4f2b1` (API) and `bd435e9` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
+Staging runs `2d63c98` (API) and `bd435e9` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
 
-- `2d63c98` Cab fares by the km only: Mini ₹26, Sedan ₹30, SUV ₹60 a km, no base fare or time charge; minimum fares,
-  waiting, rental and outstation prices stay (API).
+### 26 Dec 2026 · API at `2d63c98`, cab fares by the km
+
+Release: `staging-2026-12-26` at `2d63c98`
+
+- **Cab fares by the km only (API):** Mini ₹26, Sedan ₹30, SUV ₹60 a km, no base fare or time charge; minimum fares,
+  waiting, rental and outstation prices stay.
+
+Backup, rollback image and checks: [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 18 Dec 2026 · admin at `bd435e9`, last location in map view
 

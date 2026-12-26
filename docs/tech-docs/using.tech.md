@@ -3386,6 +3386,15 @@ admin healthy, both Map IDs and the Maps key in the running admin's `.next/stati
 admin `/login` 200 on both names and `/users/test`, `/drivers/test` 307 to sign-in when signed out, 141 users, 61 trips
 and 44 drivers before and after, no errors in the admin log.
 
+**Deployed 26 Dec 2026:** API only at `2d63c98` (`2a4f2b1..2d63c98`; admin unchanged): cab fares by the km only (see 6f).
+No city has its own fares, so every city changed. The only file that differed from the running image's `dist` was
+`modules/fares/fare-rules.js`: slim release `releases/2d63c98`, that file over the running image. Backup
+`/opt/tamiltaxi/backups/20261226-2d63c98` (database dump, compose files, `nginx/`, `.env`); rollback image
+`tamiltaxi-api:rollback-20261226-2a4f2b1` (tag back to `:local`, then `up -d --no-build api`). `DEPLOYED_REVISION` now
+`2d63c98 (api), bd435e9 (admin)`. SSH allowed from this laptop's IP, then removed. Checked: no trip under way, API
+healthy, `/health` and `GET /v1/app-config` 200 on both API names, the running image's fare engine at 4.2 / 10 km: Mini
+₹109 / 260, Sedan ₹126 / 300, SUV ₹252 / 600, Auto unchanged (₹110 / 255), no errors in the API log. No trips were booked.
+
 - **Slow upload (mobile data, ~100 KB/s):** when no `package.json`, `package-lock.json`, Dockerfile or migration changed
   since the deployed build, ship only the build outputs (~3 MB instead of ~450 MB): copy `apps/api/dist`,
   `apps/api/prisma` and `apps/api/src/generated` out of the new API image and `/app/apps/admin` out of the new admin
