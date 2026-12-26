@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_team/app.dart';
 import 'package:tamiltaxi_team/data/models.dart' show Staff;
+import 'package:tamiltaxi_team/features/send_screen.dart' show nextAt;
 
 const _shot = ValueKey('shot');
 
@@ -105,6 +106,9 @@ class _Server {
   Map<String, Object?> driver = _driver();
   bool isExpired = false;
 
+  /// Driver notifications fail.
+  bool isDriverSendBroken = false;
+
   Future<http.Response> handle(http.Request r) async {
     final path = r.url.path.replaceFirst('/v1', '');
     if (r.method != 'GET') sent.add(('${r.method} $path', r.body.isEmpty ? null : jsonDecode(r.body)));
@@ -120,7 +124,32 @@ class _Server {
       'page': 1,
       'pageSize': 20,
     };
+    if (isDriverSendBroken && r.method == 'POST' && jsonDecode(r.body)['app'] == 'DRIVER') {
+      return _json({'message': 'Server busy'}, 500);
+    }
     return switch (path) {
+      '/admin/campaigns' when r.method == 'GET' => _json([
+        {
+          'id': 'c1',
+          'title': 'Busy evening ahead',
+          'body': 'Many riders are looking for a cab',
+          'app': 'DRIVER',
+          'target': 'HOME',
+          'status': 'SCHEDULED',
+          'sendAt': '2027-01-05T11:30:00.000Z',
+          'sentAt': null,
+        },
+        {
+          'id': 'c2',
+          'title': 'Weekend plans?',
+          'body': 'Book an outstation trip',
+          'app': 'PASSENGER',
+          'target': 'OUTSTATION',
+          'status': 'SENT',
+          'sendAt': '2026-12-25T11:30:00.000Z',
+          'sentAt': '2026-12-25T11:30:00.000Z',
+        },
+      ]),
       '/admin/me' => _json({
         'id': 'a',
         'name': 'Siva',
@@ -317,12 +346,78 @@ void main() {
     expect(server.sent.last.$1, 'POST /admin/sos/s1/ack');
   });
 
+  test('a morning or evening time is today, or tomorrow once it has passed', () {
+    expect(nextAt(8, DateTime(2026, 12, 31, 7)), DateTime(2026, 12, 31, 8));
+    expect(nextAt(8, DateTime(2026, 12, 31, 8)), DateTime(2027, 1, 1, 8));
+    expect(nextAt(17, DateTime(2026, 12, 31, 9)), DateTime(2026, 12, 31, 17));
+  });
+
+  testWidgets('sends a notification to both apps; a failed one is tried again for that app only', (tester) async {
+    final server = _Server()..isDriverSendBroken = true;
+    await _pump(tester, server);
+    await _tap(tester, find.text('Send a notification'));
+    await _tap(tester, find.text('Both'));
+    await tester.enterText(find.byKey(const ValueKey('title')), 'Hello');
+    await tester.enterText(find.byKey(const ValueKey('body')), 'Good morning');
+    await tester.pump();
+    Future<void> send() async {
+      await tester.ensureVisible(find.text('Send now'));
+      await _tap(tester, find.text('Send now'));
+      expect(
+        find.text("Send to every driver now?").evaluate().length +
+            find.text('Send to every rider and every driver now?').evaluate().length,
+        1,
+      );
+      await _tap(tester, find.text('Send now').last);
+    }
+
+    await send();
+    expect([for (final s in server.sent) (s.$2! as Map)['app']], ['PASSENGER', 'DRIVER']);
+    server
+      ..isDriverSendBroken = false
+      ..sent.clear();
+    await send();
+    expect(server.sent.single.$1, 'POST /admin/campaigns');
+    expect(server.sent.single.$2, {'title': 'Hello', 'body': 'Good morning', 'app': 'DRIVER', 'target': 'HOME'});
+  });
+
+  testWidgets('schedules a ready message, uses an old one again and cancels a planned one', (tester) async {
+    final server = _Server();
+    await _pump(tester, server);
+    await _tap(tester, find.text('Send a notification'));
+    await _save(tester, '12-send');
+    await _tap(tester, find.text('Drivers, evening'));
+    await _save(tester, '13-send-filled');
+    await tester.ensureVisible(find.text('Schedule'));
+    await _tap(tester, find.text('Schedule'));
+    await _save(tester, '14-send-confirm');
+    await _tap(tester, find.text('Schedule').last);
+    final sent = server.sent.single.$2! as Map;
+    expect(sent['app'], 'DRIVER');
+    final at = DateTime.parse(sent['sendAt'] as String).toLocal();
+    expect(at.hour, 17);
+    expect(at.isAfter(DateTime.now()), isTrue);
+
+    // The "Scheduled" message covers the buttons for a while.
+    await tester.pump(const Duration(seconds: 6));
+    await _settle(tester);
+    await tester.ensureVisible(find.text('Use again').last);
+    await _save(tester, '15-send-list');
+    await _tap(tester, find.text('Use again').last);
+    expect(find.widgetWithText(TextField, 'Weekend plans?'), findsOneWidget);
+    await tester.ensureVisible(find.text('Cancel'));
+    await _tap(tester, find.text('Cancel'));
+    await _tap(tester, find.text('Cancel it'));
+    expect(server.sent.last.$1, 'POST /admin/campaigns/c1/cancel');
+  });
+
   testWidgets('shows only what the role may see', (tester) async {
     await _pump(tester, _Server(level: 'SUPPORT', permissions: ['trips.view']));
     expect(find.text('Trips'), findsOneWidget);
     expect(find.text('Verify'), findsNothing);
     expect(find.text('Support'), findsNothing);
     expect(find.text('Documents to verify'), findsNothing);
+    expect(find.text('Send a notification'), findsNothing);
     await _tap(tester, find.text('Trips'));
     await _tap(tester, find.textContaining('Gandhipuram'));
     expect(find.text('Kumar Raj'), findsOneWidget);

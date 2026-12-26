@@ -2414,7 +2414,10 @@ signed with the debug keys and shared directly, never through Google Play.
   "valid until" date if printed) or reject with a reason the driver sees. Then approve the driver.
 - **Drivers, Trips:** search and filters; call, WhatsApp, hold, reactivate, take offline.
 - **Support:** tickets (reply, resolve) and SOS (handling, resolved, false alarm).
-- **Pushes:** `StaffNotifierService` listens to `DomainEvents.DriverUploaded` and `TicketCreated`; SOS comes from
+- **Send a notification** (Home; role area `engage`; 0.2.0): to riders, drivers or both, now, at the next 8 AM or 5 PM, or at
+  a picked time; ready messages in Tamil, "Use again" on earlier ones, cancel a scheduled one. Same endpoints as the
+  panel's Campaigns (6k); "both" makes one campaign per app.
+- **Pushes to staff:** `StaffNotifierService` listens to `DomainEvents.DriverUploaded` and `TicketCreated`; SOS comes from
   `NotifierService`. A tap opens the driver, the ticket or the SOS list. A driver signing up gives one push, once
   everything is uploaded, not one per document.
 - **Setup for pushes:** register `com.tamiltaxi.team` in the Firebase project and put its `google-services.json` (git-ignored)

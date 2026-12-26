@@ -1,7 +1,8 @@
 # Tamil Taxi Team (staff app)
 
 Internal Flutter app for the people who run Tamil Taxi: check driver documents, approve drivers, answer support tickets
-and SOS alerts, look up drivers and trips, and get a push when something needs attention.
+and SOS alerts, look up drivers and trips, send notifications to the rider and driver apps, and get a push when something
+needs attention.
 
 Android id `com.tamiltaxi.team`. Workspace name `@tamiltaxi/team`. Not on Google Play: share the APK directly.
 

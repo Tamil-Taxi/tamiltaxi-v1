@@ -325,3 +325,51 @@ class SosAlert {
 
   bool get isActive => status == 'OPEN' || status == 'ACKNOWLEDGED';
 }
+
+/// The screen of the rider app a notification opens (drivers always get their home screen).
+enum CampaignTarget {
+  home('HOME', 'Home'),
+  outstation('OUTSTATION', 'Outstation'),
+  rental('RENTAL', 'Rentals'),
+  parcel('PARCEL', 'Parcel');
+
+  const CampaignTarget(this.api, this.label);
+  final String api;
+  final String label;
+}
+
+/// `GET /admin/campaigns`: a notification to every rider or every driver.
+class Campaign {
+  const Campaign({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.isDriver,
+    required this.target,
+    required this.status,
+    this.sendAt,
+  });
+
+  factory Campaign.fromJson(JsonMap j) => Campaign(
+    id: _str(j['id']),
+    title: _str(j['title']),
+    body: _str(j['body']),
+    isDriver: j['app'] == 'DRIVER',
+    target: CampaignTarget.values.firstWhere((t) => t.api == j['target'], orElse: () => CampaignTarget.home),
+    status: _str(j['status']),
+    sendAt: _date(j['sentAt']) ?? _date(j['sendAt']),
+  );
+
+  final String id;
+  final String title;
+  final String body;
+  final bool isDriver;
+  final CampaignTarget target;
+
+  /// SCHEDULED, SENT or CANCELLED.
+  final String status;
+
+  /// When it was sent, or will be.
+  final DateTime? sendAt;
+  bool get isScheduled => status == 'SCHEDULED';
+}

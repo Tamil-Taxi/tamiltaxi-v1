@@ -7,6 +7,7 @@ import '../common/widgets.dart';
 import '../data/models.dart';
 import '../data/staff_api.dart';
 import 'account_screen.dart';
+import 'send_screen.dart';
 import 'support_tab.dart';
 
 /// What waits for the team, then today's numbers.
@@ -77,6 +78,19 @@ class HomeTab extends ConsumerWidget {
                 ),
                 const Icon(Symbols.chevron_right_rounded, color: Colors.white),
               ],
+            ),
+          ),
+        ],
+        if (staff.can('engage.view')) ...[
+          const SizedBox(height: TtSpacing.m),
+          TtCard(
+            padding: EdgeInsets.zero,
+            child: ListTile(
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SendScreen())),
+              leading: const Icon(Symbols.campaign_rounded, color: TtColors.coral600),
+              title: Text('Send a notification', style: context.type.bodySmallMedium),
+              subtitle: Text('To the rider and driver apps', style: context.type.listMeta),
+              trailing: const Icon(Symbols.chevron_right_rounded),
             ),
           ),
         ],

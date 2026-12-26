@@ -1,7 +1,7 @@
 {
   "name": "@tamiltaxi/team",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "scripts": {
     "get": "sh ../../scripts/flutter.sh pub get",
     "analyze": "sh ../../scripts/flutter.sh analyze",

@@ -93,6 +93,28 @@ class StaffApi {
   Future<void> closeSos(String id, {required bool isFalseAlarm, String? note}) =>
       _api.post('/admin/sos/$id/resolve', {'status': isFalseAlarm ? 'FALSE_ALARM' : 'RESOLVED', 'note': ?note});
 
+  /// Scheduled ones first, then the latest sent ones.
+  Future<List<Campaign>> campaigns() async => [
+    for (final c in await _api.get('/admin/campaigns') as List) Campaign.fromJson((c as Map).cast()),
+  ];
+
+  /// A notification to every rider or every driver, now or at [sendAt].
+  Future<void> sendCampaign({
+    required String title,
+    required String body,
+    required bool toDrivers,
+    required CampaignTarget target,
+    DateTime? sendAt,
+  }) => _api.post('/admin/campaigns', {
+    'title': title,
+    'body': body,
+    'app': toDrivers ? 'DRIVER' : 'PASSENGER',
+    'target': toDrivers ? CampaignTarget.home.api : target.api,
+    if (sendAt != null) 'sendAt': sendAt.toUtc().toIso8601String(),
+  });
+
+  Future<void> cancelCampaign(String id) => _api.post('/admin/campaigns/$id/cancel');
+
   /// A private file (document, photo, ticket attachment), loaded with the staff token.
   ImageProvider file(String name) {
     if (name.startsWith('http')) return NetworkImage(name);
@@ -135,6 +157,11 @@ final homeProvider = FutureProvider.autoDispose<HomeData>((ref) async {
     if (staff.can('support.view')) api.openSos() else Future.value(),
   ]);
   return HomeData(stats: got[0]! as Stats, reviews: got[1] as Map<ReviewStage, int>?, openSos: got[2] as int?);
+});
+
+final campaignsProvider = FutureProvider.autoDispose<List<Campaign>>((ref) {
+  ref.watch(refreshProvider);
+  return ref.watch(staffApiProvider).campaigns();
 });
 
 final driverInfoProvider = FutureProvider.autoDispose.family<DriverInfo, String>((ref, id) {
