@@ -25,9 +25,9 @@ export const FARE_RULES: Readonly<Record<VehicleKind, FareRule>> = {
   // Tamil Nadu government auto fare (G.O. Ms. No. 366, Home (Transport-I), 27 Oct 2026): ₹50 for the first 1.8 km, then
   // ₹25 a km, no time charge, waiting ₹1 a minute. base 5 + 25 × km is exactly ₹50 at 1.8 km; the minimum covers less.
   AUTO: { base: 5, perKm: 25, perMin: 0, minFare: 50, waitPerMin: 1, etaMin: 4, isGoods: false, capacity: 3 },
-  CAB: { base: 48, perKm: 15, perMin: 1.5, minFare: 90, waitPerMin: 2, etaMin: 6, isGoods: false, capacity: 4 },
-  SEDAN: { base: 58, perKm: 18, perMin: 1.8, minFare: 110, waitPerMin: 2, etaMin: 7, isGoods: false, capacity: 4 },
-  SUV: { base: 80, perKm: 24, perMin: 2.2, minFare: 150, waitPerMin: 3, etaMin: 9, isGoods: false, capacity: 6 },
+  CAB: { base: 0, perKm: 26, perMin: 0, minFare: 90, waitPerMin: 2, etaMin: 6, isGoods: false, capacity: 4 },
+  SEDAN: { base: 0, perKm: 30, perMin: 0, minFare: 110, waitPerMin: 2, etaMin: 7, isGoods: false, capacity: 4 },
+  SUV: { base: 0, perKm: 60, perMin: 0, minFare: 150, waitPerMin: 3, etaMin: 9, isGoods: false, capacity: 6 },
   GOODS_BIKE: { base: 10, perKm: 5, perMin: 0.05, minFare: 30, waitPerMin: 1, etaMin: 3, isGoods: true, capacity: 10 },
   // Parcel on Scooty: a little above the goods bike (like the Scooty ride), 20 kg on the footboard and seat (vehicle-match.ts).
   SCOOTY_PARCEL: { base: 12, perKm: 5.5, perMin: 0.1, minFare: 32, waitPerMin: 1, etaMin: 3, isGoods: true, capacity: 20 },

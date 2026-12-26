@@ -36,6 +36,8 @@ pre-releases on GitHub.
 ### Next release: 0.1.7 (code 8)
 
 - **Fix · Version on Account:** Account and About show the installed version; they said 0.1.3 since that release.
+- **Cab rates by the km:** the fare details show Mini ₹26, Sedan ₹30 and SUV ₹60 a km next to the distance; the server already
+  charges them, 0.1.6 still shows the old rate beside the right amount.
 
 ### 0.1.6 (code 7) · 14 Dec 2026
 
@@ -233,6 +235,8 @@ Release: `passenger-v0.1.0+1` at `42008b6`
   flag pin instead of the green dot and red pin: going to the pickup (D-16), the ride in progress (D-18), the
   delivery in progress (D-21) and the meter's "trip so far" map (D-42, the person pin where the meter started). At a
   parcel or Packers & Movers pickup the vehicle alone marks the spot, so no pin peeks out from behind it.
+- **Cab rates by the km:** trip details show Mini ₹26, Sedan ₹30 and SUV ₹60 a km next to the distance; the server already
+  charges them.
 
 ### 0.1.6 (code 8) · 13 Dec 2026
 

@@ -208,14 +208,14 @@ abstract final class Seed {
   static const cab = VehicleType(
     kind: VehicleKind.cab,
     name: 'Mini',
-    fareRule: FareRule(base: 48, perKm: 15, perMin: 1.5, minFare: 90, waitPerMin: 2),
+    fareRule: FareRule(base: 0, perKm: 26, perMin: 0, minFare: 90, waitPerMin: 2),
     etaMin: 6,
     seats: 4,
   );
   static const sedan = VehicleType(
     kind: VehicleKind.sedan,
     name: 'Sedan',
-    fareRule: FareRule(base: 58, perKm: 18, perMin: 1.8, minFare: 110, waitPerMin: 2),
+    fareRule: FareRule(base: 0, perKm: 30, perMin: 0, minFare: 110, waitPerMin: 2),
     etaMin: 7,
     seats: 4,
     badge: 'Comfort',
@@ -223,7 +223,7 @@ abstract final class Seed {
   static const suv = VehicleType(
     kind: VehicleKind.suv,
     name: 'SUV',
-    fareRule: FareRule(base: 80, perKm: 24, perMin: 2.2, minFare: 150, waitPerMin: 3),
+    fareRule: FareRule(base: 0, perKm: 60, perMin: 0, minFare: 150, waitPerMin: 3),
     etaMin: 9,
     seats: 6,
   );

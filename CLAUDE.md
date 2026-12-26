@@ -257,7 +257,7 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 - **Fare engine** (same in the apps and the API): `max(minFare, (base + perKm·km + perMin·min) × multiplier)`,
   multiplier ≤ `maxMultiplier` (1.5) and never applied to the minimum-fare top-up,
   each line rounded down. No peak by default (`currentMultiplier` 1.0): demo quotes Bike ₹35, Scooty ₹39, Auto ₹110,
-  Mini ₹132, Sedan ₹158, SUV ₹210 (tiers: `using.tech.md` 6f; `CAB` is "Mini"). Autos charge
+  Mini ₹109, Sedan ₹126, SUV ₹252 (tiers: `using.tech.md` 6f; `CAB` is "Mini"). Cabs charge by the km only. Autos charge
   the Tamil Nadu government fare (G.O. Ms. No. 366, 27 Oct 2026: ₹50 for 1.8 km, then ₹25 a km).
 - **H3:** res 8 for service areas, the driver index and heatmaps; zones use their city's resolution or finer (to res
   10, per zone); res 7 for demand and surge; res 9/8/7 for learned ETA.
@@ -318,3 +318,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 13 Dec 2026 | Key facts: staging takes only the code sent (`OTP_DEV_MODE=false`) |
 | 14 Dec 2026 | Key facts: staging HTTPS by nginx + certbot (Caddy removed) |
 | 14 Dec 2026 | Rule 1.4: staging on a t3.small (Intel; the t3a.small was ~25% slower for the API) |
+| 26 Dec 2026 | Key facts: cab fares by the km only (Mini ₹26, Sedan ₹30, SUV ₹60); demo quotes updated |

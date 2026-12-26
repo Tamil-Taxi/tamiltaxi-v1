@@ -23,7 +23,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await _openSheet(tester);
 
-    const tiers = {'Bike': 35, 'Scooty': 39, 'Auto': 110, 'Mini': 132, 'Sedan': 158, 'SUV': 210};
+    const tiers = {'Bike': 35, 'Scooty': 39, 'Auto': 110, 'Mini': 109, 'Sedan': 126, 'SUV': 252};
     for (final MapEntry(key: name, value: fare) in tiers.entries) {
       expect(find.text(name, skipOffstage: false), findsWidgets, reason: name);
       expect(find.text(formatInr(fare), skipOffstage: false), findsWidgets, reason: '$name $fare');
@@ -93,18 +93,18 @@ void main() {
   testWidgets('Book Any: one row for Auto, Mini, Sedan or SUV; booking adds the others to the search', (tester) async {
     final container = await pumpRoute(tester, Routes.chooseVehicle);
     await tester.pump(const Duration(seconds: 1));
-    // Demo fares: Auto ₹110 … SUV ₹210.
+    // Demo fares: Mini ₹109 … SUV ₹252.
     expect(find.text('Book Any'), findsOneWidget);
-    expect(find.text('Auto, Mini, Sedan or SUV'), findsOneWidget);
-    expect(find.text('₹110–₹210'), findsOneWidget);
+    expect(find.text('Mini, Auto, Sedan or SUV'), findsOneWidget);
+    expect(find.text('₹109–₹252'), findsOneWidget);
     await tester.tap(find.text('Book Any'));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Book Any · ₹110–₹210'), findsOneWidget);
+    expect(find.text('Book Any · ₹109–₹252'), findsOneWidget);
     final flow = container.read(rideFlowProvider);
     expect(flow.bookAny, isTrue);
-    expect(flow.vehicle, VehicleKind.auto);
+    expect(flow.vehicle, VehicleKind.cab);
     await container.read(rideFlowProvider.notifier).book();
-    expect(container.read(rideFlowProvider).alsoVehicles, [VehicleKind.cab, VehicleKind.sedan, VehicleKind.suv]);
+    expect(container.read(rideFlowProvider).alsoVehicles, [VehicleKind.auto, VehicleKind.sedan, VehicleKind.suv]);
     await container.read(rideFlowProvider.notifier).cancelSearch();
     // Choosing one vehicle again leaves Book Any.
     container.read(rideFlowProvider.notifier).selectVehicle(VehicleKind.bike);

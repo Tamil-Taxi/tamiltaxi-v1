@@ -229,14 +229,14 @@
         "multiplier": 1.1
       },
       "expected": {
-        "base": 48,
-        "distanceCharge": 63,
-        "timeCharge": 21,
+        "base": 0,
+        "distanceCharge": 109,
+        "timeCharge": 0,
         "minFareTopUp": 0,
-        "subtotal": 132,
+        "subtotal": 109,
         "multiplier": 1.1,
-        "peakCharge": 13,
-        "total": 145
+        "peakCharge": 10,
+        "total": 119
       }
     },
     {
@@ -281,14 +281,14 @@
       "name": "Cab short hop at 1.3x: surged ride still just under the minimum",
       "input": {
         "vehicleKind": "CAB",
-        "distanceKm": 1.0,
-        "durationMin": 3,
+        "distanceKm": 2.6,
+        "durationMin": 9,
         "multiplier": 1.3
       },
       "expected": {
-        "base": 48,
-        "distanceCharge": 15,
-        "timeCharge": 4,
+        "base": 0,
+        "distanceCharge": 67,
+        "timeCharge": 0,
         "minFareTopUp": 3,
         "subtotal": 70,
         "multiplier": 1.3,
@@ -420,14 +420,14 @@
         "multiplier": 1.2
       },
       "expected": {
-        "base": 58,
-        "distanceCharge": 75,
-        "timeCharge": 25,
+        "base": 0,
+        "distanceCharge": 126,
+        "timeCharge": 0,
         "minFareTopUp": 0,
-        "subtotal": 158,
+        "subtotal": 126,
         "multiplier": 1.2,
-        "peakCharge": 31,
-        "total": 189
+        "peakCharge": 25,
+        "total": 151
       }
     },
     {
@@ -439,10 +439,10 @@
         "multiplier": 1
       },
       "expected": {
-        "base": 80,
-        "distanceCharge": 26,
-        "timeCharge": 8,
-        "minFareTopUp": 36,
+        "base": 0,
+        "distanceCharge": 66,
+        "timeCharge": 0,
+        "minFareTopUp": 84,
         "subtotal": 150,
         "multiplier": 1,
         "peakCharge": 0,
@@ -564,7 +564,7 @@
       "expected": {
         "waitPerMin": 2,
         "waitingCharge": 10,
-        "total": 155
+        "total": 129
       }
     },
     {

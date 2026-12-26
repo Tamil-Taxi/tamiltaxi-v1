@@ -120,7 +120,7 @@ describe('Tamil Taxi API (e2e)', () => {
     const res = await http.post('/v1/fares/quote').set(quoter).send({ pickup: GANDHIPURAM, drop: BROOKEFIELDS }).expect(200);
     // Bike, Scooty, Auto, Mini, Sedan, SUV.
     expect(res.body.quotes.map((q: { vehicleKind: string }) => q.vehicleKind)).toEqual(['BIKE', 'SCOOTY', 'AUTO', 'CAB', 'SEDAN', 'SUV']);
-    expect(res.body.quotes.map((q: { total: number }) => q.total)).toEqual([35, 39, 110, 132, 158, 210]);
+    expect(res.body.quotes.map((q: { total: number }) => q.total)).toEqual([35, 39, 110, 109, 126, 252]);
   });
 
   it('charges autos the government night fare (1.5x, the whole fare) in the night hours only', async () => {
@@ -133,7 +133,7 @@ describe('Tamil Taxi API (e2e)', () => {
       const by = Object.fromEntries(res.body.quotes.map((q: { vehicleKind: string }) => [q.vehicleKind, q]));
       expect(by.AUTO).toMatchObject({ subtotal: 110, multiplier: 1.5, peakCharge: 55, night: true, total: 165 });
       expect(by.BIKE).toMatchObject({ night: false, total: 35 });
-      expect(by.CAB).toMatchObject({ night: false, total: 132 });
+      expect(by.CAB).toMatchObject({ night: false, total: 109 });
       const card = (await http.get('/v1/fares/rate-card').set(quoter).expect(200)).body;
       expect(card.autoNight).toEqual({ multiplier: 1.5, startHour: hour, endHour: (hour + 2) % 24 });
       // Outside the window: the day fare.
