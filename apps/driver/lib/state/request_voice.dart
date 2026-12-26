@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:intl/intl.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
+import 'package:tamiltaxi_offer_ring/tamiltaxi_offer_ring.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Language the request is read out in. The phone's own text-to-speech voice is used (Google TTS ships Tamil).
@@ -86,7 +87,14 @@ class TtsRequestSpeaker implements RequestSpeaker {
       await tts.setLanguage(spoken.locale);
       await tts.setSpeechRate(0.5);
       await tts.stop();
-      await tts.speak(spoken == language ? text : RequestSpeech.fallback);
+      // The ring goes low until the sentence ends (bounded: a stuck voice must not keep it low).
+      await tts.awaitSpeakCompletion(true);
+      await OfferRing.setLow(true);
+      try {
+        await tts.speak(spoken == language ? text : RequestSpeech.fallback).timeout(const Duration(seconds: 12));
+      } finally {
+        await OfferRing.setLow(false);
+      }
     } catch (e) {
       debugPrint('Text-to-speech unavailable: $e');
     }

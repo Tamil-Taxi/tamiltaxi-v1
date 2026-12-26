@@ -191,6 +191,7 @@ packages/
   tamiltaxi_ui/      @tamiltaxi/ui         theme, widgets (TtMap, TtButton…), illustrations, fonts
   tamiltaxi_data/    @tamiltaxi/data       models, seed, fare engine, repositories (mock + api), simulator
   flutter_overlay_window/        vendored plugin for the driver floating bubble
+  tamiltaxi_offer_ring/          Android plugin: the driver app's loud ring for a new request (alarm volume, heard on silent)
   tamiltaxi_sms_otp/             Android plugin: SMS OTP autofill (Google's SMS User Consent, one tap on Allow) in both apps
   tamiltaxi_whatsapp_otp/        Android plugin: WhatsApp OTP autofill (Meta's zero-tap / one-tap handshake) in both apps
 docs/tech-docs/using.tech.md     technical reference (source of truth)
@@ -327,3 +328,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 26 Dec 2026 | Key facts: cab fares by the km only (Mini ₹26, Sedan ₹30, SUV ₹60); demo quotes updated |
 | 26 Dec 2026 | Repo map, `team` scope, commands: internal staff app `apps/team` |
 | 26 Dec 2026 | Repo map, `operator` scope, commands: car owners' app `apps/operator` |
+| 26 Dec 2026 | Repo map: `packages/tamiltaxi_offer_ring` (loud ring for new requests in the driver app) |

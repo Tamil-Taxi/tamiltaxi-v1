@@ -1107,6 +1107,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  tamiltaxi_offer_ring:
+    dependency: "direct main"
+    description:
+      path: "../../packages/tamiltaxi_offer_ring"
+      relative: true
+    source: path
+    version: "0.1.0"
   tamiltaxi_sms_otp:
     dependency: "direct main"
     description:

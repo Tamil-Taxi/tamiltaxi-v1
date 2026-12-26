@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
+import 'package:tamiltaxi_offer_ring/tamiltaxi_offer_ring.dart';
 
 import '../state/driver_session.dart';
 import '../state/live_helpers.dart';
@@ -53,6 +54,8 @@ class BackgroundOffers {
   bool _disposed = false;
 
   void start() {
+    // A ring the push handler started while the app was closed: the request rings again once its card is up.
+    unawaited(OfferRing.stop());
     _messages = FlutterOverlayWindow.overlayListener.listen(_onOverlayMessage, onError: (Object _) {});
     // A bubble left over from before (the app was restarted while it showed) is closed now the app is in front.
     _sync();
@@ -65,6 +68,7 @@ class BackgroundOffers {
     for (final t in _rechecks) {
       t.cancel();
     }
+    unawaited(OfferRing.stop());
     unawaited(_hideAll());
   }
 
@@ -98,7 +102,26 @@ class BackgroundOffers {
   }
 
   /// From a listener on the session (online, incoming request, stacked requests, job).
-  void onSession() => _sync();
+  void onSession() {
+    _syncRing();
+    _sync();
+  }
+
+  /// The request the loud ring is for.
+  String? _ringingFor;
+
+  /// Rings while a request waits for an answer, in front and in the background. Not queued behind the overlay's calls:
+  /// it must start and stop at once. (Accept stops it in the session, before the server answers.)
+  void _syncRing() {
+    final incoming = _ref.read(driverSessionProvider).incoming;
+    if (incoming?.id == _ringingFor) return;
+    _ringingFor = incoming?.id;
+    unawaited(
+      incoming == null
+          ? OfferRing.stop()
+          : OfferRing.start(_ref.read(driverSessionProvider.notifier).incomingCountdown),
+    );
+  }
 
   void _sync({bool checkPermission = false}) {
     // One change at a time: showing / closing the overlay window must not interleave.

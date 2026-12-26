@@ -228,6 +228,11 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ### Next release: 0.1.7 (code 9)
 
+- **Fix · Loud ring for every request:** a new request rings with Tamil Taxi's own ringtone until the driver accepts, declines
+  or its time runs out, with the app open, behind other apps or closed. It plays on the phone's alarm volume, so it is heard on
+  silent or vibrate too. With the app open there was only the spoken voice before (nothing with the voice off or the media
+  volume down), and in the background one short notification sound. The ring goes low while the request is read aloud and
+  during a phone call. New plugin `packages/tamiltaxi_offer_ring`; no new permission.
 - **Fix · Phone no longer locks by itself while online:** the screen stays on while the driver is online, with the
   bubble over other apps or with Tamil Taxi open, so a request can be accepted without unlocking the phone first. The
   power button still locks it, and offline the phone locks as usual.

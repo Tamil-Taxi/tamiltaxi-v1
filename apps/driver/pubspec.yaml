@@ -16,6 +16,8 @@ dependencies:
     path: ../../packages/tamiltaxi_data
   tamiltaxi_sms_otp:
     path: ../../packages/tamiltaxi_sms_otp
+  tamiltaxi_offer_ring:
+    path: ../../packages/tamiltaxi_offer_ring
   tamiltaxi_whatsapp_otp:
     path: ../../packages/tamiltaxi_whatsapp_otp
   go_router: ^17.5.0

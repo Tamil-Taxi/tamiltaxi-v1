@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:tamiltaxi_offer_ring/tamiltaxi_offer_ring.dart';
 
 /// Ride-request alerts outside the app: the `ride_requests` notification with a full-screen intent (wakes a
 /// locked phone and opens the app on the request) that rings once per request, and the small native bridge in `MainActivity` (bring the app to the front,
@@ -131,17 +132,21 @@ abstract final class OfferAlerts {
 }
 
 /// FCM background handler (own isolate, app in the background or closed): re-posts ride requests with a
-/// full-screen intent. Registered in `main()`.
+/// full-screen intent and starts the loud ring. Registered in `main()`.
 @pragma('vm:entry-point')
 Future<void> driverBackgroundPush(RemoteMessage message) async {
   final data = message.data;
   final tripId = data['tripId'];
   if (data['type'] != 'offer' || tripId is! String || tripId.isEmpty) return;
+  final timeout = Duration(milliseconds: message.ttl != null && message.ttl! > 0 ? message.ttl! * 1000 : 20000);
+  final keepAlive = await OfferRing.startFromPush(timeout);
   await OfferAlerts.ensureReady();
   await OfferAlerts.showOfferNotification(
     tripId: tripId,
     title: message.notification?.title ?? 'New ride request',
     body: message.notification?.body ?? 'Open Tamil Taxi Driver to accept',
-    timeout: Duration(milliseconds: message.ttl != null && message.ttl! > 0 ? message.ttl! * 1000 : 20000),
+    timeout: timeout,
   );
+  // The app is closed: Android may freeze the process once this returns, with the ring still going.
+  if (keepAlive) await Future<void>.delayed(timeout);
 }

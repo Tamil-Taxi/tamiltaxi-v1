@@ -212,6 +212,35 @@ void main() {
     await _finish(tester, _container, platform);
   });
 
+  testWidgets('the loud ring starts with a request, once, and stops when it is declined', (tester) async {
+    final platform = FakeOverlayPlatform()..install(tester);
+    final calls = <String>[];
+    const ring = MethodChannel('tamiltaxi/offer_ring');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(ring, (call) async {
+      calls.add(call.method);
+      if (call.method == 'start') expect(call.arguments, greaterThan(0));
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(ring, null));
+    final offers = await _pumpOnline(tester);
+    calls.clear(); // Opening the app stops a ring the push handler left.
+    final session = _container.read(driverSessionProvider.notifier);
+    for (var i = 0; i < 600 && _container.read(driverSessionProvider).incoming == null; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(_container.read(driverSessionProvider).incoming, isNotNull);
+    offers
+      ..onSession()
+      ..onSession();
+    await tester.pump();
+    expect(calls, ['start']);
+    session.declineRequest();
+    offers.onSession();
+    await tester.pump();
+    expect(calls, ['start', 'stop']);
+    await _finish(tester, _container, platform);
+  });
+
   testWidgets('offline: no bubble in the background', (tester) async {
     final platform = FakeOverlayPlatform()..install(tester);
     final container = ProviderContainer();

@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart' show Distance, LengthUnit;
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
+import 'package:tamiltaxi_offer_ring/tamiltaxi_offer_ring.dart';
 
 import 'driver_location.dart';
 import 'driver_account.dart';
@@ -473,6 +474,7 @@ class DriverSessionController extends Notifier<DriverSessionState> {
       );
       return;
     }
+    unawaited(OfferRing.stop());
     _closedOffers.add(r.id);
     _acceptingId = r.id;
     try {
