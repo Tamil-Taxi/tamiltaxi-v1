@@ -10,6 +10,10 @@ export const DomainEvents = {
   DriverRegistered: 'driver.registered',
   /** A driver was approved: by an admin (one or in bulk) or automatically. Reactivating from On hold is not one. */
   DriverApproved: 'driver.approved',
+  /** A driver uploaded a document or profile photo that waits for an admin's review. */
+  DriverUploaded: 'driver.uploaded',
+  /** A rider or driver opened a support ticket. */
+  TicketCreated: 'support.ticket-created',
   /** An admin sent the user a message on their support ticket (with a status change, e.g. resolving it). */
   TicketReplied: 'support.ticket-replied',
 } as const;
@@ -27,6 +31,14 @@ export class DriverRegisteredEvent {
 
 export class DriverApprovedEvent {
   constructor(readonly driverId: string) {}
+}
+
+export class DriverUploadedEvent {
+  constructor(readonly driverId: string) {}
+}
+
+export class TicketCreatedEvent {
+  constructor(readonly ticketId: string) {}
 }
 
 export class TicketRepliedEvent {

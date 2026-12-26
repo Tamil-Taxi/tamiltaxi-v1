@@ -1,5 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
+import { DomainEvents, TicketCreatedEvent } from '../../core/events/domain-events.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { FileStorageService, type UploadedBlob } from '../../core/storage/file-storage.service.js';
 import type { SupportTicket } from '../../generated/prisma/client.js';
@@ -16,6 +18,7 @@ export class SupportService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly files: FileStorageService,
+    private readonly events: EventEmitter2,
   ) {}
 
   list(userId: string): Promise<SupportTicket[]> {
@@ -28,7 +31,9 @@ export class SupportService {
       const trip = await this.prisma.trip.findUnique({ where: { id: dto.tripId }, select: { passengerId: true, driver: { select: { userId: true } } } });
       if (!trip || (trip.passengerId !== userId && trip.driver?.userId !== userId)) throw new BadRequestException('Choose one of your own trips');
     }
-    return this.prisma.supportTicket.create({ data: { ...dto, userId } });
+    const ticket = await this.prisma.supportTicket.create({ data: { ...dto, userId } });
+    this.events.emit(DomainEvents.TicketCreated, new TicketCreatedEvent(ticket.id));
+    return ticket;
   }
 
   /** One photo on the user's own ticket (JPG / PNG / WebP ≤ 8 MB); a new one replaces it. Others' tickets → 404. */

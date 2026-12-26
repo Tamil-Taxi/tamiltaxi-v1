@@ -521,6 +521,15 @@ describe('Tamil Taxi features (e2e)', () => {
     });
   });
 
+  it('registers phones of the staff app for admins only', async () => {
+    const body = { token: `staff-app-${'x'.repeat(30)}`, app: 'ADMIN' };
+    const rider = await login();
+    const admin = await adminAuth();
+    await http.post('/v1/me/devices').set(rider.auth).send(body).expect(403);
+    await http.post('/v1/me/devices').set(admin).send(body).expect(204);
+    expect(await prisma.deviceToken.findUnique({ where: { token: body.token }, select: { app: true } })).toEqual({ app: 'ADMIN' });
+  });
+
   describe('support tickets', () => {
     it("names only the user's own trip, as rider or as its driver", async () => {
       const rider = await login();

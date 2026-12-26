@@ -1,7 +1,8 @@
-import { Body, Controller, Delete, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, ForbiddenException, HttpCode, Param, Post } from '@nestjs/common';
 
 import type { AuthUser } from '../../core/auth/auth-user.js';
 import { CurrentUser } from '../../core/auth/current-user.decorator.js';
+import { AppKind, Role } from '../../generated/prisma/enums.js';
 import { RegisterDeviceDto } from './dto/register-device.dto.js';
 import { PushService } from './push.service.js';
 
@@ -13,6 +14,7 @@ export class DevicesController {
   @Post()
   @HttpCode(204)
   register(@CurrentUser() user: AuthUser, @Body() body: RegisterDeviceDto): Promise<void> {
+    if (body.app === AppKind.ADMIN && user.role !== Role.ADMIN) throw new ForbiddenException();
     return this.push.register({ userId: user.userId, ...body });
   }
 

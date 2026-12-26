@@ -1,4 +1,4 @@
-import { IsDateString, IsEnum, IsOptional, IsString, Length } from 'class-validator';
+import { IsDateString, IsEnum, IsIn, IsOptional, IsString, Length } from 'class-validator';
 
 import { AppKind, CampaignTarget } from '../../../generated/prisma/enums.js';
 
@@ -14,7 +14,7 @@ export class CreateCampaignDto {
 
   /** Whose app it goes to. Default PASSENGER. */
   @IsOptional()
-  @IsEnum(AppKind)
+  @IsIn([AppKind.PASSENGER, AppKind.DRIVER])
   app?: AppKind;
 
   /** The passenger screen a tap opens. Default HOME; drivers always get HOME. */

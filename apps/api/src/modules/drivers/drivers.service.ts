@@ -10,7 +10,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { cellToLatLng } from 'h3-js';
 import type { Env } from '../../core/config/env.js';
 import { ENV } from '../../core/config/env.token.js';
-import { DomainEvents, DriverRegisteredEvent } from '../../core/events/domain-events.js';
+import { DomainEvents, DriverRegisteredEvent, DriverUploadedEvent } from '../../core/events/domain-events.js';
 import { FileStorageService, type UploadedBlob } from '../../core/storage/file-storage.service.js';
 import { DriverEarningsService } from './driver-earnings.service.js';
 import type { UpdateDriverDto } from './dto/update-driver.dto.js';
@@ -339,6 +339,7 @@ export class DriversService {
     });
     if (IDENTITY_DOCS.includes(params.type)) await this.approval.syncManualIdentity(params.driverId);
     await this.approval.recompute(params.driverId);
+    this.events.emit(DomainEvents.DriverUploaded, new DriverUploadedEvent(params.driverId));
     return doc;
   }
 
@@ -398,6 +399,7 @@ export class DriversService {
     // By hand the photo is the identity's face: waiting for it is part of the identity status.
     await this.approval.syncManualIdentity(params.driverId);
     await this.approval.recompute(params.driverId);
+    this.events.emit(DomainEvents.DriverUploaded, new DriverUploadedEvent(params.driverId));
     return { status: 'IN_REVIEW' };
   }
 

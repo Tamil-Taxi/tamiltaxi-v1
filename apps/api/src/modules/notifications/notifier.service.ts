@@ -295,8 +295,8 @@ export class NotifierService {
   }
 
   /**
-   * SOS (or "Get help" / "not reached safely") → every admin's phone (the Tamil Taxi apps an admin number is signed in to;
-   * the admin web panel has no push and polls its SOS page). Urgent, on the `safety` channel.
+   * SOS (or "Get help" / "not reached safely") → every admin's phone (the staff app, and the rider and driver apps an
+   * admin number is signed in to; the admin web panel has no push and polls its SOS page). Urgent, on the `safety` channel.
    */
   sosAlert(params: { sosId: string; tripId: string; who: 'PASSENGER' | 'DRIVER'; name: string | null; source: string; lat: number | null; lng: number | null }): Promise<void> {
     return this.safeAsync('sos alert', async () => {
@@ -313,6 +313,7 @@ export class NotifierService {
       for (const a of admins) {
         this.push.toUser(a.id, AppKind.PASSENGER, msg);
         this.push.toUser(a.id, AppKind.DRIVER, msg);
+        this.push.toUser(a.id, AppKind.ADMIN, msg);
       }
     });
   }

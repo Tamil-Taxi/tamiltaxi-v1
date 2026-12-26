@@ -503,6 +503,9 @@ in; HTTPS by nginx).
 - **Bigger cabs take smaller cabs' trips (API):** Mini trips go to Minis, Sedans and SUVs, Sedan trips to Sedans and
   SUVs, at the booked cab's fare. **Deploy it with the driver app 0.1.7**, which has the badge that says which cab was
   booked. Drivers can switch these trips off (`PUT /drivers/me/services/miniTrips` and `sedanTrips`).
+- **Pushes to the staff app (API):** staff phones with the internal app Tamil Taxi Team (`apps/team` 0.1.0) hear about
+  drivers ready to review, new support tickets and SOS (migration `20261226160000_staff_app`). It does not depend on the
+  driver app 0.1.7, so it can go out before the change above.
 
 ### 26 Dec 2026 (second) · API and admin at `0bf3764`, campaigns to drivers
 

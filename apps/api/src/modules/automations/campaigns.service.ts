@@ -66,7 +66,7 @@ export class CampaignsService implements OnModuleInit {
     const c = await this.prisma.campaign.findUniqueOrThrow({ where: { id } });
     // "Trip suggestions" is a rider's channel; drivers get it as an announcement.
     const channel = c.app === AppKind.DRIVER ? 'announcements' : 'suggestions';
-    this.push.toTopic(PUSH_TOPICS[c.app], { title: c.title, body: c.body, channel, data: { type: 'campaign', id: c.id, target: c.target } });
+    this.push.toTopic(c.app === AppKind.DRIVER ? PUSH_TOPICS.DRIVER : PUSH_TOPICS.PASSENGER, { title: c.title, body: c.body, channel, data: { type: 'campaign', id: c.id, target: c.target } });
     return c;
   }
 

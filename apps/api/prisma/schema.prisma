@@ -247,6 +247,8 @@ enum AnnouncementAudience {
 enum AppKind {
   PASSENGER
   DRIVER
+  /// The internal staff app (apps/team): device tokens only, nobody signs up or gets campaigns in it.
+  ADMIN
 }
 
 enum TicketStatus {

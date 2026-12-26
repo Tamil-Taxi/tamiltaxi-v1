@@ -400,6 +400,15 @@ Keep the upload keystore and its password in two safe places off the build lapto
 
 > Planned, no date yet
 
+### Approvals list shows new documents from approved drivers
+
+Labels: api, admin, plan
+
+The documents list in Drivers › Approvals (and Verify in the staff app) holds only drivers who are not approved yet. When
+an approved driver sends a document again, staff get a push that opens the driver, but the driver is not in the list.
+
+- [ ] Count and list approved drivers with a document under review too
+
 ### City boundary on the admin maps: Map ID
 
 Labels: admin, plan
