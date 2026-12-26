@@ -12,6 +12,7 @@ import { MapsModule } from './modules/maps/maps.module.js';
 import { GeoModule } from './modules/geo/geo.module.js';
 import { SettingsModule } from './modules/settings/settings.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { OperatorsModule } from './modules/operators/operators.module.js';
 import { PlacesModule } from './modules/places/places.module.js';
 import { PromosModule } from './modules/promos/promos.module.js';
 import { SafetyModule } from './modules/safety/safety.module.js';
@@ -37,6 +38,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
     FaresModule,
     KycModule,
     DriversModule,
+    OperatorsModule,
     TripsModule,
     RealtimeModule,
     SafetyModule,

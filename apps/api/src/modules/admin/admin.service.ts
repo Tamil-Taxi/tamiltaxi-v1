@@ -56,7 +56,8 @@ const VEHICLE_LIST_SELECT = {
   plate: true,
   createdAt: true,
   updatedAt: true,
-  driver: {
+  drivers: {
+    orderBy: { createdAt: 'asc' as const },
     select: {
       id: true,
       user: { select: { name: true } },
@@ -116,11 +117,11 @@ export class AdminService {
     const { skip, take, page, pageSize } = paging(q);
     const base: Prisma.VehicleWhereInput = { kind: q.vehicle, fuel: q.fuel, ...vehicleSearch(q.q) };
     const driven = flag(q.driven);
-    const where: Prisma.VehicleWhereInput = driven === undefined ? base : { ...base, driver: driven ? { isNot: null } : { is: null } };
+    const where: Prisma.VehicleWhereInput = driven === undefined ? base : { ...base, drivers: driven ? { some: {} } : { none: {} } };
     const [items, total, drivenCount, all] = await Promise.all([
       this.prisma.vehicle.findMany({ where, skip, take, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], select: VEHICLE_LIST_SELECT }),
       this.prisma.vehicle.count({ where }),
-      this.prisma.vehicle.count({ where: { ...base, driver: { isNot: null } } }),
+      this.prisma.vehicle.count({ where: { ...base, drivers: { some: {} } } }),
       this.prisma.vehicle.count({ where: base }),
     ]);
     return { items, total, page, pageSize, counts: { driven: drivenCount, notDriven: all - drivenCount } };

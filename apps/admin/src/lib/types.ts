@@ -220,13 +220,13 @@ export interface Vehicle {
   readonly updatedAt: string;
 }
 
-/** GET /admin/vehicles item: who drives it now (with their RC) and who owns it. */
+/** GET /admin/vehicles item: who drives it now (with their RC; more than one when a car owner's drivers share it) and who owns it. */
 export interface VehicleListItem extends Omit<Vehicle, "ownerId"> {
-  readonly driver: {
+  readonly drivers: readonly {
     readonly id: string;
     readonly user: { readonly name: string | null };
     readonly documents: readonly Pick<KycDocument, "status" | "expiresOn">[];
-  } | null;
+  }[];
   readonly owner: { readonly id: string; readonly user: { readonly name: string | null; readonly deletedAt: string | null } } | null;
 }
 

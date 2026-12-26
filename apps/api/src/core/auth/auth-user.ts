@@ -20,5 +20,5 @@ export interface JwtPayload {
   readonly role: Role;
   readonly driverId?: string;
   /** Explicit app context; absent on legacy tokens and registration tokens. */
-  readonly app?: 'passenger' | 'driver' | 'admin';
+  readonly app?: 'passenger' | 'driver' | 'operator' | 'admin';
 }

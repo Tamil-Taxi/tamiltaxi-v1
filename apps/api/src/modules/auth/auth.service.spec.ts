@@ -24,6 +24,7 @@ describe('loginRole', () => {
   it('drivers can sign in as passengers without changing their account role', () => {
     expect(loginRole({ app: 'passenger', role: Role.PASSENGER, hasDriver: false })).toBe(Role.PASSENGER);
     expect(loginRole({ app: 'passenger', role: Role.DRIVER, hasDriver: true })).toBe(Role.PASSENGER);
+    expect(loginRole({ app: 'operator', role: Role.DRIVER, hasDriver: true })).toBe(Role.PASSENGER);
     expect(loginRole({ app: 'driver', role: Role.DRIVER, hasDriver: true })).toBe(Role.DRIVER);
     expect(loginRole({ role: Role.DRIVER, hasDriver: true })).toBe(Role.DRIVER);
   });
@@ -33,6 +34,7 @@ describe('signInApp', () => {
   it("is the app the login names; without one, a driver's is the driver app", () => {
     expect(signInApp('driver', Role.PASSENGER)).toBe(AppKind.DRIVER);
     expect(signInApp('passenger', Role.DRIVER)).toBe(AppKind.PASSENGER);
+    expect(signInApp('operator', Role.DRIVER)).toBe(AppKind.OPERATOR);
     expect(signInApp(undefined, Role.DRIVER)).toBe(AppKind.DRIVER);
     expect(signInApp(undefined, Role.PASSENGER)).toBe(AppKind.PASSENGER);
   });

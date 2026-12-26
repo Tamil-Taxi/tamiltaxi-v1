@@ -45,7 +45,7 @@ import { DriverApprovalService } from '../kyc/driver-approval.service.js';
 import { IDENTITY_DOCS, REQUIRED_DOCS, UPLOAD_DOCS } from '../kyc/driver-approval.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { canonicalPlate, samePlate } from './plate.js';
-import { PLATE_TAKEN, saveDriverVehicle } from './driver-vehicle.js';
+import { lockPlate, PLATE_TAKEN, saveDriverVehicle } from './driver-vehicle.js';
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 /** GET /drivers/me: the driver with their account. */
@@ -98,7 +98,7 @@ export class DriversService {
    * Creates the driver, their vehicle record and the RC + insurance rows in one transaction; returns a token with the
    * DRIVER role. Idempotent: a user who already has a driver (an app retrying after a lost answer) gets that driver
    * and a fresh token, [isNew] false (200 instead of 201). Admin accounts can't register (it would demote them);
-   * a plate another driver has → 409.
+   * a plate another driver has → 409 (unless they share the car, driver-vehicle.ts).
    */
   async register(userId: string, dto: RegisterDriverDto): Promise<{ driver: Driver; accessToken: string; isNew: boolean }> {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { role: true, driver: true } });
@@ -107,7 +107,6 @@ export class DriversService {
     await this.assertServiceCity(dto.cityId);
     const { name, gender, dateOfBirth, vehicleMake, vehicleYear, vehicleFuel, ...rest } = dto;
     const plate = canonicalPlate(rest.plate) ?? rest.plate.toUpperCase();
-    if (await this.prisma.driver.count({ where: { plate } })) throw new ConflictException(PLATE_TAKEN);
     let driver: Driver;
     try {
       driver = await this.prisma.$transaction(async (tx) => {
@@ -122,10 +121,10 @@ export class DriversService {
     } catch (e) {
       if (e instanceof ConflictException) throw e;
       if ((e as { code?: string }).code !== 'P2002') throw e;
-      // Two registrations at once: the other one created this user's driver. Otherwise the plate was just taken.
+      // Two registrations at once: the other one created this user's driver.
       const existing = await this.prisma.driver.findUnique({ where: { userId } });
       if (existing) return this.registered(userId, existing, Role.DRIVER);
-      throw new ConflictException(PLATE_TAKEN);
+      throw e;
     }
     this.events.emit(DomainEvents.DriverRegistered, new DriverRegisteredEvent(userId, driver.id));
     return { driver, accessToken: await this.auth.issueToken({ sub: userId, role: Role.DRIVER, driverId: driver.id }), isNew: true };
@@ -374,6 +373,7 @@ export class DriversService {
         code: 'OUTSIDE_SERVICE_AREA',
       });
     }
+    await this.claimSharedCar(driver);
     await this.freeIfStale(driver.id);
     await this.location.update({ driverId: driver.id, kind: driver.vehicleKind, lat: params.lat, lng: params.lng });
     await this.earnings.sessionStarted(driver.id);
@@ -384,6 +384,30 @@ export class DriversService {
     const online = await this.prisma.driver.update({ where: { id: driver.id }, data: { isOnline: true, cityId }, include: { user: { select: { isBlocked: true } } } });
     await this.state.set(driver.id, { isOnline: true, vehicleKind: online.vehicleKind, isBlocked: online.user.isBlocked });
     return online;
+  }
+
+  /**
+   * A car several drivers have (one operator's, in shifts): one online at a time, and only its first driver or a driver
+   * its operator still has. Marks the driver online while holding the plate, so two can't pass at once.
+   */
+  private async claimSharedCar(driver: Driver): Promise<void> {
+    const others = { plate: driver.plate, id: { not: driver.id } };
+    if (!(await this.prisma.driver.count({ where: others }))) return;
+    await this.prisma.$transaction(async (tx) => {
+      await lockPlate(tx, driver.plate);
+      const [vehicle, link, online] = await Promise.all([
+        tx.vehicle.findUnique({ where: { plate: driver.plate }, select: { ownerId: true, operatorId: true } }),
+        tx.operatorDriver.findUnique({ where: { driverId: driver.id }, select: { operatorId: true } }),
+        tx.driver.findFirst({ where: { ...others, isOnline: true }, select: { user: { select: { name: true } } } }),
+      ]);
+      if (vehicle?.ownerId !== driver.id && (!link || link.operatorId !== vehicle?.operatorId)) {
+        throw new ForbiddenException({ message: "Accept your car owner's invite first (Account › Car owner), or change to your own vehicle", code: 'CAR_NOT_YOURS' });
+      }
+      if (online) {
+        throw new ConflictException({ message: `${online.user.name?.trim() || 'Another driver'} is online with this car. They need to go offline first`, code: 'CAR_IN_USE' });
+      }
+      await tx.driver.update({ where: { id: driver.id }, data: { isOnline: true } });
+    });
   }
 
   /**

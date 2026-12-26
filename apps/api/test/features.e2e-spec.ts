@@ -147,6 +147,116 @@ describe('Tamil Taxi features (e2e)', () => {
     });
   });
 
+  describe('Tamil Taxi Operator (car owners)', () => {
+    async function operatorLogin(name: string): Promise<{ auth: Auth; userId: string; phone: string }> {
+      const p = phone();
+      await http.post('/v1/auth/otp').send({ phone: p, app: 'operator' }).expect(200);
+      const res = await http.post('/v1/auth/verify').send({ phone: p, code: '123456', app: 'operator' }).expect(200);
+      const auth = { Authorization: `Bearer ${res.body.accessToken as string}` };
+      expect((await http.get('/v1/operator').set(auth).expect(200)).body).toEqual({ operator: null });
+      await http.get('/v1/operator/drivers').set(auth).expect(403);
+      await http.put('/v1/operator').set(auth).send({ name }).expect(200);
+      return { auth, userId: res.body.user.id as string, phone: p };
+    }
+    const phoneOf = async (userId: string): Promise<string> => (await prisma.user.findUniqueOrThrow({ where: { id: userId } })).phone;
+    const finished = async (driverId: string, passengerId: string, fareTotal: number, endedAt: Date): Promise<void> => {
+      const id = await tripRow({ passengerId, driverId, kind: 'RIDE', status: 'COMPLETED' });
+      await prisma.trip.update({ where: { id }, data: { fareTotal, endedAt } });
+    };
+
+    it('shows a driver only after they accept, from then on, and never the passenger', async () => {
+      const o = await operatorLogin('Selvam Cars');
+      const d = await approvedDriver();
+      const rider = await login();
+      await prisma.user.update({ where: { id: rider.userId }, data: { name: 'Secret Rider' } });
+      await finished(d.driverId, rider.userId, 500, new Date());
+
+      const { linkId } = (await http.post('/v1/operator/invites').set(o.auth).send({ phone: await phoneOf(d.userId) }).expect(201)).body;
+      await http.post('/v1/operator/invites').set(o.auth).send({ phone: await phoneOf(d.userId) }).expect(409);
+      expect((await http.get('/v1/operator/drivers').set(o.auth).expect(200)).body.items).toMatchObject([{ linkId, acceptedAt: null, driver: null }]);
+      await http.get(`/v1/operator/drivers/${d.driverId}/earnings`).set(o.auth).expect(404);
+
+      // Another driver can't accept it.
+      const other = await newDriver();
+      await http.post(`/v1/drivers/me/operator/${linkId}/accept`).set(other.auth).expect(404);
+      expect((await http.get('/v1/drivers/me/operator').set(d.auth).expect(200)).body).toEqual({ current: null, invites: [{ linkId, name: 'Selvam Cars', phone: `+91${o.phone}` }] });
+      await http.post(`/v1/drivers/me/operator/${linkId}/accept`).set(d.auth).expect(204);
+      await finished(d.driverId, rider.userId, 120, new Date());
+      await http.post('/v1/drivers/me/online').set(d.auth).send(AT).expect(200);
+
+      const [item] = (await http.get('/v1/operator/drivers?period=week').set(o.auth).expect(200)).body.items;
+      expect(item.driver).toMatchObject({ id: d.driverId, plate: d.plate, isOnline: true, isOnTrip: false, total: 120, rides: 1, km: 2.1, location: AT });
+      const earnings = (await http.get(`/v1/operator/drivers/${d.driverId}/earnings?period=week`).set(o.auth).expect(200)).body;
+      expect(earnings).toMatchObject({ total: 120, rides: 1, trips: [{ fare: 120 }] });
+      expect(JSON.stringify([item, earnings])).not.toContain('Secret Rider');
+
+      // Nobody else's operator sees them, and a driver has one operator at a time.
+      const second = await operatorLogin('Other Cars');
+      await http.get(`/v1/operator/drivers/${d.driverId}/earnings`).set(second.auth).expect(404);
+      await http.delete(`/v1/operator/links/${linkId}`).set(second.auth).expect(404);
+      const invite2 = (await http.post('/v1/operator/invites').set(second.auth).send({ phone: await phoneOf(d.userId) }).expect(201)).body;
+      await http.post(`/v1/drivers/me/operator/${invite2.linkId as string}/accept`).set(d.auth).expect(409);
+
+      // Leaving ends it all.
+      await http.delete(`/v1/drivers/me/operator/${linkId}`).set(d.auth).expect(204);
+      expect((await http.get('/v1/operator/drivers').set(o.auth).expect(200)).body.items).toEqual([]);
+      await http.get(`/v1/operator/drivers/${d.driverId}/earnings`).set(o.auth).expect(404);
+    }, 20_000);
+
+    it('lets two drivers of one operator share a car, one online at a time', async () => {
+      const o = await operatorLogin('Selvam Cars');
+      const day = await approvedDriver();
+      const night = await login();
+      const night2 = { ...registration(day.plate), vehicleModel: 'Typed wrong' };
+      const link = async (p: string): Promise<string> => (await http.post('/v1/operator/invites').set(o.auth).send({ phone: p }).expect(201)).body.linkId;
+
+      const dayLink = await link(await phoneOf(day.userId));
+      const nightLink = await link(night.phone);
+      // The day driver hasn't accepted: their car can't be taken.
+      await http.post('/v1/drivers').set(night.auth).send(night2).expect(409);
+      expect(await prisma.driver.count({ where: { userId: night.userId } })).toBe(0);
+      await http.post(`/v1/drivers/me/operator/${dayLink}/accept`).set(day.auth).expect(204);
+
+      const res = await http.post('/v1/drivers').set(night.auth).send(night2).expect(201);
+      const nightAuth = { Authorization: `Bearer ${res.body.accessToken as string}` };
+      const nightId = res.body.driver.id as string;
+      expect(res.body.driver).toMatchObject({ plate: day.plate, vehicleModel: 'Bajaj RE' });
+      expect(await prisma.vehicle.findUniqueOrThrow({ where: { plate: day.plate }, include: { drivers: true } })).toMatchObject({ ownerId: day.driverId, drivers: expect.objectContaining({ length: 2 }) });
+      await prisma.driver.update({ where: { id: nightId }, data: { status: 'APPROVED', photoFile: E2E_PHOTO } });
+
+      // Not before accepting the invite.
+      expect((await http.post('/v1/drivers/me/online').set(nightAuth).send(AT).expect(403)).body.code).toBe('CAR_NOT_YOURS');
+      await http.post(`/v1/drivers/me/operator/${nightLink}/accept`).set(nightAuth).expect(204);
+      const both = await Promise.all([http.post('/v1/drivers/me/online').set(nightAuth).send(AT), http.post('/v1/drivers/me/online').set(day.auth).send(AT)]);
+      expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+      await http.post('/v1/drivers/me/offline').set(day.auth).expect(200);
+      await http.post('/v1/drivers/me/online').set(nightAuth).send(AT).expect(200);
+      expect((await http.post('/v1/drivers/me/online').set(day.auth).send(AT).expect(409)).body.code).toBe('CAR_IN_USE');
+
+      // The admin list shows the car once, with both drivers.
+      const list = (await http.get(`/v1/admin/vehicles?q=${encodeURIComponent(day.plate)}`).set(await adminAuth()).expect(200)).body;
+      expect(list.items).toHaveLength(1);
+      expect(list.items[0].drivers.map((x: { id: string }) => x.id)).toEqual([day.driverId, nightId]);
+
+      // Taken off the list: offline, and not with this car again.
+      await http.delete(`/v1/operator/links/${nightLink}`).set(o.auth).expect(204);
+      expect((await prisma.driver.findUniqueOrThrow({ where: { id: nightId } })).isOnline).toBe(false);
+      await http.post('/v1/drivers/me/online').set(nightAuth).send(AT).expect(403);
+      await http.post('/v1/drivers/me/online').set(day.auth).send(AT).expect(200);
+    }, 20_000);
+
+    it('goes with a deleted account', async () => {
+      const o = await operatorLogin('Selvam Cars');
+      const d = await newDriver();
+      const { linkId } = (await http.post('/v1/operator/invites').set(o.auth).send({ phone: await phoneOf(d.userId) }).expect(201)).body;
+      await http.post(`/v1/drivers/me/operator/${linkId as string}/accept`).set(d.auth).expect(204);
+      await http.delete('/v1/me').set(d.auth);
+      expect(await prisma.operatorDriver.count({ where: { id: linkId } })).toBe(0);
+      await http.delete('/v1/me').set(o.auth);
+      expect(await prisma.operator.count({ where: { userId: o.userId } })).toBe(0);
+    });
+  });
+
   describe('riders list (GET /admin/passengers)', () => {
     it('lists a driver once they book a ride in the rider app', async () => {
       const admin = await adminAuth();
@@ -286,8 +396,8 @@ describe('Tamil Taxi features (e2e)', () => {
       expect(moved.vehicleId).not.toBe(first.vehicleId);
       expect(moved.vehicle).toMatchObject({ plate, model: 'Piaggio Ape', color: 'Black', year: 2020, ownerId: d.driverId });
       // The vehicle they left stays on record, still theirs, driven by nobody.
-      const left = await prisma.vehicle.findUniqueOrThrow({ where: { id: first.vehicleId! }, include: { driver: true } });
-      expect(left).toMatchObject({ plate: d.plate, ownerId: d.driverId, driver: null });
+      const left = await prisma.vehicle.findUniqueOrThrow({ where: { id: first.vehicleId! }, include: { drivers: true } });
+      expect(left).toMatchObject({ plate: d.plate, ownerId: d.driverId, drivers: [] });
 
       // Someone else registers the plate nobody drives now (they bought it): the record becomes theirs.
       const { auth } = await login();
@@ -325,11 +435,11 @@ describe('Tamil Taxi features (e2e)', () => {
       const list = async (query: string) => (await http.get(`/v1/admin/vehicles?${query}`).set(admin).expect(200)).body;
       const found = await list(`q=${encodeURIComponent(plate.replace(/\s+/g, ''))}&fuel=CNG`);
       expect(found.items).toHaveLength(1);
-      expect(found.items[0]).toMatchObject({ plate, driver: { id: d.driverId }, owner: { id: d.driverId } });
+      expect(found.items[0]).toMatchObject({ plate, drivers: [{ id: d.driverId }], owner: { id: d.driverId } });
       expect(found.counts).toEqual({ driven: 1, notDriven: 0 });
       const left = await list(`q=${encodeURIComponent(d.plate)}&driven=false`);
       expect(left.items.map((v: { plate: string }) => v.plate)).toEqual([d.plate]);
-      expect(left.items[0].driver).toBeNull();
+      expect(left.items[0].drivers).toEqual([]);
       expect((await list(`q=${encodeURIComponent(d.plate)}&driven=true`)).items).toEqual([]);
 
       await http

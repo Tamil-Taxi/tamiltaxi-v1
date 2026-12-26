@@ -87,7 +87,6 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/drivers
             </TableHeader>
             <TableBody>
               {data.items.map((v) => {
-                const rc = v.driver?.documents[0];
                 const owner = v.owner && !v.owner.user.deletedAt ? v.owner : null;
                 return (
                   <TableRow key={v.id}>
@@ -100,10 +99,12 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/drivers
                     <TableCell className="text-navy-700">{v.fuel ? fuelLabel(v.fuel) : notGiven}</TableCell>
                     <TableCell className="text-navy-700">{v.color || "–"}</TableCell>
                     <TableCell>
-                      {v.driver ? (
-                        <Link href={`/drivers/${v.driver.id}`} className="font-medium text-navy-900 hover:text-coral-600">
-                          {v.driver.user.name?.trim() || "Unnamed driver"}
-                        </Link>
+                      {v.drivers.length > 0 ? (
+                        v.drivers.map((d) => (
+                          <Link key={d.id} href={`/drivers/${d.id}`} className="block font-medium text-navy-900 hover:text-coral-600">
+                            {d.user.name?.trim() || "Unnamed driver"}
+                          </Link>
+                        ))
                       ) : (
                         <span className="text-muted-foreground">
                           Nobody
@@ -118,7 +119,13 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/drivers
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className="pr-4">{rc ? <StatusBadge status={rc.status} /> : <span className="text-muted-foreground">–</span>}</TableCell>
+                    <TableCell className="space-y-1 pr-4">
+                      {v.drivers.some((d) => d.documents[0]) ? (
+                        v.drivers.map((d) => (d.documents[0] ? <div key={d.id}><StatusBadge status={d.documents[0].status} /></div> : null))
+                      ) : (
+                        <span className="text-muted-foreground">–</span>
+                      )}
+                    </TableCell>
                   </TableRow>
                 );
               })}

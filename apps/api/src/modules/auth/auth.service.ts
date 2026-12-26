@@ -25,16 +25,17 @@ export interface LoginResult {
 /**
  * The role a phone-code login's token carries: never ADMIN (admins sign in to the panel with email and password,
  * [AuthService.adminLogin]). An admin signing in to the driver app is their DRIVER self (with a driver profile; else a
- * PASSENGER, who can register one). Every passenger-app login acts as PASSENGER, including registered drivers.
+ * PASSENGER, who can register one). Every passenger-app or operator-app login acts as PASSENGER, including registered drivers.
  */
 export function loginRole(p: { app?: LoginApp; role: Role; hasDriver: boolean }): Role {
-  if (p.app === 'passenger') return Role.PASSENGER;
+  if (p.app === 'passenger' || p.app === 'operator') return Role.PASSENGER;
   if (p.role !== Role.ADMIN) return p.role;
   return p.hasDriver ? Role.DRIVER : Role.PASSENGER;
 }
 
 /** The app a phone-code login is kept under ([SignIn]): the one it names; older apps name none, and then a driver's is the driver app. */
 export function signInApp(app: LoginApp | undefined, role: Role): AppKind {
+  if (app === 'operator') return AppKind.OPERATOR;
   return app === 'driver' || (!app && role === Role.DRIVER) ? AppKind.DRIVER : AppKind.PASSENGER;
 }
 
@@ -46,7 +47,7 @@ const adminFailKey = (email: string): string => `admin-login-fail:${email}`;
 /** Admin panel sign-ins stay short; the apps' last JWT_EXPIRES_IN (a year), as their sign-ins cost a code. */
 export const ADMIN_TOKEN_TTL = '30d';
 
-/** Phone + OTP sign-in for both apps, email + password for the admin panel; issues JWTs. */
+/** Phone + OTP sign-in for the apps, email + password for the admin panel; issues JWTs. */
 @Injectable()
 export class AuthService {
   constructor(

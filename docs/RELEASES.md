@@ -506,6 +506,11 @@ in; HTTPS by nginx).
 - **Pushes to the staff app (API):** staff phones with the internal app Tamil Taxi Team (`apps/team` 0.1.0) hear about
   drivers ready to review, new support tickets and SOS (migration `20261226160000_staff_app`). It does not depend on the
   driver app 0.1.7, so it can go out before the change above.
+- **Car owners (API):** sign-in and endpoints for the new app Tamil Taxi Operator: a car owner invites drivers by phone
+  number and, once a driver accepts, sees their car, trips, fares, documents' dates and live location, never the
+  passenger (migration `20261226190000_operators`). Drivers accept in the driver app 0.1.7.
+- **Two drivers, one car (API and admin):** two drivers of the same car owner can be registered with one number plate;
+  only one can be online with it at a time. Drivers › Vehicles lists both. **Deploy the API and the admin together.**
 
 ### 26 Dec 2026 (second) · API and admin at `0bf3764`, campaigns to drivers
 

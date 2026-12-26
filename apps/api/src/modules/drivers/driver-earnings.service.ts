@@ -67,6 +67,12 @@ function istMidnight(d: Date): Date {
   return new Date(shifted.getTime() - IST_MS);
 }
 
+/** When [period] starts (IST midnight) and how many days it has. */
+export function periodStart(period: EarningsPeriod, now: Date): { from: Date; days: number } {
+  const days = period === 'today' ? 1 : period === 'week' ? 7 : 28;
+  return { from: new Date(istMidnight(now).getTime() - (days - 1) * DAY_MS), days };
+}
+
 function hourLabel(h: number): string {
   const h12 = h % 12 === 0 ? 12 : h % 12;
   return `${h12} ${h < 12 ? 'AM' : 'PM'}`;
@@ -84,18 +90,19 @@ export class DriverEarningsService {
     private readonly redis: RedisService,
   ) {}
 
-  async summary(driverId: string, period: EarningsPeriod, now = new Date()): Promise<Earnings> {
+  /** [since]: nothing before it counts (an operator sees a driver's trips from when they accepted). */
+  async summary(driverId: string, period: EarningsPeriod, now = new Date(), since?: Date): Promise<Earnings> {
     const today = istMidnight(now);
-    const days = period === 'today' ? 1 : period === 'week' ? 7 : 28;
-    const from = new Date(today.getTime() - (days - 1) * DAY_MS);
+    const { from } = periodStart(period, now);
+    const paidFrom = since && since > from ? since : from;
     const [driver, trips, meterTrips] = await Promise.all([
       this.prisma.driver.findUniqueOrThrow({ where: { id: driverId }, select: { rating: true } }),
       this.prisma.trip.findMany({
-        where: { driverId, status: { in: [TripStatus.COMPLETED, TripStatus.DELIVERED] }, endedAt: { gte: from } },
+        where: { driverId, status: { in: [TripStatus.COMPLETED, TripStatus.DELIVERED] }, endedAt: { gte: paidFrom } },
         orderBy: { endedAt: 'desc' },
         include: { passenger: { select: { name: true } } },
       }),
-      this.prisma.meterTrip.findMany({ where: { driverId, endedAt: { gte: from } }, orderBy: { endedAt: 'desc' } }),
+      this.prisma.meterTrip.findMany({ where: { driverId, endedAt: { gte: paidFrom } }, orderBy: { endedAt: 'desc' } }),
     ]);
 
     const bars =
@@ -161,7 +168,7 @@ export class DriverEarningsService {
       period,
       total: booked + meterTrips.reduce((a, m) => a + m.fare, 0),
       rides: trips.length + meterTrips.length,
-      onlineHours: Math.round((await this.onlineSeconds(driverId, from, days, now)) / 360) / 10,
+      onlineHours: await this.onlineHours(driverId, period, now, since),
       rating: driver.rating,
       // Street pickups pay no app a commission anyway.
       commissionSaved: Math.round((booked * COMMISSION_RATE) / 10) * 10,
@@ -187,6 +194,16 @@ export class DriverEarningsService {
     const key = `driver:online_secs:${driverId}:${istDay(new Date(since))}`;
     await this.redis.incrby(key, Math.max(0, Math.round((now.getTime() - since) / 1000)));
     await this.redis.expire(key, 40 * 86_400);
+  }
+
+  /** Hours online in [period], one decimal. Kept per day, so with [since] its whole day counts. */
+  async onlineHours(driverId: string, period: EarningsPeriod, now = new Date(), since?: Date): Promise<number> {
+    let { from, days } = periodStart(period, now);
+    while (since && days > 1 && from.getTime() + DAY_MS <= since.getTime()) {
+      from = new Date(from.getTime() + DAY_MS);
+      days--;
+    }
+    return Math.round((await this.onlineSeconds(driverId, from, days, now)) / 360) / 10;
   }
 
   private async onlineSeconds(driverId: string, from: Date, days: number, now: Date): Promise<number> {

@@ -400,6 +400,21 @@ Keep the upload keystore and its password in two safe places off the build lapto
 
 > Planned, no date yet
 
+### Car owners in the admin panel
+
+Labels: api, admin, plan
+
+Tamil Taxi Operator accounts (car owners and their drivers) can't be seen in the panel yet.
+
+- [ ] List car owners with their drivers and cars; show a driver's car owner on the driver page
+
+### Tamil Taxi Operator: pushes and older accounts
+
+Labels: api, plan
+
+- [ ] Push to the car owner when a driver accepts, or a document is about to expire
+- [ ] Accounts for any dates, not only today, 7 days and 4 weeks
+
 ### Approvals list shows new documents from approved drivers
 
 Labels: api, admin, plan

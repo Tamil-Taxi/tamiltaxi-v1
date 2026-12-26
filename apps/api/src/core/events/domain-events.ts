@@ -12,6 +12,8 @@ export const DomainEvents = {
   DriverApproved: 'driver.approved',
   /** A driver uploaded a document or profile photo that waits for an admin's review. */
   DriverUploaded: 'driver.uploaded',
+  /** A car owner invited a phone number to drive for them (operators/). */
+  OperatorInvited: 'operator.invited',
   /** A rider or driver opened a support ticket. */
   TicketCreated: 'support.ticket-created',
   /** An admin sent the user a message on their support ticket (with a status change, e.g. resolving it). */
@@ -35,6 +37,10 @@ export class DriverApprovedEvent {
 
 export class DriverUploadedEvent {
   constructor(readonly driverId: string) {}
+}
+
+export class OperatorInvitedEvent {
+  constructor(readonly inviteId: string) {}
 }
 
 export class TicketCreatedEvent {

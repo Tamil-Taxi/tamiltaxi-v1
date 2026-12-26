@@ -249,6 +249,8 @@ enum AppKind {
   DRIVER
   /// The internal staff app (apps/team): device tokens only, nobody signs up or gets campaigns in it.
   ADMIN
+  /// Tamil Taxi Operator (apps/operator), for car owners.
+  OPERATOR
 }
 
 enum TicketStatus {
@@ -307,6 +309,8 @@ model User {
   /// Automated pushes this rider got (search and usual-trip reminders).
   reminders          Reminder[]
   signIns            SignIn[]
+  /// Their Tamil Taxi Operator account (car owners).
+  operator           Operator?
 
   /// Admin lists: riders / accounts by role, newest first.
   @@index([role, createdAt])
@@ -371,14 +375,15 @@ model Driver {
   workType          WorkType           @default(RIDES)
   /// The vehicle the driver drives now. Its kind, model, colour and plate are copied onto this row (the four fields
   /// below) for dispatch and trip payloads; drivers/driver-vehicle.ts writes both.
-  vehicleId         String?            @unique
+  /// Drivers of one operator may share a car in shifts (operators/, one online at a time); else one driver a vehicle.
+  vehicleId         String?
   vehicle           Vehicle?           @relation("CurrentVehicle", fields: [vehicleId], references: [id], onDelete: SetNull)
   /// Vehicles this driver owns, the one they drive now and ones they drove before.
   ownedVehicles     Vehicle[]          @relation("VehicleOwner")
   vehicleKind       VehicleKind
   vehicleModel      String
   vehicleColor      String             @default("")
-  plate             String             @unique
+  plate             String
   upiId             String
   /// Average of passengers' ratings (ratingSum / ratingCount, 2 decimals); 5 until the first rating.
   rating            Float              @default(5)
@@ -420,7 +425,11 @@ model Driver {
   meterTrips        MeterTrip[]
   /// Trips the dispatcher offered this driver (dispatch log).
   tripOffers        TripOffer[]
+  /// The operator (car owner) they drive for, once accepted.
+  operatorLink      OperatorDriver?
 
+  @@index([vehicleId])
+  @@index([plate])
   /// Admin lists: by status (tabs, Approvals), newest first.
   @@index([cityId])
   @@index([status, createdAt])
@@ -476,26 +485,61 @@ model MeterTrip {
 /// A vehicle, kept apart from the people who drive it: a driver drives one at a time ([Driver.vehicleId]) and one they
 /// stop driving stays on record. Owned by a driver today; the owner is its own field so others (a fleet) can own them.
 model Vehicle {
-  id        String      @id @default(cuid())
-  kind      VehicleKind
+  id         String      @id @default(cuid())
+  kind       VehicleKind
   /// The maker, e.g. "Bajaj". Null on vehicles added before driver app 0.1.6.
-  make      String?
+  make       String?
   /// e.g. "Pulsar 150". Before driver app 0.1.6 a free text, sometimes with the maker or a year in it.
-  model     String
+  model      String
   /// Model year.
-  year      Int?
-  fuel      FuelType?
-  color     String      @default("")
+  year       Int?
+  fuel       FuelType?
+  color      String      @default("")
   /// In one form (drivers/plate.ts); one vehicle per plate.
-  plate     String      @unique
-  ownerId   String?
-  owner     Driver?     @relation("VehicleOwner", fields: [ownerId], references: [id], onDelete: SetNull)
-  /// The driver driving it now, if any.
-  driver    Driver?     @relation("CurrentVehicle")
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
+  plate      String      @unique
+  ownerId    String?
+  owner      Driver?     @relation("VehicleOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  /// The drivers driving it now: none, one, or an operator's drivers sharing it in shifts.
+  drivers    Driver[]    @relation("CurrentVehicle")
+  /// Set once shared: the operator whose drivers may go online with it (besides [owner]).
+  operatorId String?
+  operator   Operator?   @relation(fields: [operatorId], references: [id], onDelete: SetNull)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
 
   @@index([ownerId])
+  @@index([operatorId])
+}
+
+/// Someone who owns cars that others drive (the Tamil Taxi Operator app). They see the accounts, documents' dates and
+/// live location of the drivers who accepted them, never the passengers.
+model Operator {
+  id        String           @id @default(cuid())
+  userId    String           @unique
+  /// Shown to the drivers they invite.
+  name      String
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  drivers   OperatorDriver[]
+  vehicles  Vehicle[]
+}
+
+/// An operator's invite to a phone number; a link once that driver accepts it. Declining, leaving and removing delete
+/// the row, and with it everything the operator could see.
+model OperatorDriver {
+  id         String    @id @default(cuid())
+  operatorId String
+  phone      String
+  /// Set on accepting. One operator per driver.
+  driverId   String?   @unique
+  invitedAt  DateTime  @default(now())
+  /// The operator sees trips from here on, not earlier ones.
+  acceptedAt DateTime?
+  operator   Operator  @relation(fields: [operatorId], references: [id], onDelete: Cascade)
+  driver     Driver?   @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  @@unique([operatorId, phone])
+  @@index([phone])
 }
 
 model KycDocument {

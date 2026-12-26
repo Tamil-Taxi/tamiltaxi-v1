@@ -26,6 +26,8 @@ export const LIMITS = {
   placesReverse: { name: 'places-reverse', limit: 30, windowS: 60 },
   mapsRoute: { name: 'maps-route', limit: 60, windowS: 60 },
   faresQuote: { name: 'fares-quote', limit: 60, windowS: 60 },
+  // Each invite may push to a driver.
+  operatorInvite: { name: 'operator-invite', limit: 30, windowS: 86_400 },
   shiftingQuote: { name: 'fares-shifting', limit: 30, windowS: 60 },
 } as const satisfies Record<string, RateLimitRule>;
 

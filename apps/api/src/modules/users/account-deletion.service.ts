@@ -29,7 +29,7 @@ export type DeletedBy = { kind: 'self' } | { kind: 'admin'; adminId: string };
  * transaction:
  * - the user: name, email, gender, date of birth null, phone → `deleted:<id>` (the number can sign up again as a new account),
  *   identity status reset, `deletedAt` set; saved places, emergency contacts, push devices, admin notes about them and
- *   an admin's panel sign-in (email, password) deleted;
+ *   an admin's panel sign-in (email, password), their operator account and operators' invites to them deleted;
  * - their trips as rider stay (fares, safety, the drivers' records) without who-is-riding names / phones, the parcel's
  *   sender / receiver names, phones and notes, and the parcel and delivery photos;
  * - their support tickets stay (the text, for the records) without the photo;
@@ -57,6 +57,7 @@ export class AccountDeletionService {
       select: {
         id: true,
         deletedAt: true,
+        phone: true,
         driver: { select: { id: true, photoFile: true, pendingPhotoFile: true, documents: { select: { fileUrl: true } } } },
       },
     });
@@ -105,6 +106,8 @@ export class AccountDeletionService {
       await tx.deviceToken.deleteMany({ where: { userId } });
       await tx.adminNote.deleteMany({ where: { userId } });
       await tx.adminLogin.deleteMany({ where: { userId } });
+      await tx.operator.deleteMany({ where: { userId } });
+      await tx.operatorDriver.deleteMany({ where: { OR: [{ phone: user.phone }, ...(driverId ? [{ driverId }] : [])] } });
       if (driverId) {
         await tx.kycDocument.updateMany({ where: { driverId }, data: { status: KycStatus.NOT_UPLOADED, fileUrl: null, rejectReason: null } });
         await tx.driver.update({

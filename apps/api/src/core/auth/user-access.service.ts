@@ -36,14 +36,15 @@ const blocked = (): UnauthorizedException => new UnauthorizedException({ message
 /**
  * What a token may do now. Its role is the app it signed in to ([loginRole]), checked against the account: an
  * admin's token keeps the app's role (ADMIN in the panel, DRIVER in the driver app with a driver profile, else
- * PASSENGER). An explicit passenger-app token stays a passenger token even when the account also drives.
+ * PASSENGER). An explicit passenger-app or operator-app token stays a passenger token even when the account also
+ * drives (operator routes look the operator up by the user).
  * Legacy tokens follow the account's current role, so registration and admin demotion still apply immediately.
  */
 export function effectiveAccess(
   token: Pick<JwtPayload, 'role' | 'app'>,
   account: Account,
 ): Pick<AuthUser, 'role' | 'driverId' | 'adminLevel' | 'adminCityIds' | 'permissions' | 'cityScoped'> {
-  if (token.app === 'passenger') return { role: Role.PASSENGER };
+  if (token.app === 'passenger' || token.app === 'operator') return { role: Role.PASSENGER };
   const driverId = account.driverId ?? undefined;
   if (account.role !== Role.ADMIN) return { role: account.role, driverId: account.role === Role.PASSENGER ? undefined : driverId };
   // An entry cached before admin levels existed has none: those admins were all owners.

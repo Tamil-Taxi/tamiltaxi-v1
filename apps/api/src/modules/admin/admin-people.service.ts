@@ -8,7 +8,7 @@ import { PushService } from '../notifications/push.service.js';
 import { describeAudit } from './activity.js';
 import { DriverStatusSync } from './driver-status-sync.service.js';
 import { canonicalPlate } from '../drivers/plate.js';
-import { saveDriverVehicle } from '../drivers/driver-vehicle.js';
+import { PLATE_TAKEN, saveDriverVehicle } from '../drivers/driver-vehicle.js';
 import type { AdminDriverProfileDto, MessageDto } from './dto/people.dto.js';
 
 type Person = { id: string; name: string | null; phone: string } | null;
@@ -126,7 +126,7 @@ export class AdminPeopleService {
       await this.driverState.invalidate(driverId);
       return updated;
     } catch (e) {
-      if (e instanceof ConflictException || (e as { code?: string }).code === 'P2002') throw new ConflictException('Another driver already has this plate');
+      if ((e instanceof ConflictException && e.message === PLATE_TAKEN) || (e as { code?: string }).code === 'P2002') throw new ConflictException('Another driver already has this plate');
       throw e;
     }
   }

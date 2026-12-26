@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 
-import { DomainEvents, TicketRepliedEvent } from '../../core/events/domain-events.js';
+import { DomainEvents, OperatorInvitedEvent, TicketRepliedEvent } from '../../core/events/domain-events.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import type { Announcement, Trip } from '../../generated/prisma/client.js';
 import { AnnouncementAudience, AppKind, RideMode, Role, TicketStatus, TripKind, TripStatus } from '../../generated/prisma/enums.js';
@@ -270,6 +270,22 @@ export class NotifierService {
           data,
         });
       }
+    });
+  }
+
+  /** A car owner invited this driver (nothing is sent when the number is nobody's in the driver app). */
+  @OnEvent(DomainEvents.OperatorInvited, { async: true })
+  onOperatorInvited(e: OperatorInvitedEvent): Promise<void> {
+    return this.safeAsync('operator invite', async () => {
+      const invite = await this.prisma.operatorDriver.findUnique({ where: { id: e.inviteId }, select: { phone: true, operator: { select: { name: true, user: { select: { phone: true } } } } } });
+      const user = invite && (await this.prisma.user.findUnique({ where: { phone: invite.phone }, select: { id: true, driver: { select: { id: true } } } }));
+      if (!invite || !user?.driver) return;
+      this.push.toUser(user.id, AppKind.DRIVER, {
+        title: 'A car owner invited you',
+        body: `${invite.operator.name} (${invite.operator.user.phone}) wants to add you as their driver. Accept or decline in Account › Car owner.`,
+        channel: 'account',
+        data: { type: 'operator_invite' },
+      });
     });
   }
 

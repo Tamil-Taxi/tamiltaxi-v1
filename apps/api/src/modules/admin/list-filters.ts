@@ -65,7 +65,7 @@ export function vehicleSearch(q: string | undefined): Prisma.VehicleWhereInput |
       ...(plate && plate !== q ? [{ plate: { contains: plate, mode: 'insensitive' as const } }] : []),
       { make: text },
       { model: text },
-      { driver: { user: { name: text } } },
+      { drivers: { some: { user: { name: text } } } },
       { owner: { user: { name: text } } },
     ],
   };
