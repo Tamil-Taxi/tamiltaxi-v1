@@ -275,6 +275,21 @@ history.
 
 > The Tamil Taxi Driver upload after 0.1.6
 
+### Ship Tamil Taxi Driver 0.1.7 to Google Play
+
+Labels: driver, release
+
+What goes in it is listed under **Tamil Taxi Driver › 0.1.7** in [RELEASES.md](RELEASES.md): the loud ring for every
+request, the screen that stays on while online, smaller cab trips for bigger cabs, and car owner invites.
+
+- [x] Raise `version:` in `apps/driver/pubspec.yaml` to `0.1.7+9` (and `kDriverAppVersion`)
+- [x] Deploy the API it needs to staging first: `4dd3a43`, 27 Dec 2026
+- [x] Build the bundle: `cd apps/driver && ../../scripts/flutter.sh build appbundle` (upload key)
+- [ ] On a phone: a request rings with the screen off, and with the app closed
+- [ ] Upload it to Production (India) with the release notes in RELEASES.md
+- [ ] Once live: Latest version `0.1.7` in admin Settings › Apps (minimum stays empty)
+- [x] In RELEASES.md, turn "Next release" into the 0.1.7 entry with its `Release:` line
+
 ### Bigger cabs take smaller cabs' trips
 
 Labels: plan, api, driver
@@ -285,8 +300,28 @@ the cab the rider booked. The driver sees which cab was booked and takes it or n
 - [x] API: matching, the booked cab's fare, a no to a smaller cab's trip not counted in ranking
 - [x] Driver app: "Mini trip" / "Sedan trip" / "SUV trip" badge on the request card and the background bubble
 - [x] Mini trips / Sedan trips switches in Account › Services (a driver asked, 26 Dec 2026)
-- [ ] Deploy the API with the 0.1.7 release
+- [x] Deploy the API with the 0.1.7 release (`4dd3a43`, 27 Dec 2026)
 - [ ] On a real phone: a Sedan driver gets a Mini request with the badge and completes it at the Mini fare
+
+---
+
+## Driver 0.1.8
+
+> The Tamil Taxi Driver upload after 0.1.7
+
+### Flutter 3.50.4: crash on return to the app
+
+Labels: driver, rider, plan
+
+Google Play shows one crash in driver 0.1.6 (Android 15, 1 driver, 23 Dec 2026): a SIGSEGV in Flutter's own drawing code
+(`BlitCopyBufferToTextureCommandGLES::Encode` under `AndroidSurfaceGLImpeller::CreateSnapshotSurface`). It is
+[flutter/197137](https://github.com/flutter/flutter/issues/197137): Impeller on OpenGL ES can crash when an image is drawn
+while the app goes to or comes back from the background. Fixed in Flutter 3.50.3; both apps are built with 3.47.4 and
+use OpenGL ES, so driver 0.1.7 and rider 0.1.6 can still hit it.
+
+- [ ] Upgrade Flutter from 3.47.4 to 3.50.4 (all four apps and the packages): analyze, tests, maps, the bubble and the
+  request card on a phone
+- [ ] Ship it in both apps, then check Android vitals for this crash
 
 ---
 

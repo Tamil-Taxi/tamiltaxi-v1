@@ -226,7 +226,25 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ## Tamil Taxi Driver · `com.tamiltaxi.driver`
 
-### Next release: 0.1.7 (code 9)
+### Next release: 0.1.8 (code 10)
+
+Nothing yet.
+
+### 0.1.7 (code 9) · 27 Dec 2026
+
+Release: `driver-v0.1.7+9` at `2183424`
+
+- **Track:** Production (India). **Status:** bundle built 27 Dec 2026, not uploaded yet
+  (`dist/tamiltaxi-driver-0.1.7-9.aab`, upload key, 65.6 MB). No new permissions; one new plugin of our own
+  (`packages/tamiltaxi_offer_ring`). The API it needs is on staging since 27 Dec (`4dd3a43`).
+- **Built from** `2183424` (`kDriverAppVersion` 0.1.7).
+- **Checked on a phone** (Nothing A001, Android 16, on vibrate with Bedtime mode on, a test build of the ring): it rang with
+  the app open, behind other apps for the full 30 s, and on the lock screen, and stopped on accept and on the rider's
+  cancel. Not checked: the screen off when the request comes, and the app closed.
+- **Release notes:** "New requests now ring loudly until you answer, even when your phone is on silent. The screen stays
+  on while you are online. Sedan and SUV drivers can also get smaller cab trips, with a badge showing the cab booked;
+  switch them on or off in Account > Services. Car owners can invite you to drive their car, and you choose to accept
+  or not. Trip maps have clearer pickup and drop pins."
 
 - **Fix · Loud ring for every request:** a new request rings with Tamil Taxi's own ringtone until the driver accepts, declines
   or its time runs out, with the app open, behind other apps or closed. It plays on the phone's alarm volume, so it is heard on
@@ -508,20 +526,27 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `0bf3764` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs
+Staging runs `4dd3a43` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
 
+Nothing yet.
+
+### 27 Dec 2026 · API and admin at `4dd3a43`, car owners and smaller cab trips
+
+Release: `staging-2026-12-27` at `4dd3a43`
+
 - **Bigger cabs take smaller cabs' trips (API):** Mini trips go to Minis, Sedans and SUVs, Sedan trips to Sedans and
-  SUVs, at the booked cab's fare. **Deploy it with the driver app 0.1.7**, which has the badge that says which cab was
-  booked. Drivers can switch these trips off (`PUT /drivers/me/services/miniTrips` and `sedanTrips`).
+  SUVs, at the booked cab's fare. The badge that says which cab was booked is in the driver app 0.1.7;
+  on 0.1.6 these trips come without it. Drivers can switch these trips off (`PUT /drivers/me/services/miniTrips` and `sedanTrips`).
 - **Pushes to the staff app (API):** staff phones with the internal app Tamil Taxi Team (`apps/team` 0.1.0) hear about
-  drivers ready to review, new support tickets and SOS (migration `20261226160000_staff_app`). It does not depend on the
-  driver app 0.1.7, so it can go out before the change above.
+  drivers ready to review, new support tickets and SOS (migration `20261226160000_staff_app`).
 - **Car owners (API):** sign-in and endpoints for the new app Tamil Taxi Operator (`apps/operator` 0.1.0): a car owner invites drivers by phone
   number and, once a driver accepts, sees their car, trips, fares, documents' dates and live location, never the
   passenger (migration `20261226190000_operators`). Drivers accept in the driver app 0.1.7.
 - **Two drivers, one car (API and admin):** two drivers of the same car owner can be registered with one number plate;
-  only one can be online with it at a time. Drivers › Vehicles lists both. **Deploy the API and the admin together.**
+  only one can be online with it at a time. Drivers › Vehicles lists both.
+
+Backup, rollback images and checks: [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 26 Dec 2026 (second) · API and admin at `0bf3764`, campaigns to drivers
 
