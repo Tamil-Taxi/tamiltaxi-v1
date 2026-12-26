@@ -122,6 +122,7 @@ apps/
   web/          Public website, static Next.js export, port 3002  @tamiltaxi/web
   passenger/    Flutter rider app "Tamil Taxi" (com.tamiltaxi.passenger)     @tamiltaxi/passenger
   driver/       Flutter driver app "Tamil Taxi Driver" (com.tamiltaxi.driver)@tamiltaxi/driver
+  team/         Flutter staff app "Tamil Taxi Team" (com.tamiltaxi.team), internal  @tamiltaxi/team
 packages/
   tamiltaxi_ui/      design system: theme, widgets, map, illustrations @tamiltaxi/ui
   tamiltaxi_data/    models, fare engine, API client, mock repos, simulator  @tamiltaxi/data
@@ -146,7 +147,7 @@ the Flutter tasks in dependency order and caches them.
 | `npm run start:dev -w @tamiltaxi/api` | API with hot reload (databases: `docker compose up -d postgres redis`) |
 | `npm run dev -w @tamiltaxi/admin` | Admin panel with hot reload |
 | `npm run dev -w @tamiltaxi/web` | Website with hot reload; `npm run build -w @tamiltaxi/web` writes the static site to `apps/web/out/` |
-| `./scripts/build_apks.sh` | Release APKs → `dist/` |
+| `./scripts/build_apks.sh` | Release APKs → `dist/` (`./scripts/build_apks.sh team` for the staff app) |
 
 ## Documentation
 

@@ -1,0 +1,32 @@
+name: tamiltaxi_team
+description: Tamil Taxi Team — the internal app for staff (documents, drivers, trips, support, SOS).
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.9.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  tamiltaxi_ui:
+    path: ../../packages/tamiltaxi_ui
+  tamiltaxi_data:
+    path: ../../packages/tamiltaxi_data
+  flutter_riverpod: ^3.4.3
+  url_launcher: ^6.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  google_fonts: ^8.2.1
+  http: ^1.6.0
+  shared_preferences: ^2.5.5
+
+flutter:
+  uses-material-design: true
+  assets:
+    # The Tamil Taxi logo (sign-in); icons are made by scripts/brand_icons.py team.
+    - assets/brand/

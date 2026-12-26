@@ -16,6 +16,7 @@
     "build:apk": "turbo run build:apk",
     "passenger": "cd apps/passenger && sh ../../scripts/flutter.sh run",
     "driver": "cd apps/driver && sh ../../scripts/flutter.sh run",
+    "team": "cd apps/team && sh ../../scripts/flutter.sh run",
     "clean": "turbo run clean && rm -rf .turbo dist"
   },
   "devDependencies": {

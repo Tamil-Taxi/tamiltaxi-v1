@@ -3,6 +3,7 @@
 
     python3 scripts/brand_icons.py passenger                  # from docs/design/assets/logo/tamil-taxi.png
     python3 scripts/brand_icons.py driver                     # from docs/design/assets/logo/tamil-taxi-driver.png
+    python3 scripts/brand_icons.py team                       # the staff app: the rider logo in white on navy
     python3 scripts/brand_icons.py passenger --from art.png   # first make the master from new art (trimmed, opaque)
 
 The logo is the "Clean White" Tamil Taxi logo (13 Oct 2026): navy car and தமிழ், coral pin and TAXI, on a transparent
@@ -39,9 +40,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
 GALLERY = {'passenger': 'launcher_rider.png', 'driver': 'launcher_driver.png'}
 ASSETS = os.path.join(ROOT, 'docs', 'design', 'assets')
-MASTER = {'passenger': 'tamil-taxi', 'driver': 'tamil-taxi-driver'}  # docs/design/assets/logo/<name>.png
+MASTER = {'passenger': 'tamil-taxi', 'driver': 'tamil-taxi-driver', 'team': 'tamil-taxi'}  # docs/design/assets/logo/<name>.png
 # The car and pin in the rider master's pixels: the car above the swoosh under it, the pin above the road at its tip.
 NOTIFICATION_KEEP = [(0, 0, 120, 450), (120, 0, 640, 415), (640, 0, 750, 405), (700, 0, 845, 342), (845, 0, 980, 291)]
+NAVY = (30, 41, 59, 255)  # TtColors.navy900: the staff app's icon background, so it can't be mistaken for the rider app
 SPLASH_DP = 136  # logo width on both native splashes and on P-01 / D-01, or less when a tall logo must shrink to fit
 
 
@@ -106,24 +108,26 @@ def main():
         make_logo(sys.argv[sys.argv.index('--from') + 1], master)
     shutil.copyfile(master, os.path.join(ROOT, 'apps', app, 'assets', 'brand', 'logo.png'))
     logo = Image.open(master).convert('RGBA')
+    bg, mark = (NAVY, mono(logo)) if app == 'team' else ((255, 255, 255, 255), logo)
     # Play Store icon: full white square (the store rounds it), the logo two thirds of it wide.
-    store = centred(Image.new('RGBA', (512, 512), (255, 255, 255, 255)), fitted(logo, 512 * 0.66))
-    store.convert('RGB').save(os.path.join(ASSETS, 'app-icon', f'{MASTER[app]}-512.png'), optimize=True)
+    if app != 'team':  # never on Google Play
+        store = centred(Image.new('RGBA', (512, 512), (255, 255, 255, 255)), fitted(logo, 512 * 0.66))
+        store.convert('RGB').save(os.path.join(ASSETS, 'app-icon', f'{MASTER[app]}-512.png'), optimize=True)
     for name, k in DENSITIES.items():
         d = os.path.join(res, f'mipmap-{name}')
         side = round(108 * k)
-        Image.new('RGBA', (side, side), (255, 255, 255, 255)).save(os.path.join(d, 'ic_launcher_bg.png'))
-        fg = centred(Image.new('RGBA', (side, side), (0, 0, 0, 0)), fitted(logo, side * 0.47))
+        Image.new('RGBA', (side, side), bg).save(os.path.join(d, 'ic_launcher_bg.png'))
+        fg = centred(Image.new('RGBA', (side, side), (0, 0, 0, 0)), fitted(mark, side * 0.47))
         fg.save(os.path.join(d, 'ic_launcher_foreground.png'))
-        mono(fg).save(os.path.join(d, 'ic_launcher_monochrome.png'))
+        (fg if app == 'team' else mono(fg)).save(os.path.join(d, 'ic_launcher_monochrome.png'))
         # Legacy: white rounded square (drawn at 4x for smooth corners) with the logo.
         s = round(48 * k) * 4
         sq = Image.new('RGBA', (s, s), (0, 0, 0, 0))
         mask = Image.new('L', (s, s), 0)
         pad = round(s * 0.04)
         ImageDraw.Draw(mask).rounded_rectangle((pad, pad, s - 1 - pad, s - 1 - pad), radius=round(s * 0.2), fill=255)
-        sq.paste(Image.new('RGBA', (s, s), (255, 255, 255, 255)), (0, 0), mask)
-        centred(sq, fitted(logo, s * 0.66)).resize((s // 4, s // 4), Image.LANCZOS).save(
+        sq.paste(Image.new('RGBA', (s, s), bg), (0, 0), mask)
+        centred(sq, fitted(mark, s * 0.66)).resize((s // 4, s // 4), Image.LANCZOS).save(
             os.path.join(d, 'ic_launcher.png'))
     notification_icons(res)
     # The box's diagonal must stay inside the 192 dp circle (a little margin).
@@ -134,8 +138,9 @@ def main():
     if app == 'driver':
         bubble = centred(Image.new('RGBA', (192, 192), (255, 255, 255, 255)), fitted(logo, 192 * 0.6))
         bubble.save(os.path.join(ROOT, 'apps', app, 'assets', 'brand', 'tt_icon.png'))
-    gallery = os.path.join(ROOT, 'packages', 'tamiltaxi_ui', 'assets', 'brand', GALLERY[app])
-    Image.open(os.path.join(res, 'mipmap-xxxhdpi', 'ic_launcher.png')).save(gallery)
+    if app in GALLERY:
+        gallery = os.path.join(ROOT, 'packages', 'tamiltaxi_ui', 'assets', 'brand', GALLERY[app])
+        Image.open(os.path.join(res, 'mipmap-xxxhdpi', 'ic_launcher.png')).save(gallery)
     h = round(splash_dp * logo.height / logo.width)
     print(f'{app}: icons and splash written; splash logo {splash_dp} x {h} dp')
 
