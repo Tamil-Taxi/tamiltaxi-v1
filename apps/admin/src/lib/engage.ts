@@ -64,10 +64,10 @@ export function historyItems(src: {
           type: "CAMPAIGN",
           channel: "PUSH",
           label: "Campaign",
-          who: { name: "All riders" },
+          who: { name: AUDIENCE[c.app] ?? "All riders" },
           title: c.title,
           body: c.body,
-          result: { label: `Opens ${TARGET_LABEL[c.target] ?? c.target}`, tone: "neutral" },
+          result: { label: c.app === "DRIVER" ? "Sent" : `Opens ${TARGET_LABEL[c.target] ?? c.target}`, tone: "neutral" },
         }),
       ),
     ...(src.announcements ?? []).map(

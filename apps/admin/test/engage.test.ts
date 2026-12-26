@@ -19,6 +19,7 @@ const campaign = (status: Campaign["status"]): Campaign => ({
   id: `c-${status}`,
   title: "Native poga plan ah?",
   body: "Book a one-way cab.",
+  app: "PASSENGER",
   target: "OUTSTATION",
   sendAt: "2026-11-09T09:00:00Z",
   status,
@@ -47,6 +48,12 @@ describe("history", () => {
   it("links each person to the right page and shows the result", () => {
     expect(items[0]).toMatchObject({ channel: "PUSH", label: "Didn't book", who: { href: "/users/u1" }, result: { label: "Booked", tone: "good" } });
     expect(items[2].who.name).toBe("All drivers");
+  });
+
+  it("says which app a campaign went to", () => {
+    const [rider, driver] = historyItems({ campaigns: [campaign("SENT"), { ...campaign("SENT"), app: "DRIVER", target: "HOME" }] });
+    expect(rider).toMatchObject({ who: { name: "All riders" }, result: { label: "Opens Outstation" } });
+    expect(driver).toMatchObject({ who: { name: "All drivers" }, result: { label: "Sent" } });
   });
 
   it("filters by kind", () => {

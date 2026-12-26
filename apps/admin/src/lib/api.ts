@@ -23,6 +23,7 @@ import type {
   AuditLog,
   AutomationsOverview,
   Campaign,
+  CampaignApp,
   CampaignTarget,
   City,
   CityDetail,
@@ -270,6 +271,7 @@ export interface AnnouncementInput {
 export interface CampaignCreateInput {
   readonly title: string;
   readonly body: string;
+  readonly app?: CampaignApp;
   readonly target?: CampaignTarget;
   /** ISO; absent = send now. The API refuses a time in the past (400). */
   readonly sendAt?: string;

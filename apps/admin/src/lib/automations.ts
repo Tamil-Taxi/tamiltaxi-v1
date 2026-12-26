@@ -1,6 +1,6 @@
 // Engage › Automations and Campaigns: reminder settings, reminder messages and festival/weekend campaigns. Pure helpers shared by the pages, their
 // Server Actions and the tests.
-import type { CampaignStatus, CampaignTarget, ReminderMessageKind, ReminderSettings } from "./types";
+import type { CampaignApp, CampaignStatus, CampaignTarget, ReminderMessageKind, ReminderSettings } from "./types";
 
 /** The reminder keys of GET/PUT /admin/settings, with the API's defaults. Edited on Automations, not in Settings. */
 export const REMINDER_DEFAULTS: ReminderSettings = {
@@ -103,6 +103,12 @@ export function samplePreview(kind: ReminderMessageKind, text: string): string {
 
 // Campaigns ---------------------------------------------------------------------------------------------------------
 
+export const CAMPAIGN_APPS: readonly CampaignApp[] = ["PASSENGER", "DRIVER"];
+
+/** Whose app a campaign goes to: on the form, in the lists and mid-sentence. */
+export const APP_LABEL: Record<CampaignApp, string> = { PASSENGER: "Rider app", DRIVER: "Driver app" };
+export const APP_AUDIENCE: Record<CampaignApp, string> = { PASSENGER: "every rider", DRIVER: "every driver" };
+
 export const CAMPAIGN_TARGETS: readonly CampaignTarget[] = ["HOME", "OUTSTATION", "RENTAL", "PARCEL"];
 
 /** Which screen the push opens in the passenger app. */
@@ -125,7 +131,7 @@ export interface CampaignPreset {
   readonly target: CampaignTarget;
 }
 
-/** Quick starts: they only fill the form (no dates built in). */
+/** Quick starts for riders: they only fill the form (no dates built in). */
 export const CAMPAIGN_PRESETS: readonly CampaignPreset[] = [
   {
     label: "Festival trip home",
@@ -153,6 +159,7 @@ export function istToIso(date: string, time: string): string | null {
 export interface CampaignInput {
   readonly title: string;
   readonly body: string;
+  readonly app: string;
   readonly target: string;
   /** ISO; absent = send now. */
   readonly sendAt?: string;
@@ -162,6 +169,7 @@ export interface CampaignInput {
 export function campaignInputError(input: CampaignInput, now = Date.now()): string | null {
   const title = input.title.trim();
   const body = input.body.trim();
+  if (!CAMPAIGN_APPS.includes(input.app as CampaignApp)) return "Choose the rider or the driver app";
   if (!title) return "Add a title";
   if (title.length > CAMPAIGN_TITLE_MAX) return `Keep the title within ${CAMPAIGN_TITLE_MAX} characters`;
   if (!body) return "Add a message";

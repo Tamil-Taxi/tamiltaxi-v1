@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { emailError, newPasswordError } from "@/lib/admin-login";
 import { isAppReleaseKey, readAppReleases } from "@/lib/app-releases";
 import { ApiError, adminApi, type AnnouncementInput, type CityInput, type FareInput, type ZoneInput } from "@/lib/api";
-import { campaignInputError, isReminderKey, reminderMessageError, type CampaignInput, type ReminderMessageInput } from "@/lib/automations";
+import { APP_AUDIENCE, campaignInputError, isReminderKey, reminderMessageError, type CampaignInput, type ReminderMessageInput } from "@/lib/automations";
 import { formatDate } from "@/lib/format";
 import { promoInputError } from "@/lib/promos";
 import { SOS_HANDOFF_CHOICES, SOS_HANDOFF_NOTE_MAX, sosHandoffLabel, type SosHandoffTo } from "@/lib/safety";
@@ -25,6 +25,7 @@ import {
   DRIVER_VEHICLE_KINDS,
   VEHICLE_KINDS,
   ZONE_KINDS,
+  type CampaignApp,
   type CampaignTarget,
   type City,
   type DriverProfileInput,
@@ -628,17 +629,18 @@ export async function deleteReminderMessage(id: string): Promise<ActionResult> {
   return plain(await run(() => adminApi.deleteReminderMessage(id), "Message deleted", ["/engage/automations"]));
 }
 
-/** A push to every rider: now, or at [sendAt] (ISO). */
+/** A push to every rider or every driver: now, or at [sendAt] (ISO). */
 export async function createCampaign(input: CampaignInput): Promise<ActionResult> {
   const error = campaignInputError(input);
   if (error) return { ok: false, error };
   const data = {
     title: input.title.trim(),
     body: input.body.trim(),
+    app: input.app as CampaignApp,
     target: input.target as CampaignTarget,
     sendAt: input.sendAt ? new Date(input.sendAt).toISOString() : undefined,
   };
-  return plain(await run(() => adminApi.createCampaign(data), data.sendAt ? "Campaign scheduled" : "Campaign sent to every rider", ["/engage/campaigns", "/engage"]));
+  return plain(await run(() => adminApi.createCampaign(data), data.sendAt ? "Campaign scheduled" : `Campaign sent to ${APP_AUDIENCE[data.app]}`, ["/engage/campaigns", "/engage"]));
 }
 
 export async function cancelCampaign(id: string): Promise<ActionResult> {

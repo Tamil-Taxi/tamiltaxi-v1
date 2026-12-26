@@ -53,8 +53,10 @@ describe("campaigns", () => {
   });
 
   it("checks title, message, screen and time", () => {
-    const ok = { title: "Weekend plans?", body: "Book a cab.", target: "OUTSTATION" };
+    const ok = { title: "Weekend plans?", body: "Book a cab.", app: "PASSENGER", target: "OUTSTATION" };
     expect(campaignInputError(ok, now)).toBeNull();
+    expect(campaignInputError({ ...ok, app: "DRIVER", target: "HOME" }, now)).toBeNull();
+    expect(campaignInputError({ ...ok, app: "WEB" }, now)).toMatch(/driver app/);
     expect(campaignInputError({ ...ok, title: " " }, now)).toBe("Add a title");
     expect(campaignInputError({ ...ok, title: "x".repeat(66) }, now)).toMatch(/65/);
     expect(campaignInputError({ ...ok, body: "x".repeat(181) }, now)).toMatch(/180/);
@@ -65,6 +67,6 @@ describe("campaigns", () => {
   });
 
   it("ships presets that fit the limits", () => {
-    for (const p of CAMPAIGN_PRESETS) expect(campaignInputError(p, now), p.label).toBeNull();
+    for (const p of CAMPAIGN_PRESETS) expect(campaignInputError({ ...p, app: "PASSENGER" }, now), p.label).toBeNull();
   });
 });

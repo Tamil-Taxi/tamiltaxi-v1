@@ -1122,7 +1122,9 @@ model Campaign {
   id        String         @id @default(cuid())
   title     String
   body      String
-  /// The passenger screen a tap opens.
+  /// Whose app it goes to: every rider or every driver.
+  app       AppKind        @default(PASSENGER)
+  /// The passenger screen a tap opens (always HOME for drivers).
   target    CampaignTarget @default(HOME)
   sendAt    DateTime
   status    CampaignStatus @default(SCHEDULED)

@@ -30,7 +30,7 @@ export function CampaignAction({ id, title, kind }: { id: string; title: string;
           <DialogHeader>
             <DialogTitle>{isCancel ? `Cancel “${title}”?` : `Delete “${title}”?`}</DialogTitle>
             <DialogDescription>
-              {isCancel ? "It won't be sent. It stays in the list as cancelled." : "It disappears from this list. Riders who got it keep the notification."}
+              {isCancel ? "It won't be sent. It stays in the list as cancelled." : "It disappears from this list. Everyone who got it keeps the notification."}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

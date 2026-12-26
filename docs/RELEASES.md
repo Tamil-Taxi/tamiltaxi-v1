@@ -494,6 +494,9 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 Staging runs `2d63c98` (API) and `bd435e9` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
 
+- **Campaigns to drivers (API + admin):** Engage › Campaigns has a "Send to" switch, Rider app or Driver app; the
+  list, overview and history show which app each one went to (migration `20261226100000_campaign_app`).
+
 ### 26 Dec 2026 · API at `2d63c98`, cab fares by the km
 
 Release: `staging-2026-12-26` at `2d63c98`

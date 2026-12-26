@@ -67,13 +67,18 @@ describe('Tamil Taxi automations (e2e)', () => {
   it('campaigns: send now, schedule, list, cancel and delete (admins only)', async () => {
     const auth = await adminAuth();
     const now = (await http.post('/v1/admin/campaigns').set(auth).send({ title: 'Happy Deepavali', body: 'Going home? Book early.' }).expect(201)).body;
-    expect(now).toMatchObject({ status: 'SENT', target: 'HOME', title: 'Happy Deepavali' });
+    expect(now).toMatchObject({ status: 'SENT', app: 'PASSENGER', target: 'HOME', title: 'Happy Deepavali' });
     expect(now.sentAt).toBeTruthy();
 
     const sendAt = new Date(Date.now() + 3600_000).toISOString();
     const later = (await http.post('/v1/admin/campaigns').set(auth).send({ title: 'Weekend trip?', body: 'Rent a cab by the hour', target: 'RENTAL', sendAt }).expect(201)).body;
     expect(later).toMatchObject({ status: 'SCHEDULED', target: 'RENTAL', sendAt });
     expect(await jobs.scheduledAt(CAMPAIGN_JOB, later.id)).toBe(new Date(sendAt).getTime());
+
+    const drivers = (await http.post('/v1/admin/campaigns').set(auth).send({ title: 'Go online', body: 'Busy evening ahead', app: 'DRIVER', target: 'PARCEL', sendAt }).expect(201)).body;
+    expect(drivers).toMatchObject({ status: 'SCHEDULED', app: 'DRIVER', target: 'HOME' });
+    await http.delete(`/v1/admin/campaigns/${drivers.id}`).set(auth).expect(204);
+    await http.post('/v1/admin/campaigns').set(auth).send({ title: 'x', body: 'x', app: 'WEB' }).expect(400);
 
     const list = (await http.get('/v1/admin/campaigns').set(auth).expect(200)).body as { id: string; status: string }[];
     expect(list[0].status).toBe('SCHEDULED');

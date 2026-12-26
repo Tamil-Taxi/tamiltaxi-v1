@@ -1,8 +1,8 @@
 import { IsDateString, IsEnum, IsOptional, IsString, Length } from 'class-validator';
 
-import { CampaignTarget } from '../../../generated/prisma/enums.js';
+import { AppKind, CampaignTarget } from '../../../generated/prisma/enums.js';
 
-/** POST /admin/campaigns: a push to every passenger, now or at [sendAt]. */
+/** POST /admin/campaigns: a push to every passenger or every driver, now or at [sendAt]. */
 export class CreateCampaignDto {
   @IsString()
   @Length(1, 65)
@@ -12,7 +12,12 @@ export class CreateCampaignDto {
   @Length(1, 180)
   body: string;
 
-  /** The passenger screen a tap opens. Default HOME. */
+  /** Whose app it goes to. Default PASSENGER. */
+  @IsOptional()
+  @IsEnum(AppKind)
+  app?: AppKind;
+
+  /** The passenger screen a tap opens. Default HOME; drivers always get HOME. */
   @IsOptional()
   @IsEnum(CampaignTarget)
   target?: CampaignTarget;

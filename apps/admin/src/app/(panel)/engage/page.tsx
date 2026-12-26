@@ -18,7 +18,7 @@ import { PageHeader } from "@/components/common/page";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ApiError, adminApi } from "@/lib/api";
-import { conversionLabel, readReminderSettings } from "@/lib/automations";
+import { APP_LABEL, conversionLabel, readReminderSettings } from "@/lib/automations";
 import { announcementStatus, campaignsSentWithin, historyItems } from "@/lib/engage";
 import { formatCount, formatDateTime, formatPhone } from "@/lib/format";
 import { promoStatus } from "@/lib/promos";
@@ -155,7 +155,7 @@ export default async function EngageOverviewPage() {
               {scheduled.slice(0, 4).map((c) => (
                 <li key={c.id} className="py-2">
                   <p className="truncate text-sm font-medium text-navy-900">{c.title}</p>
-                  <p className="text-xs text-muted-foreground">{formatDateTime(c.sendAt)}</p>
+                  <p className="text-xs text-muted-foreground">{APP_LABEL[c.app]} · {formatDateTime(c.sendAt)}</p>
                 </li>
               ))}
             </ul>

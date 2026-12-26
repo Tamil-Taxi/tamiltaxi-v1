@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { CAMPAIGN_JOB, CampaignsService } from './campaigns.service.js';
 import { CreateCampaignDto } from './dto/campaign.dto.js';
 
-type Row = { id: string; title: string; body: string; target: string; sendAt: Date; status: string; sentAt: Date | null; createdAt: Date };
+type Row = { id: string; title: string; body: string; app: string; target: string; sendAt: Date; status: string; sentAt: Date | null; createdAt: Date };
 
 function setup() {
   const db = new Map<string, Row>();
@@ -38,10 +38,10 @@ describe('CreateCampaignDto', () => {
   const errors = (body: object) => validateSync(plainToInstance(CreateCampaignDto, body)).map((e) => e.property);
 
   it('title 1–65, body 1–180, a known target and an ISO time', () => {
-    expect(errors({ title: 'Diwali offer', body: 'Book a ride home', target: 'OUTSTATION', sendAt: later(3600_000) })).toEqual([]);
+    expect(errors({ title: 'Diwali offer', body: 'Book a ride home', app: 'DRIVER', target: 'OUTSTATION', sendAt: later(3600_000) })).toEqual([]);
     expect(errors({ title: '', body: 'x' })).toEqual(['title']);
     expect(errors({ title: 'x'.repeat(66), body: 'y'.repeat(181) })).toEqual(['title', 'body']);
-    expect(errors({ title: 'x', body: 'y', target: 'MOON', sendAt: 'tomorrow' })).toEqual(['target', 'sendAt']);
+    expect(errors({ title: 'x', body: 'y', app: 'WEB', target: 'MOON', sendAt: 'tomorrow' })).toEqual(['app', 'target', 'sendAt']);
   });
 });
 
@@ -50,7 +50,7 @@ describe('CampaignsService', () => {
     for (const sendAt of [undefined, later(50_000), later(-30_000)]) {
       const { svc, push, jobs } = setup();
       const c = await svc.create({ title: ' Pongal ', body: ' Going home? ', sendAt }, now);
-      expect(c).toMatchObject({ status: 'SENT', sentAt: now, sendAt: now, title: 'Pongal', body: 'Going home?', target: 'HOME' });
+      expect(c).toMatchObject({ status: 'SENT', sentAt: now, sendAt: now, title: 'Pongal', body: 'Going home?', app: 'PASSENGER', target: 'HOME' });
       expect(push.toTopic).toHaveBeenCalledWith('passengers', {
         title: 'Pongal',
         body: 'Going home?',
@@ -59,6 +59,17 @@ describe('CampaignsService', () => {
       });
       expect(jobs.schedule).not.toHaveBeenCalled();
     }
+  });
+
+  it('a driver campaign goes to the drivers topic only and always opens Home, now or scheduled', async () => {
+    const { svc, push } = setup();
+    const c = await svc.create({ title: 'Peak hours', body: 'Go online by 6 pm', app: 'DRIVER', target: 'RENTAL' }, now);
+    expect(c).toMatchObject({ status: 'SENT', app: 'DRIVER', target: 'HOME' });
+    const msg = { title: 'Peak hours', body: 'Go online by 6 pm', channel: 'announcements' };
+    expect(push.toTopic).toHaveBeenCalledExactlyOnceWith('drivers', { ...msg, data: { type: 'campaign', id: c.id, target: 'HOME' } });
+    const later1 = await svc.create({ title: 'Peak hours', body: 'Go online by 6 pm', app: 'DRIVER', sendAt: later(3600_000) }, now);
+    await svc.send(later1.id);
+    expect(push.toTopic).toHaveBeenLastCalledWith('drivers', { ...msg, data: { type: 'campaign', id: later1.id, target: 'HOME' } });
   });
 
   it('a later time is scheduled as a job', async () => {

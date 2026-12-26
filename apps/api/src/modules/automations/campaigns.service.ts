@@ -4,7 +4,7 @@ import type { Job } from '../../core/jobs/job-runner.js';
 import { JobsService } from '../../core/jobs/jobs.service.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import type { Campaign } from '../../generated/prisma/client.js';
-import { CampaignStatus, CampaignTarget } from '../../generated/prisma/enums.js';
+import { AppKind, CampaignStatus, CampaignTarget } from '../../generated/prisma/enums.js';
 import { PUSH_TOPICS, PushService } from '../notifications/push.service.js';
 import type { CreateCampaignDto } from './dto/campaign.dto.js';
 
@@ -14,7 +14,7 @@ export const CAMPAIGN_JOB = 'campaign.send';
 const NOW_SLACK_MS = 60_000;
 const LIST_MAX = 100;
 
-/** Admin festival / weekend pushes to every passenger (the `passengers` topic), now or scheduled. */
+/** Admin pushes to every passenger or every driver (the app's topic), now or scheduled. */
 @Injectable()
 export class CampaignsService implements OnModuleInit {
   constructor(
@@ -47,21 +47,26 @@ export class CampaignsService implements OnModuleInit {
     const at = dto.sendAt ? new Date(dto.sendAt) : now;
     if (at.getTime() < now.getTime() - NOW_SLACK_MS) throw new BadRequestException('Pick a time in the future');
     const isNow = at.getTime() <= now.getTime() + NOW_SLACK_MS;
-    const row = await this.prisma.campaign.create({ data: { title, body, target: dto.target ?? CampaignTarget.HOME, sendAt: isNow ? now : at } });
+    const app = dto.app ?? AppKind.PASSENGER;
+    // The targets are passenger screens: a driver's tap just opens the app.
+    const target = app === AppKind.DRIVER ? CampaignTarget.HOME : (dto.target ?? CampaignTarget.HOME);
+    const row = await this.prisma.campaign.create({ data: { title, body, app, target, sendAt: isNow ? now : at } });
     if (isNow) return (await this.send(row.id, now)) ?? row;
     await this.jobs.schedule(CAMPAIGN_JOB, row.id, at);
     return row;
   }
 
   /**
-   * Pushes [id] to every passenger once: the campaign is marked SENT first and only while still SCHEDULED, so a
+   * Pushes [id] to everyone on its app once: the campaign is marked SENT first and only while still SCHEDULED, so a
    * repeated job run (or one after a cancel) sends nothing. The sent campaign, or null when nothing was sent.
    */
   async send(id: string, now = new Date()): Promise<Campaign | null> {
     const { count } = await this.prisma.campaign.updateMany({ where: { id, status: CampaignStatus.SCHEDULED }, data: { status: CampaignStatus.SENT, sentAt: now } });
     if (count === 0) return null;
     const c = await this.prisma.campaign.findUniqueOrThrow({ where: { id } });
-    this.push.toTopic(PUSH_TOPICS.PASSENGER, { title: c.title, body: c.body, channel: 'suggestions', data: { type: 'campaign', id: c.id, target: c.target } });
+    // "Trip suggestions" is a rider's channel; drivers get it as an announcement.
+    const channel = c.app === AppKind.DRIVER ? 'announcements' : 'suggestions';
+    this.push.toTopic(PUSH_TOPICS[c.app], { title: c.title, body: c.body, channel, data: { type: 'campaign', id: c.id, target: c.target } });
     return c;
   }
 

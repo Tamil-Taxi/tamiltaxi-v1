@@ -5,7 +5,7 @@ import { EmptyState, PageHeader } from "@/components/common/page";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ApiError, adminApi } from "@/lib/api";
-import { STATUS_LABEL, TARGET_LABEL } from "@/lib/automations";
+import { APP_LABEL, STATUS_LABEL, TARGET_LABEL } from "@/lib/automations";
 import { formatDateTime } from "@/lib/format";
 import type { Campaign, CampaignStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -41,7 +41,8 @@ function CampaignRow({ c }: { c: Campaign }) {
           <Badge variant="secondary" className={style.badge}>
             {STATUS_LABEL[c.status] ?? c.status}
           </Badge>
-          <Badge variant="outline">Opens {TARGET_LABEL[c.target] ?? c.target}</Badge>
+          <Badge variant="outline">{APP_LABEL[c.app] ?? APP_LABEL.PASSENGER}</Badge>
+          {c.app !== "DRIVER" && <Badge variant="outline">Opens {TARGET_LABEL[c.target] ?? c.target}</Badge>}
         </p>
         <p className="mt-1 text-sm break-words text-navy-700">{c.body}</p>
         <p className="mt-1 text-xs text-muted-foreground">{when(c)}</p>
@@ -70,7 +71,7 @@ export default async function CampaignsPage() {
 
   return (
     <>
-      <PageHeader title="Campaigns" description="Festival and weekend pushes to every rider: send one now or schedule it in India time." />
+      <PageHeader title="Campaigns" description="Pushes to every rider or every driver: send one now or schedule it in India time." />
       <CampaignForm isUnavailable={"isMissing" in result && result.isMissing} />
 
       <div className="mt-8 grid gap-8">

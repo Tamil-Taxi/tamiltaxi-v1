@@ -1246,13 +1246,16 @@ export interface AutomationsOverview {
 
 /** The passenger-app screen a campaign push opens. */
 export type CampaignTarget = "HOME" | "OUTSTATION" | "RENTAL" | "PARCEL";
+/** Whose app a campaign goes to. */
+export type CampaignApp = "PASSENGER" | "DRIVER";
 export type CampaignStatus = "SCHEDULED" | "SENT" | "CANCELLED";
 
-/** GET /admin/campaigns item: a push to every rider, now or at [sendAt]. */
+/** GET /admin/campaigns item: a push to every rider or every driver ([app]), now or at [sendAt]. */
 export interface Campaign {
   readonly id: string;
   readonly title: string;
   readonly body: string;
+  readonly app: CampaignApp;
   readonly target: CampaignTarget;
   readonly sendAt: string;
   readonly status: CampaignStatus;
