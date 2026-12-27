@@ -62,6 +62,15 @@ Upload the JPG in Admin › Engage › In-app › New picture (Home banner); see
 A banner is shown whole at about 90% of the phone's width, so 1 px is about 0.27 dp: keep words at 36 px or more,
 and leave the top-right 110 × 110 px empty, where the app puts its × button.
 
+## WhatsApp pictures
+
+[whatsapp/](whatsapp/): pictures at the top of our WhatsApp template messages, 1200 × 628 JPG (shown whole in the
+chat), rendered from the HTML next to them with `./render.sh`.
+
+| File | Says | Template |
+|---|---|---|
+| [whatsapp/driver-approved.jpg](whatsapp/driver-approved.jpg) | வாழ்த்துகள்! Account approved (the auto driver picture) | `driver_account_approved`, for a driver who was just approved; button to our WhatsApp channel (27 Dec 2026, not sent by the API yet) |
+
 ## Colours
 
 | Name | Hex | Where |
