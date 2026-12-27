@@ -262,8 +262,9 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
   an ADMIN token. Owners set staff sign-ins in Team › Staff; set one from the command line with `npm run admin:login`
   (admin phone `9000000001` locally; see section 3).
 - **Fare engine** (same in the apps and the API): `max(minFare, (base + perKm·km + perMin·min) × multiplier)`,
+  Bike and Scooty by distance slabs instead of one `perKm`,
   multiplier ≤ `maxMultiplier` (1.5) and never applied to the minimum-fare top-up,
-  each line rounded down. No peak by default (`currentMultiplier` 1.0): demo quotes Bike ₹35, Scooty ₹39, Auto ₹110,
+  each line rounded down. No peak by default (`currentMultiplier` 1.0): demo quotes Bike ₹38, Scooty ₹38, Auto ₹110,
   Mini ₹109, Sedan ₹126, SUV ₹252 (tiers: `using.tech.md` 6f; `CAB` is "Mini"). Cabs charge by the km only. Autos charge
   the Tamil Nadu government fare (G.O. Ms. No. 366, 27 Oct 2026: ₹50 for 1.8 km, then ₹25 a km).
 - **H3:** res 8 for service areas, the driver index and heatmaps; zones use their city's resolution or finer (to res
@@ -329,3 +330,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 26 Dec 2026 | Repo map, `team` scope, commands: internal staff app `apps/team` |
 | 26 Dec 2026 | Repo map, `operator` scope, commands: car owners' app `apps/operator` |
 | 26 Dec 2026 | Repo map: `packages/tamiltaxi_offer_ring` (loud ring for new requests in the driver app) |
+| 27 Dec 2026 | Key facts: Bike and Scooty fares by distance slabs; demo quotes updated |

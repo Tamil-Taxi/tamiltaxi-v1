@@ -11,7 +11,7 @@ void main() {
   testWidgets('P-15 shows the free waiting minutes left', (tester) async {
     await pumpRoute(tester, Routes.galleryView('P-15'));
     expect(find.text('Free waiting · 2:45 left'), findsOneWidget);
-    expect(find.text('Then ₹1/min, up to ₹30'), findsOneWidget);
+    expect(find.text('Then ₹1/min, up to ₹20'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -20,7 +20,7 @@ void main() {
     const state = RideFlowState();
     expect(state.waiting, isNull);
     final w = state.copyWith(arrivedAt: at).waiting!;
-    expect([w.freeMin, w.perMin, w.maxCharge], [3, 1, 30]);
+    expect([w.freeMin, w.perMin, w.maxCharge], [3, 1, 20]);
     expect(w.chargeAt(at.add(const Duration(minutes: 5, seconds: 30))), 3);
   });
 

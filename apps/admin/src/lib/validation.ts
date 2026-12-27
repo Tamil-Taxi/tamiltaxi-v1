@@ -1,5 +1,5 @@
 import { compareVersions } from "./app-releases";
-import type { Settings } from "./types";
+import type { KmSlab, Settings } from "./types";
 
 export type SettingValue = number | boolean | string;
 export type SettingsInput = Partial<Record<keyof Settings, SettingValue>> & Record<string, SettingValue>;
@@ -20,6 +20,9 @@ const RULES: Record<string, (v: SettingValue) => string | null> = {
   autoNightMultiplier: (v) => (inRange(v, 1, 2) ? null : "Auto night fare must be 1.0–2.0"),
   autoNightStartHour: (v) => (inRange(v, 0, 23, true) ? null : "Auto night starts must be an hour 0–23"),
   autoNightEndHour: (v) => (inRange(v, 0, 23, true) ? null : "Auto night ends must be an hour 0–23"),
+  bikeNightMultiplier: (v) => (inRange(v, 1, 2) ? null : "Bike night fare must be 1.0–2.0"),
+  bikeNightStartHour: (v) => (inRange(v, 0, 23, true) ? null : "Bike night starts must be an hour 0–23"),
+  bikeNightEndHour: (v) => (inRange(v, 0, 23, true) ? null : "Bike night ends must be an hour 0–23"),
   searchRadiusKm: (v) => (inRange(v, 0.5, 30) ? null : "Search radius must be 0.5–30 km"),
   maxSearchRadiusKm: (v) => (inRange(v, 0.5, 30) ? null : "Maximum search radius must be 0.5–30 km"),
   searchExpandSeconds: (v) => (inRange(v, 0, 600, true) ? null : "Widen over must be 0–600 whole seconds"),
@@ -152,13 +155,20 @@ export interface FarePreview {
   readonly total: number;
 }
 
+/** The distance charge before rounding: perKm all the way, or each stretch at its own slab's rate (fare-engine.ts). */
+function distanceFare(rule: { perKm: number; kmSlabs?: readonly KmSlab[] | null }, km: number): number {
+  const slabs = rule.kmSlabs;
+  if (!slabs?.length) return rule.perKm * km;
+  return slabs.reduce((sum, s, i) => sum + s.perKm * Math.max(0, Math.min(km, slabs[i + 1]?.fromKm ?? km) - s.fromKm), 0);
+}
+
 /**
  * Mirrors apps/api/src/modules/fares/fare-engine.ts: each line floored to the rupee,
- * total = max(minFare, floor((base + perKm×km + perMin×min) × multiplier)), multiplier 1.0–[maxMultiplier] (≤ 1.5).
+ * total = max(minFare, floor((base + distance + perMin×min) × multiplier)), multiplier 1.0–[maxMultiplier] (≤ 1.5).
  * The multiplier never applies to the minimum-fare top-up.
  */
 export function previewFare(
-  rule: { base: number; perKm: number; perMin: number; minFare: number },
+  rule: { base: number; perKm: number; kmSlabs?: readonly KmSlab[] | null; perMin: number; minFare: number },
   km: number,
   minutes: number,
   multiplier = 1,
@@ -166,7 +176,7 @@ export function previewFare(
 ): FarePreview {
   const cap = Math.max(1, Number.isFinite(maxMultiplier) ? maxMultiplier : 1.5);
   const m = Math.min(cap, Math.max(1, Number.isFinite(multiplier) ? multiplier : 1));
-  const distanceCharge = floorRupee(rule.perKm * Math.max(0, km));
+  const distanceCharge = floorRupee(distanceFare(rule, Math.max(0, km)));
   const timeCharge = floorRupee(rule.perMin * Math.max(0, minutes));
   const raw = rule.base + distanceCharge + timeCharge;
   const surged = floorRupee(raw * m);

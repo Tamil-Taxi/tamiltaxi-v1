@@ -42,6 +42,7 @@ pre-releases on GitHub.
   route is fetched once the rider picks a drop.
 - **Fix · Fewer address lookups:** the phone's address is looked up again only after it moves over 50 m, and a map pin's after
   it has stopped for 0.6 s.
+- **Bike and Scooty fares by distance:** the fare details no longer show one ₹ a km rate next to the distance.
 
 ### 0.1.6 (code 7) · 14 Dec 2026
 
@@ -233,6 +234,8 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 ### Next release: 0.1.8 (code 10)
 
 - **Privacy policy:** says approved drivers get a welcome message on WhatsApp.
+- **Bike and Scooty rates by distance:** the Rate card and the Meter show and charge ₹11, ₹7, ₹8 and ₹10 a km by distance, with the
+  night fare (11 pm to 6 am).
 
 ### 0.1.7 (code 9) · 27 Dec 2026
 
@@ -533,7 +536,8 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 Staging runs `3169c3c` (API) and `54ee622` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
 
-Nothing yet.
+- **Bike and Scooty fares by distance (API, admin):** ₹1 + ₹11 a km to 2 km, ₹7 to 7 km, ₹8 to 15 km, then ₹10; 1.4× at night
+  (11 pm to 6 am); waiting at most ₹20. City › Fares edits each stretch, Settings › Pricing & surge the night fare.
 
 ### 27 Dec 2026 (fifth) · admin at `54ee622`, a map on every trip page
 

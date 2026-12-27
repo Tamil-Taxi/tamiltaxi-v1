@@ -108,10 +108,10 @@ void main() {
       expect(m.fare, 75);
     });
 
-    test('Autos started in the night hours (IST) get the night fare; cabs never', () {
-      const night = AutoNightFare(multiplier: 1.5, startHour: 22, endHour: 5);
+    test('A meter started in the night hours (IST) gets its vehicle night fare; cabs have none', () {
+      const night = NightFare(multiplier: 1.5, startHour: 22, endHour: 5);
       final auto = MeterRates(vehicle: VehicleKind.auto, rule: _auto, night: night);
-      final cab = MeterRates(vehicle: VehicleKind.cab, rule: Seed.vehicle(VehicleKind.cab).fareRule, night: night);
+      final cab = MeterRates(vehicle: VehicleKind.cab, rule: Seed.vehicle(VehicleKind.cab).fareRule);
       final elevenPmIst = DateTime.utc(2026, 11, 9, 17, 30);
       expect(auto.nightAt(elevenPmIst), 1.5);
       expect(auto.nightAt(DateTime.utc(2026, 11, 9, 6)), 1, reason: '11:30 am IST');
@@ -129,11 +129,24 @@ void main() {
       expect(back.rule!.perKm, _auto.perKm);
     });
 
+    test('A bike keeps its distance slabs and night fare; an old saved autos\' night fare is not used for it', () {
+      final bike = MeterRates(
+        vehicle: VehicleKind.bike,
+        rule: Seed.bike.fareRule,
+        night: const NightFare(multiplier: 1.4, startHour: 23, endHour: 6),
+      );
+      final back = MeterRates.tryParse(jsonEncode(bike.toJson()))!;
+      expect((back.rule.distanceFare(20), back.night?.multiplier), (171.0, 1.4));
+      final old = {...bike.toJson()}..remove('nightFare');
+      old['night'] = {'multiplier': 1.5, 'startHour': 22, 'endHour': 5};
+      expect(MeterRates.tryParse(jsonEncode(old))!.night, isNull);
+    });
+
     test('Saved rates read back as not fresh; anything else is ignored', () {
       final rates = MeterRates(
         vehicle: VehicleKind.auto,
         rule: _auto,
-        night: const AutoNightFare(multiplier: 1.5, startHour: 22, endHour: 5),
+        night: const NightFare(multiplier: 1.5, startHour: 22, endHour: 5),
         upiId: 'karthik@okaxis',
         payee: 'Karthik S',
       );

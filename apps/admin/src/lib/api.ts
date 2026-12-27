@@ -77,6 +77,7 @@ import type {
   TripDetail,
   Trip,
   ReminderMessage,
+  KmSlab,
   ReminderMessageKind,
   VehiclesPage,
 } from "./types";
@@ -254,6 +255,7 @@ export interface ZoneInput {
 export interface FareInput {
   readonly base: number;
   readonly perKm: number;
+  readonly kmSlabs?: readonly KmSlab[] | null;
   readonly perMin: number;
   readonly minFare: number;
   readonly waitPerMin?: number;

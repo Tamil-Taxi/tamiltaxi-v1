@@ -36,7 +36,7 @@ void main() {
     expect(labels(q), isNot(contains('Waiting charge')));
     final waited = FareEngine.withWaiting(q, 3);
     expect(labels(waited), contains('Waiting charge'));
-    expect(FareBreakdown.fromQuote(waited).total, 38);
+    expect(FareBreakdown.fromQuote(waited).total, 41);
   });
 
   test('a previous cancellation fee is its own line, only when there is one', () {

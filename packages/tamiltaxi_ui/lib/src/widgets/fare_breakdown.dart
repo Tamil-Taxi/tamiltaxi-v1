@@ -35,8 +35,6 @@ class FareBreakdown extends StatelessWidget {
   factory FareBreakdown.fromQuote(FareQuote q, {Key? key, String? title, String? subtitle, Widget? footer}) {
     final terms = q.modeTerms;
     if (terms != null) return FareBreakdown._mode(q, terms, key: key, title: title, subtitle: subtitle, footer: footer);
-    final perKm = q.vehicle.fareRule.perKm;
-    final perKmText = perKm == perKm.roundToDouble() ? perKm.toStringAsFixed(0) : perKm.toStringAsFixed(1);
     return FareBreakdown(
       key: key,
       title: title,
@@ -45,7 +43,7 @@ class FareBreakdown extends StatelessWidget {
       total: q.total,
       lines: [
         FareLine('Base fare', q.base),
-        FareLine('Distance', q.distanceCharge, note: '${q.distanceKm.toStringAsFixed(1)} km × ₹$perKmText'),
+        FareLine('Distance', q.distanceCharge, note: '${q.distanceKm.toStringAsFixed(1)} km${q.vehicle.fareRule.perKmNote}'),
         // Billed on the fixed 18 km/h minutes, not the traffic time on the route chip: say so when they differ. None for
         // autos (the government fare has no time charge), so no ₹0 line.
         if (q.timeCharge > 0)

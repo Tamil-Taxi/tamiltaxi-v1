@@ -90,8 +90,9 @@ void main() {
     await tester.tap(find.byTooltip('Fare details'));
     await tester.pumpAndSettle();
     expect(find.byType(P11FareDetailsSheet), findsOneWidget);
-    expect(find.textContaining('38 min at 18 km/h'), findsOneWidget);
-    expect(find.textContaining('Its time charge uses a fixed 18 km/h'), findsOneWidget);
+    // A bike is charged by the km only: 11.4 km whatever the minutes, and nothing about a time charge.
+    expect(find.text('11.4 km'), findsOneWidget);
+    expect(find.textContaining('at 18 km/h'), findsNothing);
   });
 
   testWidgets('P-11 for an auto (government fare, no time charge) says nothing about a time charge', (tester) async {

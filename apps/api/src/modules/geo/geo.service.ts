@@ -5,11 +5,15 @@ import { PrismaService } from '../../core/prisma/prisma.service.js';
 import type { City, CityFareRule, CityModePricing, Zone } from '../../generated/prisma/client.js';
 import { VehicleKind, ZoneKind } from '../../generated/prisma/enums.js';
 import { haversineMeters } from '../fares/fare-engine.js';
+import type { KmSlab } from '../fares/fare-rules.js';
 import { DEFAULT_PRICING, effectivePricing, type ModePricing } from '../fares/pricing.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { DemandService } from './demand.service.js';
 import { cellAt, cellsBounds, cellsCentre, type LatLngBounds, zoneHolds } from './h3.util.js';
 import { isZoneLive } from './zone-schedule.js';
+
+/** A city's own rates for a vehicle, its slabs typed. */
+export type CityRule = Omit<CityFareRule, 'kmSlabs'> & { readonly kmSlabs: readonly KmSlab[] | null };
 
 interface CityIndex {
   readonly city: City & { zones: Zone[]; fareRules: CityFareRule[]; modePricing: CityModePricing | null };
@@ -212,10 +216,11 @@ export class GeoService {
   }
 
   /** City-specific fare rates for a vehicle, if configured. */
-  async fareRule(cityId: string | null, vehicleKind: VehicleKind): Promise<CityFareRule | null> {
+  async fareRule(cityId: string | null, vehicleKind: VehicleKind): Promise<CityRule | null> {
     if (!cityId) return null;
     const city = (await this.cities()).find((c) => c.city.id === cityId);
-    return city?.city.fareRules.find((r) => r.vehicleKind === vehicleKind) ?? null;
+    // The slabs were checked when they were saved (FareRuleDto, admin-cities.service.ts).
+    return (city?.city.fareRules.find((r) => r.vehicleKind === vehicleKind) as CityRule | undefined) ?? null;
   }
 
   /** The prices for rentals, outstation, goods to another town and shifting in [cityId] (built-in outside a city). */

@@ -74,7 +74,7 @@ class D42MeterScreen extends ConsumerStatefulWidget {
   static final sampleAutoRates = MeterRates(
     vehicle: VehicleKind.auto,
     rule: Seed.vehicle(VehicleKind.auto).fareRule,
-    night: const AutoNightFare(multiplier: 1.5, startHour: 22, endHour: 5),
+    night: const NightFare(multiplier: 1.5, startHour: 22, endHour: 5),
     upiId: Seed.karthik.upiId,
     payee: Seed.karthik.name,
   );
@@ -221,6 +221,14 @@ class _D42MeterScreenState extends ConsumerState<D42MeterScreen> {
               'Works without internet.',
               style: t.body.copyWith(color: TtColors.navy700),
             ),
+            if (online) ...[
+              const SizedBox(height: TtSpacing.m),
+              const _Note(
+                icon: Symbols.power_settings_new_rounded,
+                text: "You're online. The meter takes you offline, so no ride requests come in while it runs.",
+                warning: true,
+              ),
+            ],
             const SizedBox(height: TtSpacing.l),
             _RatesCard(rates: r, now: DateTime.now()),
             if (!r.fresh) ...[
@@ -228,14 +236,6 @@ class _D42MeterScreenState extends ConsumerState<D42MeterScreen> {
               const _Note(
                 icon: Symbols.wifi_off_rounded,
                 text: 'No internet, so these are the rates saved on this phone.',
-              ),
-            ],
-            if (online) ...[
-              const SizedBox(height: TtSpacing.m),
-              const _Note(
-                icon: Symbols.power_settings_new_rounded,
-                text: "You're online. The meter takes you offline, so no ride requests come in while it runs.",
-                warning: true,
               ),
             ],
           ],
@@ -262,7 +262,8 @@ class _D42MeterScreenState extends ConsumerState<D42MeterScreen> {
 }
 
 /// D-42: the driver's rates for the meter. Autos: minimum fare (the distance it covers), then per km, and the night
-/// fare; other vehicles: base, per km, per minute (counted at 18 km/h, as for booked trips) and the minimum fare.
+/// fare; other vehicles: base, per km (by distance for two-wheelers, with their night fare), per minute (counted at
+/// 18 km/h, as for booked trips) and the minimum fare.
 class _RatesCard extends StatelessWidget {
   const _RatesCard({required this.rates, required this.now});
 
@@ -274,12 +275,15 @@ class _RatesCard extends StatelessWidget {
     final t = context.type;
     final r = rates.rule;
     // A fare by the km only (autos): the minimum fare covers its first stretch, then each km after.
-    final minKm = r.perMin == 0 && r.perKm > 0 && r.minFare > r.base ? (r.minFare - r.base) / r.perKm : null;
-    final night = AutoNightFare.kinds.contains(rates.vehicle) ? rates.night : null;
+    final minKm = r.kmSlabs == null && r.perMin == 0 && r.perKm > 0 && r.minFare > r.base ? (r.minFare - r.base) / r.perKm : null;
+    final night = rates.night;
     final lines = <(String, String, String)>[
       if (minKm == null) ('Base fare', 'To start the trip', formatInr(r.base)),
       ('Minimum fare', minKm != null ? 'Up to ${minKm.toStringAsFixed(1)} km' : 'A short trip pays at least this', formatInr(r.minFare)),
-      (minKm != null ? 'After that' : 'Distance', 'Per km', _rs(r.perKm)),
+      if (r.kmSlabs case final slabs?)
+        for (var i = 0; i < slabs.length; i++) (kmSlabLabel(slabs, i), 'Distance, per km', _rs(slabs[i].perKm))
+      else
+        (minKm != null ? 'After that' : 'Distance', 'Per km', _rs(r.perKm)),
       if (r.perMin > 0) ('Time', 'Per minute, counted at 18 km/h', _rs(r.perMin)),
       if (night != null)
         (
@@ -373,7 +377,7 @@ class _RunningView extends StatelessWidget {
     final t = context.type;
     final elapsed = meter.elapsed(now);
     final weak = meter.gpsWeak(now);
-    final auto = AutoNightFare.kinds.contains(meter.vehicle);
+    final auto = const {VehicleKind.auto, VehicleKind.autoParcel}.contains(meter.vehicle);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(

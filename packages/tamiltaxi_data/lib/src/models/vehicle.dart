@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -47,7 +49,17 @@ enum VehicleKind {
 /// What a driver does on Tamil Taxi: carry passengers or carry goods.
 enum WorkType { rides, deliveries }
 
-/// Per-vehicle fare rules. fare = max(minFare, (base + perKm × km + perMin × min) × multiplier).
+/// A stretch of the trip from [fromKm] to the next slab (the last one has no end) and its rate a km.
+typedef KmSlab = ({double fromKm, double perKm});
+
+/// "0 to 2 km", "Above 15 km" for [slabs]' [i]th stretch.
+String kmSlabLabel(List<KmSlab> slabs, int i) {
+  String n(double km) => km.toStringAsFixed(km == km.roundToDouble() ? 0 : 1);
+  final from = n(slabs[i].fromKm);
+  return i + 1 < slabs.length ? '$from to ${n(slabs[i + 1].fromKm)} km' : 'Above $from km';
+}
+
+/// Per-vehicle fare rules. fare = max(minFare, (base + distance + perMin × min) × multiplier).
 @immutable
 class FareRule {
   const FareRule({
@@ -56,15 +68,40 @@ class FareRule {
     required this.perMin,
     required this.minFare,
     this.waitPerMin = 1,
+    this.kmSlabs,
+    this.waitMaxCharge,
   });
 
   final int base;
+  /// The distance rate when there are no [kmSlabs].
   final double perKm;
+
+  /// Rates by distance: each stretch of the trip pays its own slab's rate (null = [perKm] all the way).
+  final List<KmSlab>? kmSlabs;
   final double perMin;
   final int minFare;
 
   /// Waiting charge: rupees per started minute at the pickup after the free minutes.
   final int waitPerMin;
+
+  /// The most this vehicle's waiting charge can be, when lower than the platform's cap.
+  final int? waitMaxCharge;
+
+  /// The distance charge for [km], before rounding (the API's `distanceFare`).
+  double distanceFare(double km) {
+    final slabs = kmSlabs;
+    if (slabs == null || slabs.isEmpty) return perKm * km;
+    var sum = 0.0;
+    for (var i = 0; i < slabs.length; i++) {
+      final end = i + 1 < slabs.length ? math.min(km, slabs[i + 1].fromKm) : km;
+      sum += slabs[i].perKm * math.max(0.0, end - slabs[i].fromKm);
+    }
+    return sum;
+  }
+
+  /// " × ₹25" next to the distance on a fare; empty when the rate changes along the way ([kmSlabs]).
+  String get perKmNote =>
+      kmSlabs != null ? '' : ' × ₹${perKm.toStringAsFixed(perKm == perKm.roundToDouble() ? 0 : 1)}';
 
   FareRule copyWith({int? base, double? perKm, double? perMin, int? minFare, int? waitPerMin}) => FareRule(
         base: base ?? this.base,
@@ -72,6 +109,8 @@ class FareRule {
         perMin: perMin ?? this.perMin,
         minFare: minFare ?? this.minFare,
         waitPerMin: waitPerMin ?? this.waitPerMin,
+        kmSlabs: kmSlabs,
+        waitMaxCharge: waitMaxCharge,
       );
 }
 

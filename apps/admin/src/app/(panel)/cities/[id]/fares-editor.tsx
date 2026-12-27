@@ -18,20 +18,38 @@ import { previewFare } from "@/lib/validation";
 
 import { resetCityFare, setCityFare } from "../../actions";
 
-type Row = { base: string; perKm: string; perMin: string; minFare: string; waitPerMin: string };
+type RateKey = "base" | "perKm" | "perMin" | "minFare" | "waitPerMin";
+/** [slabs]: the rates by distance (null = one rate all the way, in [perKm]). */
+type Row = Record<RateKey, string> & { slabs: { fromKm: number; perKm: string }[] | null };
+
+const isPerKm = (v: string) => v !== "" && Number(v) >= 0 && Number(v) <= 500;
 
 function toRow(f: CityFare): Row {
-  return { base: String(f.base), perKm: String(f.perKm), perMin: String(f.perMin), minFare: String(f.minFare), waitPerMin: String(f.waitPerMin) };
+  return {
+    base: String(f.base),
+    perKm: String(f.perKm),
+    perMin: String(f.perMin),
+    minFare: String(f.minFare),
+    waitPerMin: String(f.waitPerMin),
+    slabs: f.kmSlabs?.map((s) => ({ fromKm: s.fromKm, perKm: String(s.perKm) })) ?? null,
+  };
 }
 
 function parseRow(r: Row) {
-  return { base: Number(r.base), perKm: Number(r.perKm), perMin: Number(r.perMin), minFare: Number(r.minFare), waitPerMin: Number(r.waitPerMin) };
+  return {
+    base: Number(r.base),
+    perKm: Number(r.perKm),
+    kmSlabs: r.slabs?.map((s) => ({ fromKm: s.fromKm, perKm: Number(s.perKm) })) ?? null,
+    perMin: Number(r.perMin),
+    minFare: Number(r.minFare),
+    waitPerMin: Number(r.waitPerMin),
+  };
 }
 
 function rowErrors(r: Row): string | null {
   const v = parseRow(r);
   if (r.base === "" || !Number.isInteger(v.base) || v.base < 0 || v.base > 10_000) return "Base: whole ₹0–10,000";
-  if (r.perKm === "" || !(v.perKm >= 0 && v.perKm <= 500)) return "Per km: ₹0–500";
+  if (!isPerKm(r.perKm) || r.slabs?.some((s) => !isPerKm(s.perKm))) return "Per km: ₹0–500";
   if (r.perMin === "" || !(v.perMin >= 0 && v.perMin <= 100)) return "Per min: ₹0–100";
   if (r.minFare === "" || !Number.isInteger(v.minFare) || v.minFare < 0 || v.minFare > 20_000) return "Min fare: whole ₹0–20,000";
   if (r.waitPerMin === "" || !Number.isInteger(v.waitPerMin) || v.waitPerMin < 0 || v.waitPerMin > 100) return "Waiting: whole ₹0–100";
@@ -42,7 +60,8 @@ function FareRow({ cityId, fare, row, onChange }: { cityId: string; fare: CityFa
   const [isPending, startTransition] = useTransition();
   const error = rowErrors(row);
   const isDirty = JSON.stringify(row) !== JSON.stringify(toRow(fare));
-  const cell = (key: keyof Row, step: string, label: string) => (
+  const slabs = row.slabs;
+  const cell = (key: RateKey, step: string, label: string) => (
     <Input
       type="number"
       step={step}
@@ -63,7 +82,31 @@ function FareRow({ cityId, fare, row, onChange }: { cityId: string; fare: CityFa
         </span>
       </TableCell>
       <TableCell>{cell("base", "1", "base fare")}</TableCell>
-      <TableCell>{cell("perKm", "0.5", "per km")}</TableCell>
+      <TableCell>
+        {slabs ? (
+          <div className="grid gap-1.5">
+            {slabs.map((s, i) => {
+              const stretch = i + 1 < slabs.length ? `${s.fromKm}–${slabs[i + 1].fromKm} km` : `${s.fromKm} km +`;
+              return (
+                <div key={s.fromKm} className="flex items-center gap-2">
+                  <Input
+                    type="number"
+                    step="0.5"
+                    min="0"
+                    value={s.perKm}
+                    aria-label={`${vehicleLabel(fare.vehicleKind)} per km, ${stretch}`}
+                    onChange={(e) => onChange({ ...row, slabs: slabs.map((x, j) => (j === i ? { ...x, perKm: e.target.value } : x)) })}
+                    className="h-8 w-24 text-right tabular-nums"
+                  />
+                  <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">{stretch}</span>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          cell("perKm", "0.5", "per km")
+        )}
+      </TableCell>
       <TableCell>{cell("perMin", "0.05", "per minute")}</TableCell>
       <TableCell>{cell("minFare", "1", "minimum fare")}</TableCell>
       <TableCell>{cell("waitPerMin", "1", "waiting per minute")}</TableCell>
@@ -120,7 +163,8 @@ export function FaresEditor({ cityId, fares }: { cityId: string; fares: CityFare
         <CardHeader className="border-b">
           <CardTitle className="font-semibold">Fares</CardTitle>
           <CardDescription>
-            fare = max(min fare, (base + per km × km + per min × min) × multiplier), each line floored to the rupee. Waiting at
+            fare = max(min fare, (base + per km × km + per min × min) × multiplier), each line floored to the rupee. With
+            rates by distance, each stretch of the trip pays its own rate. Waiting at
             the pickup is added at start: the vehicle&apos;s rate per started minute after the free minutes, never surged.
           </CardDescription>
         </CardHeader>
@@ -139,7 +183,7 @@ export function FaresEditor({ cityId, fares }: { cityId: string; fares: CityFare
           <TableBody>
             {fares.map((f) => (
               <FareRow
-                key={`${f.vehicleKind}-${f.isDefault}-${f.base}-${f.perKm}-${f.perMin}-${f.minFare}-${f.waitPerMin}`}
+                key={`${f.vehicleKind}-${f.isDefault}-${f.base}-${f.perKm}-${JSON.stringify(f.kmSlabs)}-${f.perMin}-${f.minFare}-${f.waitPerMin}`}
                 cityId={cityId}
                 fare={f}
                 row={rows[f.vehicleKind] ?? toRow(f)}

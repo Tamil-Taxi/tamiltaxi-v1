@@ -14,7 +14,7 @@ import 'driver_location.dart';
 import 'driver_session.dart';
 import 'rate_card.dart';
 
-/// What the meter charges this driver: their vehicle's in-town rates and the autos' night fare, plus the UPI ID for
+/// What the meter charges this driver: their vehicle's in-town rates and night fare, plus the UPI ID for
 /// the QR at the end. Saved on the phone each time it loads, so the meter also starts with no internet.
 @immutable
 class MeterRates {
@@ -29,20 +29,20 @@ class MeterRates {
 
   final VehicleKind vehicle;
   final FareRule rule;
-  final AutoNightFare? night;
+  final NightFare? night;
   final String upiId;
   final String payee;
 
   /// False: no internet, so these are the rates saved last time (or the built-in ones for the vehicle).
   final bool fresh;
 
-  /// The night fare for a meter started at [at] (autos at night), else 1.
-  double nightAt(DateTime at) => night?.multiplierFor(vehicle, at) ?? 1;
+  /// The night fare for a meter started at [at] (autos and two-wheelers at night), else 1.
+  double nightAt(DateTime at) => night?.multiplierAt(at) ?? 1;
 
   Map<String, Object?> toJson() => {
         'vehicle': vehicle.name,
         'rule': _ruleToJson(rule),
-        if (night case final n?) 'night': {'multiplier': n.multiplier, 'startHour': n.startHour, 'endHour': n.endHour},
+        if (night case final n?) 'nightFare': {'multiplier': n.multiplier, 'startHour': n.startHour, 'endHour': n.endHour},
         'upiId': upiId,
         'payee': payee,
       };
@@ -52,10 +52,12 @@ class MeterRates {
     if (raw == null) return null;
     try {
       final j = jsonDecode(raw) as Map<String, dynamic>;
+      final vehicle = VehicleKind.values.byName(j['vehicle'] as String);
       return MeterRates(
-        vehicle: VehicleKind.values.byName(j['vehicle'] as String),
+        vehicle: vehicle,
         rule: _ruleFromJson(j['rule'] as Map),
-        night: AutoNightFare.fromJson(j['night']),
+        // Up to 0.1.7 the autos' night fare was saved as `night` for every vehicle: only autos may use it.
+        night: NightFare.fromJson(j['nightFare'] ?? (vehicle == VehicleKind.auto ? j['night'] : null)),
         upiId: j['upiId'] as String? ?? '',
         payee: j['payee'] as String? ?? '',
         fresh: false,
@@ -67,11 +69,19 @@ class MeterRates {
 }
 
 Map<String, Object?> _ruleToJson(FareRule r) =>
-    {'base': r.base, 'perKm': r.perKm, 'perMin': r.perMin, 'minFare': r.minFare, 'waitPerMin': r.waitPerMin};
+    {
+      'base': r.base,
+      'perKm': r.perKm,
+      if (r.kmSlabs case final slabs?) 'kmSlabs': [for (final s in slabs) {'fromKm': s.fromKm, 'perKm': s.perKm}],
+      'perMin': r.perMin,
+      'minFare': r.minFare,
+      'waitPerMin': r.waitPerMin,
+    };
 
 FareRule _ruleFromJson(Map<dynamic, dynamic> j) => FareRule(
       base: (j['base'] as num).round(),
       perKm: (j['perKm'] as num).toDouble(),
+      kmSlabs: kmSlabsFromJson(j['kmSlabs']),
       perMin: (j['perMin'] as num).toDouble(),
       minFare: (j['minFare'] as num).round(),
       waitPerMin: (j['waitPerMin'] as num?)?.round() ?? 1,
@@ -98,7 +108,7 @@ enum MeterStatus {
 /// A meter trip: the distance counted from the GPS and the fare at the rates it started with.
 ///
 /// The fare is the fare engine's for that distance (a booked trip's formula: base + per km, at least the minimum fare,
-/// cabs' time charge from the distance at 18 km/h, the autos' night fare), so it matches what the app would quote.
+/// cabs' time charge from the distance at 18 km/h, the night fare), so it matches what the app would quote.
 /// Waiting in traffic adds nothing.
 @immutable
 class MeterState {
@@ -651,7 +661,7 @@ final meterRatesProvider = FutureProvider.autoDispose<MeterRates>((ref) async {
   final upiId = (profile?.upiId ?? (sameDriver ? saved.upiId : '')).trim();
   final payee = profile?.name ?? (sameDriver ? saved.payee : '');
   if (card != null) {
-    final rates = MeterRates(vehicle: kind, rule: card.ruleFor(kind), night: card.autoNight, upiId: upiId, payee: payee);
+    final rates = MeterRates(vehicle: kind, rule: card.ruleFor(kind), night: card.nightFor(kind), upiId: upiId, payee: payee);
     final json = jsonEncode(rates.toJson());
     await _withPrefs((p) => p.setString(_ratesKey, json));
     return rates;

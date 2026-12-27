@@ -33,6 +33,29 @@ void main() {
     const rule = FareRule(base: 30, perKm: 12, perMin: 1, minFare: 50);
     await pump(tester, FareEngine.quoteRule(Seed.cab, rule, route));
     expect(find.text('Time charge'), findsOneWidget);
+    // Google's minutes differ from the billed ones: the line says which it uses.
+    final live = FareQuote(
+      vehicle: Seed.cab,
+      distanceKm: 4.2,
+      durationMin: 14,
+      travelMin: 9,
+      base: 30,
+      distanceCharge: 50,
+      timeCharge: 14,
+      minFareTopUp: 0,
+      subtotal: 94,
+      multiplier: 1,
+      peakCharge: 0,
+      total: 94,
+    );
+    await pump(tester, live);
+    expect(find.text('14 min at 18 km/h'), findsOneWidget);
+  });
+
+  testWidgets('a bike pays by distance slabs: the distance shows no single rate', (tester) async {
+    await pump(tester, FareEngine.quoteRule(Seed.bike, Seed.bike.fareRule, route));
+    expect(find.textContaining('4.2 km'), findsOneWidget);
+    expect(find.textContaining('×'), findsNothing);
   });
 
   test('an outstation round trip: km, the waiting there and the allowance add up to the total; a late return after', () {

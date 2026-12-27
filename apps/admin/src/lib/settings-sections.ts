@@ -63,12 +63,15 @@ const FARES: SettingsTab = {
       title: "Peak & night fares",
       icon: MoonIcon,
       description:
-        "A platform-wide peak multiplier for busy times, and the Government night fare for Auto and Parcel on Auto, which replaces any peak for those rides.",
+        "A platform-wide peak multiplier for busy times, and the night fares: the Government one for Auto and Parcel on Auto, and one for Bike and Scooty rides. A night fare replaces any peak.",
       fields: [
         { key: "currentMultiplier", label: "Current multiplier", hint: "Platform-wide base multiplier (\"Peak time\")", step: "0.05", suffix: "×" },
         { key: "autoNightMultiplier", label: "Auto night fare", hint: "Government night fare for Auto and Parcel on Auto: the whole fare × this, instead of any peak (1.0 = off)", step: "0.05", suffix: "×" },
         { key: "autoNightStartHour", label: "Auto night starts", hint: "Hour in IST, by booking time (22 = 10 pm)", step: "1", suffix: "h" },
         { key: "autoNightEndHour", label: "Auto night ends", hint: "Hour in IST (5 = 5 am)", step: "1", suffix: "h" },
+        { key: "bikeNightMultiplier", label: "Bike night fare", hint: "Bike and Scooty rides at night: the whole fare × this, instead of any peak (1.4 = +40%, 1.0 = off)", step: "0.05", suffix: "×" },
+        { key: "bikeNightStartHour", label: "Bike night starts", hint: "Hour in IST, by booking time (23 = 11 pm)", step: "1", suffix: "h" },
+        { key: "bikeNightEndHour", label: "Bike night ends", hint: "Hour in IST (6 = 6 am)", step: "1", suffix: "h" },
       ],
     },
     {

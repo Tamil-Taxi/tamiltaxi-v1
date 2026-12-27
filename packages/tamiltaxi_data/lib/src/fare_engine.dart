@@ -28,9 +28,10 @@ class RouteEstimate {
 
 /// Pure-Dart fare engine used by every screen that shows a price.
 ///
-/// fare = max(minFare, (base + perKm × km + perMin × min) × multiplier), multiplier capped at 1.5.
+/// fare = max(minFare, (base + distance + perMin × min) × multiplier), multiplier capped at 1.5;
+/// the distance is perKm × km, or by slabs ([FareRule.distanceFare]).
 /// The multiplier applies to the ride only, never to the minimum-fare top-up.
-/// A night multiplier (autos at night, the Tamil Nadu government fare) multiplies the whole fare, the minimum
+/// A night multiplier (autos at night, the Tamil Nadu government fare, and two-wheelers) multiplies the whole fare, the minimum
 /// included, and replaces the peak price when higher; it shows on the peak line with [FareQuote.night].
 /// Every line is rounded DOWN to a whole rupee and the peak line is the difference,
 /// so the breakdown always adds up exactly to the total (same as apps/api fare-engine.ts).
@@ -102,7 +103,7 @@ abstract final class FareEngine {
       int waitMaxCharge = waitMaxCharge}) {
     final m = multiplier.clamp(1.0, math.max(1.0, cap)).toDouble();
     final base = rule.base;
-    final distanceCharge = _floor(rule.perKm * route.distanceKm);
+    final distanceCharge = _floor(rule.distanceFare(route.distanceKm));
     final timeCharge = _floor(rule.perMin * route.durationMin);
     final raw = base + distanceCharge + timeCharge;
     final surged = _floor(raw * m);
@@ -131,7 +132,7 @@ abstract final class FareEngine {
       pickupEtaMin: vehicle.etaMin,
       freeWaitMin: freeWaitMin,
       waitPerMin: rule.waitPerMin,
-      waitMaxCharge: waitMaxCharge,
+      waitMaxCharge: math.min(waitMaxCharge, rule.waitMaxCharge ?? waitMaxCharge),
     );
   }
 

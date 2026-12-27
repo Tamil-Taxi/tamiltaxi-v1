@@ -952,6 +952,8 @@ model CityFareRule {
   vehicleKind VehicleKind
   base        Int
   perKm       Float
+  /// Rates by distance, `[{fromKm, perKm}]` from 0 km up: each stretch pays its own (null = perKm all the way).
+  kmSlabs     Json?
   perMin      Float
   minFare     Int
   /// Waiting charge per started minute after the free minutes (null = the built-in rate for the vehicle).

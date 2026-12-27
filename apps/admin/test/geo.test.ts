@@ -19,6 +19,12 @@ describe("fare preview (same maths as the API fare engine)", () => {
     });
   });
 
+  it("charges each stretch of the trip its own rate when the vehicle has slabs", () => {
+    const kmSlabs = [{ fromKm: 0, perKm: 11 }, { fromKm: 2, perKm: 7 }, { fromKm: 7, perKm: 8 }, { fromKm: 15, perKm: 10 }];
+    const total = (km: number) => previewFare({ base: 1, perKm: 8, kmSlabs, perMin: 0, minFare: 25 }, km, 0).total;
+    expect([1, 4.2, 7, 15, 20].map(total)).toEqual([25, 38, 58, 122, 172]);
+  });
+
   it("surges the ride before the minimum-fare top-up and caps the multiplier at 1.5", () => {
     const q = previewFare(bike, 0.5, 1, 3);
     expect(q.multiplier).toBe(1.5);

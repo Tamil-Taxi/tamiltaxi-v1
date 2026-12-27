@@ -966,11 +966,20 @@ export interface CityDetail extends City {
   readonly fareRules: CityFareRule[];
 }
 
+/** One stretch of the trip, from [fromKm] to the next slab, and its rate a km (fare-rules.ts). */
+export interface KmSlab {
+  readonly fromKm: number;
+  readonly perKm: number;
+}
+
 /** GET /admin/cities/:id/fares item: the city's override or the built-in default. */
 export interface CityFare {
   readonly vehicleKind: VehicleKind;
   readonly base: number;
+  /** With [kmSlabs], only what older apps show. */
   readonly perKm: number;
+  /** Rates by distance (null = [perKm] all the way). */
+  readonly kmSlabs: readonly KmSlab[] | null;
   readonly perMin: number;
   readonly minFare: number;
   /** Waiting charge per started minute after the free minutes (the built-in rate when the city has none). */
@@ -1273,6 +1282,10 @@ export interface Settings {
   readonly autoNightMultiplier: number;
   readonly autoNightStartHour: number;
   readonly autoNightEndHour: number;
+  /** Bike and Scooty rides' night fare, the same way (1.0 = off). */
+  readonly bikeNightMultiplier: number;
+  readonly bikeNightStartHour: number;
+  readonly bikeNightEndHour: number;
   readonly searchRadiusKm: number;
   /** The search widens up to this while nobody accepts. */
   readonly maxSearchRadiusKm: number;

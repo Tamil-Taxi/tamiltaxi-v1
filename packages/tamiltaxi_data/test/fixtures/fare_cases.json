@@ -1,5 +1,5 @@
 {
-  "_comment": "Shared fare-engine cases, read by apps/api/src/modules/fares/fare-engine.spec.ts and packages/tamiltaxi_data/test/fare_engine_test.dart. Both engines must produce exactly these lines; edit both engines and this file together. waitingCases: the waiting charge (first freeWaitMin free, then waitPerMin per started minute, capped at waitMaxCharge; never surged). waitPerMin comes from the vehicle's built-in rule; with a route the total is the quote's total plus the waiting charge.",
+  "_comment": "Shared fare-engine cases, read by apps/api/src/modules/fares/fare-engine.spec.ts and packages/tamiltaxi_data/test/fare_engine_test.dart. Both engines must produce exactly these lines; edit both engines and this file together. waitingCases: the waiting charge (first freeWaitMin free, then waitPerMin per started minute, capped at waitMaxCharge, or the vehicle's own lower cap (two-wheelers ₹20); never surged). waitPerMin comes from the vehicle's built-in rule; with a route the total is the quote's total plus the waiting charge.",
   "cases": [
     {
       "name": "Bike, Gandhipuram → Brookefields, no peak",
@@ -10,14 +10,14 @@
         "multiplier": 1.0
       },
       "expected": {
-        "base": 12,
-        "distanceCharge": 21,
-        "timeCharge": 2,
+        "base": 1,
+        "distanceCharge": 37,
+        "timeCharge": 0,
         "minFareTopUp": 0,
-        "subtotal": 35,
+        "subtotal": 38,
         "multiplier": 1,
         "peakCharge": 0,
-        "total": 35
+        "total": 38
       }
     },
     {
@@ -248,10 +248,10 @@
         "multiplier": 1.0
       },
       "expected": {
-        "base": 12,
-        "distanceCharge": 2,
+        "base": 1,
+        "distanceCharge": 5,
         "timeCharge": 0,
-        "minFareTopUp": 11,
+        "minFareTopUp": 19,
         "subtotal": 25,
         "multiplier": 1,
         "peakCharge": 0,
@@ -267,13 +267,13 @@
         "multiplier": 1.5
       },
       "expected": {
-        "base": 12,
-        "distanceCharge": 2,
+        "base": 1,
+        "distanceCharge": 5,
         "timeCharge": 0,
-        "minFareTopUp": 4,
-        "subtotal": 18,
+        "minFareTopUp": 16,
+        "subtotal": 22,
         "multiplier": 1.5,
-        "peakCharge": 7,
+        "peakCharge": 3,
         "total": 25
       }
     },
@@ -401,14 +401,14 @@
         "multiplier": 1
       },
       "expected": {
-        "base": 14,
-        "distanceCharge": 23,
-        "timeCharge": 2,
+        "base": 1,
+        "distanceCharge": 37,
+        "timeCharge": 0,
         "minFareTopUp": 0,
-        "subtotal": 39,
+        "subtotal": 38,
         "multiplier": 1,
         "peakCharge": 0,
-        "total": 39
+        "total": 38
       }
     },
     {
@@ -447,6 +447,103 @@
         "multiplier": 1,
         "peakCharge": 0,
         "total": 150
+      }
+    },
+    {
+      "name": "Bike 2 km: the first slab alone, topped up to the minimum",
+      "input": {
+        "vehicleKind": "BIKE",
+        "distanceKm": 2,
+        "durationMin": 7,
+        "multiplier": 1
+      },
+      "expected": {
+        "base": 1,
+        "distanceCharge": 22,
+        "timeCharge": 0,
+        "minFareTopUp": 2,
+        "subtotal": 25,
+        "multiplier": 1,
+        "peakCharge": 0,
+        "total": 25
+      }
+    },
+    {
+      "name": "Bike 7 km: ₹11 × 2 + ₹7 × 5",
+      "input": {
+        "vehicleKind": "BIKE",
+        "distanceKm": 7,
+        "durationMin": 23,
+        "multiplier": 1
+      },
+      "expected": {
+        "base": 1,
+        "distanceCharge": 57,
+        "timeCharge": 0,
+        "minFareTopUp": 0,
+        "subtotal": 58,
+        "multiplier": 1,
+        "peakCharge": 0,
+        "total": 58
+      }
+    },
+    {
+      "name": "Bike 15 km: ₹8 a km from 7 km",
+      "input": {
+        "vehicleKind": "BIKE",
+        "distanceKm": 15,
+        "durationMin": 50,
+        "multiplier": 1
+      },
+      "expected": {
+        "base": 1,
+        "distanceCharge": 121,
+        "timeCharge": 0,
+        "minFareTopUp": 0,
+        "subtotal": 122,
+        "multiplier": 1,
+        "peakCharge": 0,
+        "total": 122
+      }
+    },
+    {
+      "name": "Bike 20 km: ₹10 a km from 15 km",
+      "input": {
+        "vehicleKind": "BIKE",
+        "distanceKm": 20,
+        "durationMin": 67,
+        "multiplier": 1
+      },
+      "expected": {
+        "base": 1,
+        "distanceCharge": 171,
+        "timeCharge": 0,
+        "minFareTopUp": 0,
+        "subtotal": 172,
+        "multiplier": 1,
+        "peakCharge": 0,
+        "total": 172
+      }
+    },
+    {
+      "name": "Bike at night: 1.4× the whole fare",
+      "input": {
+        "vehicleKind": "BIKE",
+        "distanceKm": 10,
+        "durationMin": 33,
+        "multiplier": 1,
+        "night": 1.4
+      },
+      "expected": {
+        "base": 1,
+        "distanceCharge": 81,
+        "timeCharge": 0,
+        "minFareTopUp": 0,
+        "subtotal": 82,
+        "multiplier": 1.4,
+        "peakCharge": 32,
+        "night": true,
+        "total": 114
       }
     }
   ],
@@ -507,14 +604,14 @@
       }
     },
     {
-      "name": "Bike, an hour waited is capped at ₹30",
+      "name": "Bike, an hour waited is capped at the two-wheelers' ₹20",
       "input": {
         "vehicleKind": "BIKE",
         "waitedSec": 3600
       },
       "expected": {
         "waitPerMin": 1,
-        "waitingCharge": 30
+        "waitingCharge": 20
       }
     },
     {

@@ -18,6 +18,7 @@ class RateCard {
     this.maxMultiplier = FareEngine.maxMultiplier,
     this.cancellationFee,
     this.autoNight,
+    this.bikeNight,
     this.pricing = ModePricing.defaults,
   });
 
@@ -28,7 +29,18 @@ class RateCard {
   final int? cancellationFee;
 
   /// The autos' government night fare (null while off, and from older servers).
-  final AutoNightFare? autoNight;
+  final NightFare? autoNight;
+
+  /// Bike and Scooty rides' night fare (null while off, and from older servers).
+  final NightFare? bikeNight;
+
+  /// The night fare [kind] pays, if any (the API's `NIGHT_FARE_KINDS` and `BIKE_NIGHT_KINDS`).
+  NightFare? nightFor(VehicleKind kind) => switch (kind) {
+        VehicleKind.auto || VehicleKind.autoParcel => autoNight,
+        VehicleKind.bike || VehicleKind.scooty => bikeNight,
+        _ => null,
+      };
+
   final ModePricing pricing;
 
   /// [kind]'s rates (built-in when the card has none for it).
@@ -48,6 +60,8 @@ class RateCard {
       rules[kind] = FareRule(
         base: n(r['base'], b.base).round(),
         perKm: n(r['perKm'], b.perKm).toDouble(),
+        kmSlabs: kmSlabsFromJson(r['kmSlabs']),
+        waitMaxCharge: r['waitMaxCharge'] is num ? (r['waitMaxCharge'] as num).round() : null,
         perMin: n(r['perMin'], b.perMin).toDouble(),
         minFare: n(r['minFare'], b.minFare).round(),
         waitPerMin: n(r['waitPerMin'], b.waitPerMin).round(),
@@ -59,39 +73,43 @@ class RateCard {
       waitMaxCharge: n(j['waitMaxCharge'], FareEngine.waitMaxCharge).round(),
       maxMultiplier: n(j['maxMultiplier'], FareEngine.maxMultiplier).toDouble(),
       cancellationFee: j['cancellationFee'] is num ? (j['cancellationFee'] as num).round() : null,
-      autoNight: AutoNightFare.fromJson(j['autoNight']),
+      autoNight: NightFare.fromJson(j['autoNight']),
+      bikeNight: NightFare.fromJson(j['bikeNight']),
       pricing: j['pricing'] is Map ? ModePricing.fromJson(j['pricing']) : ModePricing.defaults,
     );
   }
 }
 
-/// Autos' night fare (Tamil Nadu government fare): bookings from [startHour] to [endHour] IST pay the whole fare ×
-/// [multiplier] (API `autoNightMultiplier`, `autoNightStartHour`, `autoNightEndHour`).
+/// The API's `kmSlabs` (null when the vehicle charges one rate all the way).
+List<KmSlab>? kmSlabsFromJson(Object? j) {
+  if (j is! List || j.isEmpty) return null;
+  return [for (final s in j) (fromKm: ((s as Map)['fromKm'] as num).toDouble(), perKm: (s['perKm'] as num).toDouble())];
+}
+
+/// A night fare ([RateCard.nightFor] says whose): bookings from [startHour] to [endHour] IST pay the whole fare ×
+/// [multiplier]. Autos pay the Tamil Nadu government one (API `autoNight…` settings), two-wheelers `bikeNight…`.
 @immutable
-class AutoNightFare {
-  const AutoNightFare({required this.multiplier, required this.startHour, required this.endHour});
+class NightFare {
+  const NightFare({required this.multiplier, required this.startHour, required this.endHour});
 
   final double multiplier;
   final int startHour;
   final int endHour;
 
-  /// The vehicles that pay it (the API's `NIGHT_FARE_KINDS`).
-  static const kinds = {VehicleKind.auto, VehicleKind.autoParcel};
-
-  /// The multiplier for [kind] at [at] (1 = none): from [startHour] (inclusive) to [endHour] (exclusive) in IST,
+  /// The multiplier at [at] (1 = none): from [startHour] (inclusive) to [endHour] (exclusive) in IST,
   /// wrapping past midnight when start > end; start == end is never (the API's `isNightIst`).
-  double multiplierFor(VehicleKind kind, DateTime at) {
-    if (!kinds.contains(kind) || startHour == endHour) return 1;
+  double multiplierAt(DateTime at) {
+    if (startHour == endHour) return 1;
     final h = at.toUtc().add(const Duration(hours: 5, minutes: 30)).hour;
     final night = startHour < endHour ? h >= startHour && h < endHour : h >= startHour || h < endHour;
     return night ? multiplier : 1;
   }
 
   /// Null when [j] isn't a night fare that applies (missing, or a multiplier of 1 or less).
-  static AutoNightFare? fromJson(Object? j) {
+  static NightFare? fromJson(Object? j) {
     if (j is! Map || j['multiplier'] is! num || (j['multiplier'] as num) <= 1) return null;
     int hour(Object? v, int fallback) => v is num ? v.round() % 24 : fallback;
-    return AutoNightFare(
+    return NightFare(
       multiplier: (j['multiplier'] as num).toDouble(),
       startHour: hour(j['startHour'], 22),
       endHour: hour(j['endHour'], 5),

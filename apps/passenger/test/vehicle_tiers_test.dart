@@ -23,7 +23,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await _openSheet(tester);
 
-    const tiers = {'Bike': 35, 'Scooty': 39, 'Auto': 110, 'Mini': 109, 'Sedan': 126, 'SUV': 252};
+    const tiers = {'Bike': 38, 'Scooty': 38, 'Auto': 110, 'Mini': 109, 'Sedan': 126, 'SUV': 252};
     for (final MapEntry(key: name, value: fare) in tiers.entries) {
       expect(find.text(name, skipOffstage: false), findsWidgets, reason: name);
       expect(find.text(formatInr(fare), skipOffstage: false), findsWidgets, reason: '$name $fare');

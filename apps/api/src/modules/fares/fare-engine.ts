@@ -1,5 +1,5 @@
 import type { VehicleKind } from '../../generated/prisma/enums.js';
-import { FARE_RULES } from './fare-rules.js';
+import { FARE_RULES, type KmSlab } from './fare-rules.js';
 
 /** A point with an optional known-place id (used for measured demo routes). */
 export interface GeoPoint {
@@ -23,7 +23,7 @@ export interface RouteEstimate {
  * Itemised quote; every line is a whole rupee and they add up exactly to [total]:
  * base + distanceCharge + timeCharge + minFareTopUp = subtotal, subtotal + peakCharge + waitingCharge = total.
  * A quote has waitingCharge 0; the trip's stored fare gets it when the ride starts ([withWaitingCharge]).
- * At night an auto's peak line is the night fare ([night] true, [multiplier] the night one), so older apps that know
+ * At night an auto's or two-wheeler's peak line is the night fare ([night] true, [multiplier] the night one), so older apps that know
  * only "Peak time" still add up.
  */
 export interface FareQuote extends RouteEstimate {
@@ -75,6 +75,13 @@ function floorRupee(v: number): number {
   return Math.floor(v + EPS);
 }
 
+/** The distance charge before rounding: [perKm] all the way, or each stretch at its own slab's rate. */
+export function distanceFare(rule: { perKm: number; kmSlabs?: readonly KmSlab[] | null }, km: number): number {
+  const slabs = rule.kmSlabs;
+  if (!slabs?.length) return rule.perKm * km;
+  return slabs.reduce((sum, s, i) => sum + s.perKm * Math.max(0, Math.min(km, slabs[i + 1]?.fromKm ?? km) - s.fromKm), 0);
+}
+
 /** Great-circle distance in metres. */
 export function haversineMeters(a: GeoPoint, b: GeoPoint): number {
   const rad = (d: number): number => (d * Math.PI) / 180;
@@ -98,9 +105,10 @@ export function estimateRoute(from: GeoPoint, to: GeoPoint): RouteEstimate {
 
 /**
  * Builds the itemised fare for one vehicle:
- * total = max(minFare, floor((base + perKm·km + perMin·min) × multiplier)), each line floored to the rupee.
+ * total = max(minFare, floor((base + distance + perMin·min) × multiplier)), each line floored to the rupee; the distance is
+ * perKm·km, or by [kmSlabs] ([distanceFare]).
  * The multiplier applies to the ride (base + distance + time) only, never to the minimum-fare top-up.
- * [night] (autos at night, as the Tamil Nadu government fare has it) multiplies the whole fare, the minimum included:
+ * [night] (autos at night, as the Tamil Nadu government fare has it, and two-wheelers) multiplies the whole fare, the minimum included:
  * floor(max(minFare, base + distance + time) × night). It replaces the peak price when it is higher; they never stack.
  */
 export function quoteFare(params: {
@@ -110,7 +118,7 @@ export function quoteFare(params: {
   /** Cap for [multiplier] (admin `maxMultiplier` setting); defaults to [MAX_MULTIPLIER]. */
   maxMultiplier?: number;
   /** Per-city rates (admin panel); defaults to the built-in [FARE_RULES]. A null / missing waitPerMin uses the built-in one. */
-  rule?: { base: number; perKm: number; perMin: number; minFare: number; waitPerMin?: number | null };
+  rule?: { base: number; perKm: number; kmSlabs?: readonly KmSlab[] | null; perMin: number; minFare: number; waitPerMin?: number | null };
   /** Free waiting minutes and the waiting-charge cap (admin settings); defaults to [WAIT_DEFAULTS]. */
   waiting?: { freeMin: number; maxCharge: number };
   /** Night fare multiplier for this vehicle now (fares.service.ts `nightMultiplier`); missing or 1 = none. */
@@ -121,7 +129,7 @@ export function quoteFare(params: {
   const waiting = params.waiting ?? WAIT_DEFAULTS;
   const cap = Math.max(1, params.maxMultiplier ?? MAX_MULTIPLIER);
   const multiplier = Math.min(cap, Math.max(1, params.multiplier ?? CURRENT_MULTIPLIER));
-  const distanceCharge = floorRupee(rule.perKm * route.distanceKm);
+  const distanceCharge = floorRupee(distanceFare(rule, route.distanceKm));
   const timeCharge = floorRupee(rule.perMin * route.durationMin);
   const raw = rule.base + distanceCharge + timeCharge;
   const surged = floorRupee(raw * multiplier);
@@ -148,9 +156,14 @@ export function quoteFare(params: {
     waitingCharge: 0,
     freeWaitMin: Math.max(0, waiting.freeMin),
     waitPerMin: Math.max(0, Math.floor(rule.waitPerMin ?? FARE_RULES[vehicleKind].waitPerMin)),
-    waitMaxCharge: Math.max(0, Math.floor(waiting.maxCharge)),
+    waitMaxCharge: waitCap(vehicleKind, waiting.maxCharge),
     total,
   };
+}
+
+/** The waiting-charge cap for [vehicleKind]: the setting's, or the vehicle's own when that is lower. */
+export function waitCap(vehicleKind: VehicleKind, maxCharge: number): number {
+  return Math.max(0, Math.floor(Math.min(maxCharge, FARE_RULES[vehicleKind].waitMaxCharge ?? maxCharge)));
 }
 
 const MINUTE_MS = 60_000;

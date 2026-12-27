@@ -250,7 +250,7 @@ void main() {
   testWidgets('Rate card: autos see the government night fare; other vehicles do not', (tester) async {
     final card = RateCard(
       rules: RateCard.demo.rules,
-      autoNight: const AutoNightFare(multiplier: 1.5, startHour: 22, endHour: 5),
+      autoNight: const NightFare(multiplier: 1.5, startHour: 22, endHour: 5),
     );
     await pumpRoute(tester, '/account/rate-card', overrides: [
       driverProfileProvider.overrideWith(_AutoDriver.new),
@@ -261,6 +261,27 @@ void main() {
     expect(find.text('1.5×'), findsOneWidget);
     expect(find.text('Booked 10 pm to 5 am: the whole fare, instead of peak'), findsOneWidget);
     expect(find.text('Time'), findsNothing, reason: 'the government auto fare has no time charge');
+  });
+
+  testWidgets('Rate card: a bike sees its rates by distance, its night fare and the lower waiting cap', (tester) async {
+    final card = RateCard(
+      rules: RateCard.demo.rules,
+      autoNight: const NightFare(multiplier: 1.5, startHour: 22, endHour: 5),
+      bikeNight: const NightFare(multiplier: 1.4, startHour: 23, endHour: 6),
+    );
+    await pumpRoute(tester, '/account/rate-card', overrides: [
+      driverProfileProvider.overrideWith(_BikeDriver.new),
+      rateCardProvider.overrideWith((ref) async => card),
+    ]);
+    await tester.pump(const Duration(milliseconds: 300));
+    for (final (stretch, rate) in [('0 to 2 km', '₹11'), ('2 to 7 km', '₹7'), ('7 to 15 km', '₹8'), ('Above 15 km', '₹10')]) {
+      expect(find.text(stretch), findsOneWidget);
+      expect(find.text(rate), findsOneWidget);
+    }
+    await tester.scrollUntilVisible(find.text('Night fare'), 100);
+    expect(find.text('1.4×'), findsOneWidget);
+    expect(find.text('Booked 11 pm to 6 am: the whole fare, instead of peak'), findsOneWidget);
+    expect(find.text('Free for 3 min, then per minute, up to ₹20'), findsOneWidget);
   });
 
   testWidgets('add an area, turn Go To on, then Stay In there within 8 km (Go To goes off)', (tester) async {
@@ -368,6 +389,11 @@ class _Mover extends DriverProfileController {
 class _AutoDriver extends DriverProfileController {
   @override
   Future<DriverProfile> build() async => Seed.murugan;
+}
+
+class _BikeDriver extends DriverProfileController {
+  @override
+  Future<DriverProfile> build() async => Seed.murugan.copyWith(vehicleKind: VehicleKind.bike);
 }
 
 class _SuvDriver extends DriverProfileController {

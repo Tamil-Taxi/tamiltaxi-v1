@@ -321,8 +321,6 @@ class _FareTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.type;
-    final perKm = quote.vehicle.fareRule.perKm;
-    final perKmText = perKm == perKm.roundToDouble() ? perKm.toStringAsFixed(0) : perKm.toStringAsFixed(1);
     Widget row(String label, String amount, {Widget? tag, bool bold = false}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(
@@ -354,7 +352,7 @@ class _FareTable extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         row('Base fare', formatInr(quote.base)),
-        row('Distance · ${formatKm(quote.distanceKm)} × ₹$perKmText', formatInr(quote.distanceCharge)),
+        row('Distance · ${formatKm(quote.distanceKm)}${quote.vehicle.fareRule.perKmNote}', formatInr(quote.distanceCharge)),
         if (quote.timeCharge > 0) row('Time charge · ${quote.durationMin} min', formatInr(quote.timeCharge)),
         if (quote.minFareTopUp > 0) row('Minimum fare top-up', formatInr(quote.minFareTopUp)),
         const Padding(padding: EdgeInsets.symmetric(vertical: 6), child: CustomPaint(painter: _DashPainter(), size: Size(double.infinity, 1))),

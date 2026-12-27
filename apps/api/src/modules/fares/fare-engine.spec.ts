@@ -51,14 +51,14 @@ describe('fare engine', () => {
   it('adds no peak markup by default', () => {
     const route = estimateRoute(gandhipuram, brookefields);
     const quotes = (['BIKE', 'AUTO', 'CAB'] as const).map((k) => quoteFare({ vehicleKind: k, route }));
-    expect(quotes.map((q) => q.total)).toEqual([35, 110, 109]);
+    expect(quotes.map((q) => q.total)).toEqual([38, 110, 109]);
     expect(quotes.every((q) => q.multiplier === 1 && q.peakCharge === 0)).toBe(true);
   });
 
   it('matches the ride fares in the designs (peak 1.1x)', () => {
     const route = estimateRoute(gandhipuram, brookefields);
     const totals = (['BIKE', 'AUTO', 'CAB'] as const).map((k) => quoteFare({ vehicleKind: k, route, multiplier: 1.1 }).total);
-    expect(totals).toEqual([38, 121, 119]);
+    expect(totals).toEqual([41, 121, 119]);
   });
 
   it('matches the goods fares in the designs (peak 1.1x)', () => {
@@ -84,12 +84,12 @@ describe('fare engine', () => {
   });
 
   it('applies the multiplier before the minimum fare, never to the top-up', () => {
-    // Bike 0.5 km / 1 min: 12 + 2 + 0 = 14, × 1.5 = 21, topped up to the ₹25 minimum (not 25 × 1.5).
+    // Bike 0.5 km: 1 + 5 = 6, × 1.5 = 9, topped up to the ₹25 minimum (not 25 × 1.5).
     const q = quoteFare({ vehicleKind: 'BIKE', route: { distanceKm: 0.5, durationMin: 1 }, multiplier: 1.5 });
-    expect(q).toMatchObject({ subtotal: 18, minFareTopUp: 4, peakCharge: 7, total: 25 });
-    // Surge that already clears the minimum needs no top-up: 12 + 10 + 0 = 22 × 1.5 = 33.
+    expect(q).toMatchObject({ subtotal: 22, minFareTopUp: 16, peakCharge: 3, total: 25 });
+    // Surge that already clears the minimum needs no top-up: 1 + 22 = 23 × 1.5 = 34.
     const big = quoteFare({ vehicleKind: 'BIKE', route: { distanceKm: 2, durationMin: 1 }, multiplier: 1.5 });
-    expect(big).toMatchObject({ minFareTopUp: 0, subtotal: 22, peakCharge: 11, total: 33 });
+    expect(big).toMatchObject({ minFareTopUp: 0, subtotal: 23, peakCharge: 11, total: 34 });
   });
 
   it('has the shared fixture cases', () => expect(FARE_CASES.length).toBeGreaterThanOrEqual(10));
@@ -128,9 +128,16 @@ describe('fare engine', () => {
     expect(quoteFare({ vehicleKind: 'CAB', route: q, rule: { ...rule, waitPerMin: null } }).waitPerMin).toBe(2);
   });
 
+  it("charges a city's own rates by its perKm unless it has slabs of its own", () => {
+    const rule = { base: 10, perKm: 6, perMin: 0, minFare: 25 };
+    const route = { distanceKm: 10, durationMin: 33 };
+    expect(quoteFare({ vehicleKind: 'BIKE', route, rule: { ...rule, kmSlabs: null } }).distanceCharge).toBe(60);
+    expect(quoteFare({ vehicleKind: 'BIKE', route, rule: { ...rule, kmSlabs: [{ fromKm: 0, perKm: 10 }, { fromKm: 4, perKm: 5 }] } }).distanceCharge).toBe(70);
+  });
+
   it('replaces an earlier waiting line instead of adding it twice', () => {
     const q = withWaitingCharge(quoteFare({ vehicleKind: 'BIKE', route: { distanceKm: 4.2, durationMin: 14 } }), 5);
-    expect(withWaitingCharge(q, 7)).toMatchObject({ waitingCharge: 7, total: 35 + 7 });
+    expect(withWaitingCharge(q, 7)).toMatchObject({ waitingCharge: 7, total: 38 + 7 });
   });
 
   it('reads the terms of a stored fare, with a fallback for fares from before waiting charges', () => {

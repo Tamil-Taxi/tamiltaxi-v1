@@ -191,16 +191,22 @@ export class AdminCitiesService implements OnApplicationBootstrap {
       const r = rules.find((x) => x.vehicleKind === vehicleKind);
       const d = FARE_RULES[vehicleKind];
       return r
-        ? { vehicleKind, base: r.base, perKm: r.perKm, perMin: r.perMin, minFare: r.minFare, waitPerMin: r.waitPerMin ?? d.waitPerMin, isActive: r.isActive, isDefault: false }
-        : { vehicleKind, base: d.base, perKm: d.perKm, perMin: d.perMin, minFare: d.minFare, waitPerMin: d.waitPerMin, isActive: true, isDefault: true };
+        ? { vehicleKind, base: r.base, perKm: r.perKm, kmSlabs: r.kmSlabs, perMin: r.perMin, minFare: r.minFare, waitPerMin: r.waitPerMin ?? d.waitPerMin, isActive: r.isActive, isDefault: false }
+        : { vehicleKind, base: d.base, perKm: d.perKm, kmSlabs: d.kmSlabs ? d.kmSlabs.map((s) => ({ ...s })) : null, perMin: d.perMin, minFare: d.minFare, waitPerMin: d.waitPerMin, isActive: true, isDefault: true };
     });
   }
 
   async setFare(cityId: string, vehicleKind: VehicleKind, dto: FareRuleDto): Promise<CityFareRule> {
+    const slabs = dto.kmSlabs;
+    if (slabs && slabs.some((s, i) => (i === 0 ? s.fromKm !== 0 : s.fromKm <= slabs[i - 1].fromKm))) {
+      throw new BadRequestException('Distance rates start at 0 km and go up');
+    }
+    // Saved whole: rates sent without slabs charge by perKm alone.
+    const data = { ...dto, kmSlabs: slabs ? slabs.map(({ fromKm, perKm }) => ({ fromKm, perKm })) : Prisma.DbNull };
     const rule = await this.prisma.cityFareRule.upsert({
       where: { cityId_vehicleKind: { cityId, vehicleKind } },
-      create: { cityId, vehicleKind, ...dto },
-      update: dto,
+      create: { cityId, vehicleKind, ...data },
+      update: data,
     });
     this.geo.invalidate();
     return rule;

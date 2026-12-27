@@ -98,7 +98,7 @@ class D23bTripDetailSheet extends ConsumerWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (useQuote) ...[
             _line(context, 'Base fare', formatInr(quote.base)),
-            _line(context, 'Distance · ${formatKm(trip.distanceKm)} × ₹${quote.vehicle.fareRule.perKm.toStringAsFixed(0)}',
+            _line(context, 'Distance · ${formatKm(trip.distanceKm)}${quote.vehicle.fareRule.perKmNote}',
                 formatInr(quote.distanceCharge)),
             if (quote.timeCharge > 0) _line(context, 'Time charge · ${trip.durationMin} min', formatInr(quote.timeCharge)),
             const Divider(height: TtSpacing.l),

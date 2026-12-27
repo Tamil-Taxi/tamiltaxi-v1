@@ -248,6 +248,7 @@ export async function setCityFare(cityId: string, kind: VehicleKind, input: Fare
   const { base, perKm, perMin, minFare } = input;
   if (!Number.isInteger(base) || base < 0 || base > 10_000) return { ok: false, error: "Base fare must be a whole number, ₹0–₹10,000" };
   if (!Number.isFinite(perKm) || perKm < 0 || perKm > 500) return { ok: false, error: "Per km must be ₹0–₹500" };
+  if (input.kmSlabs?.some((s) => !Number.isFinite(s.perKm) || s.perKm < 0 || s.perKm > 500)) return { ok: false, error: "Per km must be ₹0–₹500" };
   if (!Number.isFinite(perMin) || perMin < 0 || perMin > 100) return { ok: false, error: "Per minute must be ₹0–₹100" };
   if (!Number.isInteger(minFare) || minFare < 0 || minFare > 20_000) return { ok: false, error: "Minimum fare must be a whole number, ₹0–₹20,000" };
   const { waitPerMin } = input;

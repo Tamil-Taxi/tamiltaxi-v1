@@ -20,16 +20,37 @@ void main() {
     expect(RateCard.fromJson(const {}).cancellationFee, isNull, reason: 'the fee is off');
   });
 
-  test('Night fare: autos only, in IST hours, wrapping past midnight (the API isNightIst)', () {
-    const n = AutoNightFare(multiplier: 1.5, startHour: 22, endHour: 5);
+  test('Night fare: in IST hours, wrapping past midnight (the API isNightIst)', () {
+    const n = NightFare(multiplier: 1.5, startHour: 22, endHour: 5);
     // 22:00 IST = 16:30 UTC; 04:59 IST = 23:29 UTC; 05:00 IST = 23:30 UTC.
-    expect(n.multiplierFor(VehicleKind.auto, DateTime.utc(2026, 11, 9, 16, 30)), 1.5);
-    expect(n.multiplierFor(VehicleKind.auto, DateTime.utc(2026, 11, 9, 23, 29)), 1.5);
-    expect(n.multiplierFor(VehicleKind.auto, DateTime.utc(2026, 11, 9, 23, 30)), 1);
-    expect(n.multiplierFor(VehicleKind.auto, DateTime.utc(2026, 11, 9, 16, 29)), 1);
-    expect(n.multiplierFor(VehicleKind.cab, DateTime.utc(2026, 11, 9, 18)), 1, reason: 'cabs have no night fare');
-    const same = AutoNightFare(multiplier: 1.5, startHour: 5, endHour: 5);
-    expect(same.multiplierFor(VehicleKind.auto, DateTime.utc(2026, 11, 9, 18)), 1, reason: 'start == end is never');
+    expect(n.multiplierAt(DateTime.utc(2026, 11, 9, 16, 30)), 1.5);
+    expect(n.multiplierAt(DateTime.utc(2026, 11, 9, 23, 29)), 1.5);
+    expect(n.multiplierAt(DateTime.utc(2026, 11, 9, 23, 30)), 1);
+    expect(n.multiplierAt(DateTime.utc(2026, 11, 9, 16, 29)), 1);
+    const same = NightFare(multiplier: 1.5, startHour: 5, endHour: 5);
+    expect(same.multiplierAt(DateTime.utc(2026, 11, 9, 18)), 1, reason: 'start == end is never');
+  });
+
+  test('Two-wheelers: rates by distance, their own night fare and waiting cap; cabs have no night fare', () {
+    final rc = RateCard.fromJson({
+      'rules': {
+        'BIKE': {
+          'base': 1, 'perKm': 8, 'perMin': 0, 'minFare': 25, 'waitPerMin': 1, 'waitMaxCharge': 20,
+          'kmSlabs': [{'fromKm': 0, 'perKm': 11}, {'fromKm': 2, 'perKm': 7}],
+        },
+        // A city charging one rate all the way: not the built-in slabs.
+        'SCOOTY': {'base': 1, 'perKm': 9, 'perMin': 0, 'minFare': 25, 'waitPerMin': 1, 'kmSlabs': null},
+      },
+      'autoNight': {'multiplier': 1.5, 'startHour': 22, 'endHour': 5},
+      'bikeNight': {'multiplier': 1.4, 'startHour': 23, 'endHour': 6},
+    });
+    expect(rc.ruleFor(VehicleKind.bike).distanceFare(10), 78);
+    expect(rc.ruleFor(VehicleKind.bike).waitMaxCharge, 20);
+    expect(rc.ruleFor(VehicleKind.scooty).distanceFare(10), 90);
+    expect(rc.nightFor(VehicleKind.bike)?.multiplier, 1.4);
+    expect(rc.nightFor(VehicleKind.auto)?.multiplier, 1.5);
+    expect(rc.nightFor(VehicleKind.cab), isNull);
+    expect(rc.nightFor(VehicleKind.goodsBike), isNull);
   });
 
   test('Parcel on Auto: up to 100 kg, served by autos and goods 3-wheelers, never a registered vehicle', () {

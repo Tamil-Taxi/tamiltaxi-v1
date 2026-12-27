@@ -1,5 +1,5 @@
 // Main passenger path, end to end with fast mode and fake time:
-// Home → search "Brook" → Brookefields Mall → Book Bike · ₹35 → driver found → arrives →
+// Home → search "Brook" → Brookefields Mall → Book Bike · ₹38 → driver found → arrives →
 // ride starts → arrived → rate → back Home, and the ride is in Activity.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -63,8 +63,8 @@ void main() {
     await tester.tap(find.text('Brookefields Mall').hitTestable().first);
     await advance(tester, const Duration(seconds: 1));
 
-    // P-10: Bike is selected by default; fare is ₹35 (no peak markup by default).
-    final book = find.text('Book Bike · ₹35');
+    // P-10: Bike is selected by default; fare is ₹38 (no peak markup by default).
+    final book = find.text('Book Bike · ₹38');
     expect(book, findsOneWidget);
     expect(container.read(rideFlowProvider).drop, Seed.brookefields);
     await tester.tap(book);
@@ -78,7 +78,7 @@ void main() {
     await waitFor(tester, find.byType(P15DriverArrivedScreen));
     await waitFor(tester, find.byType(P16RideInProgressScreen));
     await waitFor(tester, find.byType(P19RideCompletedScreen), timeout: const Duration(seconds: 30));
-    expect(find.text('₹35'), findsWidgets);
+    expect(find.text('₹38'), findsWidgets);
 
     // P-19 → P-20 → Submit.
     await tester.tap(find.text('Done, rate your ride'));
@@ -95,7 +95,7 @@ void main() {
     // Look the ride up by id: the seeded history has a later-today trip, so "first" depends on the clock.
     final ride = container.read(tripHistoryProvider).requireValue.firstWhere((t) => t.id == tripId);
     expect(ride.status, TripStatus.completed);
-    expect(ride.fare, 35);
+    expect(ride.fare, 38);
     expect(ride.drop, Seed.brookefields);
     expect(tester.takeException(), isNull);
 

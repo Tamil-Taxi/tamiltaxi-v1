@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
@@ -7,7 +9,7 @@ import '../../state/driver_account.dart';
 import '../../state/rate_card.dart';
 
 /// Account › Rate card: what each of the driver's services pays in the city they are in, one tab per service (an
-/// auto: Auto, Parcels). In town: base fare, per km, per minute, minimum fare, then the extras
+/// auto: Auto, Parcels). In town: base fare, per km (by distance for two-wheelers), per minute, minimum fare, then the extras
 /// (waiting at the pickup, peak, the rider's extra, the cancellation fee while it is on). Cabs also show rentals and
 /// outstation; goods trucks goods to another town. Same rates the rider app quotes.
 class RateCardScreen extends ConsumerStatefulWidget {
@@ -115,19 +117,23 @@ class _RateCardScreenState extends ConsumerState<RateCardScreen> {
   List<Widget> _inTown(BuildContext context, RateCard rc, VehicleKind v) {
     final r = rc.ruleFor(v);
     final t = context.type;
-    // The government night fare: autos only (the API's NIGHT_FARE_KINDS).
-    final night = const {VehicleKind.auto, VehicleKind.autoParcel}.contains(v) ? rc.autoNight : null;
+    final night = rc.nightFor(v);
+    final waitMax = math.min(rc.waitMaxCharge, r.waitMaxCharge ?? rc.waitMaxCharge);
     return [
       _Section(title: 'Trip fare', lines: [
         _Line('Base fare', 'To start the trip', formatInr(r.base)),
-        _Line('Distance', 'Per km', _rs(r.perKm)),
-        // Autos have none (the government fare is by the km only).
+        if (r.kmSlabs case final slabs?)
+          for (var i = 0; i < slabs.length; i++)
+            _Line(kmSlabLabel(slabs, i), 'Distance, per km', _rs(slabs[i].perKm))
+        else
+          _Line('Distance', 'Per km', _rs(r.perKm)),
+        // Autos and two-wheelers have none (by the km only).
         if (r.perMin > 0) _Line('Time', 'Per minute on the trip', _rs(r.perMin)),
         _Line('Minimum fare', 'A short trip pays at least this', formatInr(r.minFare)),
       ]),
       const SizedBox(height: TtSpacing.m),
       _Section(title: 'Extras', lines: [
-        _Line('Waiting at pickup', 'Free for ${rc.freeWaitMin} min, then per minute, up to ${formatInr(rc.waitMaxCharge)}',
+        _Line('Waiting at pickup', 'Free for ${rc.freeWaitMin} min, then per minute, up to ${formatInr(waitMax)}',
             '${formatInr(r.waitPerMin)}/min'),
         if (night != null)
           _Line('Night fare', 'Booked ${_hour(night.startHour)} to ${_hour(night.endHour)}: the whole fare, instead of peak',

@@ -44,6 +44,10 @@ export const SETTING_DEFAULTS = {
   autoNightMultiplier: 1.5,
   autoNightStartHour: 22,
   autoNightEndHour: 5,
+  /** Night fare for Bike and Scooty rides (owner, 27 Dec 2026: +40%, 11 pm to 6 am), the same way as the autos'. 1.0 = off. */
+  bikeNightMultiplier: 1.4,
+  bikeNightStartHour: 23,
+  bikeNightEndHour: 6,
   /**
    * Cancellation fee. Off until the owner decides the policy (rides are cash, there is no settlement between drivers).
    * On: a passenger who cancels after the driver arrived and waited the free minutes (verdict PASSENGER) owes

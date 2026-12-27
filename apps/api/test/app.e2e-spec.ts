@@ -69,12 +69,12 @@ describe('Tamil Taxi API (e2e)', () => {
     if (keys.length) await redis.del(...keys);
     http = request(app.getHttpServer());
     quoter = { Authorization: `Bearer ${await login()}` };
-    // Fares that don't depend on the hour: the autos' night fare is off except in its own test.
-    await app.get(SettingsService).update({ autoNightMultiplier: 1 });
+    // Fares that don't depend on the hour: the night fares are off except in their own tests.
+    await app.get(SettingsService).update({ autoNightMultiplier: 1, bikeNightMultiplier: 1 });
   });
 
   afterAll(async () => {
-    await app.get(SettingsService).update({ autoNightMultiplier: 1.5 });
+    await app.get(SettingsService).update({ autoNightMultiplier: 1.5, bikeNightMultiplier: 1.4 });
     await app.close();
   });
 
@@ -121,7 +121,7 @@ describe('Tamil Taxi API (e2e)', () => {
     const res = await http.post('/v1/fares/quote').set(quoter).send({ pickup: GANDHIPURAM, drop: BROOKEFIELDS }).expect(200);
     // Bike, Scooty, Auto, Mini, Sedan, SUV.
     expect(res.body.quotes.map((q: { vehicleKind: string }) => q.vehicleKind)).toEqual(['BIKE', 'SCOOTY', 'AUTO', 'CAB', 'SEDAN', 'SUV']);
-    expect(res.body.quotes.map((q: { total: number }) => q.total)).toEqual([35, 39, 110, 109, 126, 252]);
+    expect(res.body.quotes.map((q: { total: number }) => q.total)).toEqual([38, 38, 110, 109, 126, 252]);
   });
 
   it('charges autos the government night fare (1.5x, the whole fare) in the night hours only', async () => {
@@ -133,7 +133,7 @@ describe('Tamil Taxi API (e2e)', () => {
       const res = await http.post('/v1/fares/quote').set(quoter).send({ pickup: GANDHIPURAM, drop: BROOKEFIELDS }).expect(200);
       const by = Object.fromEntries(res.body.quotes.map((q: { vehicleKind: string }) => [q.vehicleKind, q]));
       expect(by.AUTO).toMatchObject({ subtotal: 110, multiplier: 1.5, peakCharge: 55, night: true, total: 165 });
-      expect(by.BIKE).toMatchObject({ night: false, total: 35 });
+      expect(by.BIKE).toMatchObject({ night: false, total: 38 });
       expect(by.CAB).toMatchObject({ night: false, total: 109 });
       const card = (await http.get('/v1/fares/rate-card').set(quoter).expect(200)).body;
       expect(card.autoNight).toEqual({ multiplier: 1.5, startHour: hour, endHour: (hour + 2) % 24 });
@@ -143,6 +143,26 @@ describe('Tamil Taxi API (e2e)', () => {
       expect(day.body.quotes.find((q: { vehicleKind: string }) => q.vehicleKind === 'AUTO')).toMatchObject({ night: false, total: 110 });
     } finally {
       await settings.update({ autoNightMultiplier: 1, autoNightStartHour: 22, autoNightEndHour: 5 });
+    }
+  });
+
+  it('charges Bike and Scooty by distance slabs, and 1.4x in their own night hours', async () => {
+    const settings = app.get(SettingsService);
+    const hour = istHourOf(new Date());
+    const card = (await http.get('/v1/fares/rate-card').set(quoter).expect(200)).body;
+    expect(card.rules.BIKE).toMatchObject({ base: 1, perMin: 0, minFare: 25, waitMaxCharge: 20 });
+    expect(card.rules.BIKE.kmSlabs.map((s: { perKm: number }) => s.perKm)).toEqual([11, 7, 8, 10]);
+    expect(card.rules.GOODS_BIKE).toMatchObject({ kmSlabs: null, waitMaxCharge: 30 });
+    expect(card.bikeNight).toBeNull();
+    await settings.update({ bikeNightMultiplier: 1.4, bikeNightStartHour: hour, bikeNightEndHour: (hour + 2) % 24 });
+    try {
+      const res = await http.post('/v1/fares/quote').set(quoter).send({ pickup: GANDHIPURAM, drop: BROOKEFIELDS }).expect(200);
+      const by = Object.fromEntries(res.body.quotes.map((q: { vehicleKind: string }) => [q.vehicleKind, q]));
+      expect(by.BIKE).toMatchObject({ subtotal: 38, multiplier: 1.4, peakCharge: 15, night: true, total: 53, waitMaxCharge: 20 });
+      expect(by.SCOOTY).toMatchObject({ night: true, total: 53 });
+      expect(by.AUTO).toMatchObject({ night: false, total: 110 });
+    } finally {
+      await settings.update({ bikeNightMultiplier: 1, bikeNightStartHour: 23, bikeNightEndHour: 6 });
     }
   });
 
@@ -211,7 +231,7 @@ describe('Tamil Taxi API (e2e)', () => {
     expect(await prisma.driver.findUniqueOrThrow({ where: { id: reg.body.driver.id } })).toMatchObject({ rating: 4, ratingSum: 4, ratingCount: 1 });
 
     // Assert
-    expect(trip.fareTotal).toBe(35);
+    expect(trip.fareTotal).toBe(38);
     expect(done.body.status).toBe('COMPLETED');
     const history = await http.get('/v1/trips').set('Authorization', `Bearer ${passenger}`).expect(200);
     expect(history.body[0].id).toBe(trip.id);
@@ -554,7 +574,7 @@ describe('Tamil Taxi API (e2e)', () => {
     const quotes = (await http.post('/v1/fares/quote').set(quoter).send({ pickup: GANDHIPURAM, drop: BROOKEFIELDS }).expect(200)).body.quotes;
     const bike = quotes.find((q: { vehicleKind: string }) => q.vehicleKind === 'BIKE');
     expect(typeof bike.pickupEtaMin).toBe('number');
-    expect(bike.total).toBe(35);
+    expect(bike.total).toBe(38);
     const far = { lat: 11.2, lng: 77.2, name: 'Far away' };
     const empty = (await http.post('/v1/fares/quote').set(quoter).send({ pickup: far, drop: BROOKEFIELDS }).expect(200)).body.quotes;
     expect(empty.every((q: { pickupEtaMin: number | null }) => q.pickupEtaMin === null)).toBe(true);
@@ -1295,13 +1315,13 @@ describe('Tamil Taxi API (e2e)', () => {
       const next = await onlineDriver('BIKE', { lat: 11.0185, lng: 76.9727 });
       const nextAuth = { Authorization: `Bearer ${next}` };
       const trip = (await http.post('/v1/trips').set(first.pax).send({ kind: 'RIDE', vehicleKind: 'BIKE', pickup: GANDHIPURAM, drop: BROOKEFIELDS }).expect(201)).body;
-      expect(trip.fareTotal).toBe(35); // not in the quote: added at completion
+      expect(trip.fareTotal).toBe(38); // not in the quote: added at completion
       expect((await acceptWhenOffered(trip.id, next)).status).toBe(200);
       await http.post(`/v1/trips/${trip.id}/arrived`).set(nextAuth).expect(200);
       await http.post(`/v1/trips/${trip.id}/start`).set(nextAuth).send({ otp: trip.otp }).expect(200);
       await http.post('/v1/drivers/me/location').set(nextAuth).send({ lat: BROOKEFIELDS.lat, lng: BROOKEFIELDS.lng }).expect(204);
       const done = (await http.post(`/v1/trips/${trip.id}/complete`).set(nextAuth).send({}).expect(200)).body;
-      expect(done).toMatchObject({ fareTotal: 45, fare: { previousCancellationFee: 10, total: 45, subtotal: 35 } });
+      expect(done).toMatchObject({ fareTotal: 48, fare: { previousCancellationFee: 10, total: 48, subtotal: 38 } });
       expect(await prisma.cancellationDue.findUniqueOrThrow({ where: { id: due.id } })).toMatchObject({ status: 'APPLIED', appliedTripId: trip.id });
 
       // The admin report shows who it was owed to and the ride that collected it.
@@ -1656,25 +1676,25 @@ describe('Tamil Taxi API (e2e)', () => {
 
   async function waitingCharges(): Promise<void> {
     const { trip, driver } = await assignedBikeTrip({ lat: 11.0185, lng: 76.9727 });
-    expect(trip.fare).toMatchObject({ waitingCharge: 0, freeWaitMin: 3, waitPerMin: 1, waitMaxCharge: 30 });
+    expect(trip.fare).toMatchObject({ waitingCharge: 0, freeWaitMin: 3, waitPerMin: 1, waitMaxCharge: 20 });
     await http.post(`/v1/trips/${trip.id}/arrived`).set(driver).expect(200);
     // The driver has been waiting 5 min 30 s: 3 free, then 3 started minutes at ₹1.
     await prisma.trip.update({ where: { id: trip.id }, data: { arrivedAt: new Date(Date.now() - 330_000) } });
     const started = (await http.post(`/v1/trips/${trip.id}/start`).set(driver).send({ otp: trip.otp }).expect(200)).body;
-    expect(started.fare).toMatchObject({ waitingCharge: 3, total: 38, subtotal: 35, peakCharge: 0 });
-    expect(started.fareTotal).toBe(38);
+    expect(started.fare).toMatchObject({ waitingCharge: 3, total: 41, subtotal: 38, peakCharge: 0 });
+    expect(started.fareTotal).toBe(41);
     // A retried start doesn't charge again.
-    expect((await http.post(`/v1/trips/${trip.id}/start`).set(driver).send({ otp: trip.otp }).expect(200)).body.fareTotal).toBe(38);
+    expect((await http.post(`/v1/trips/${trip.id}/start`).set(driver).send({ otp: trip.otp }).expect(200)).body.fareTotal).toBe(41);
     await http.post('/v1/drivers/me/location').set(driver).send({ lat: BROOKEFIELDS.lat, lng: BROOKEFIELDS.lng }).expect(204);
     await http.post(`/v1/trips/${trip.id}/complete`).set(driver).send({}).expect(200);
     const earnings = (await http.get('/v1/drivers/me/earnings?period=today').set(driver).expect(200)).body;
-    expect(earnings.trips.find((t: { id: string }) => t.id === trip.id)).toMatchObject({ fare: 38, waitingCharge: 3 });
+    expect(earnings.trips.find((t: { id: string }) => t.id === trip.id)).toMatchObject({ fare: 41, waitingCharge: 3 });
 
     // Started within the free minutes: no charge.
     const quick = await assignedBikeTrip({ lat: 11.0185, lng: 76.9727 });
     await http.post(`/v1/trips/${quick.trip.id}/arrived`).set(quick.driver).expect(200);
     const q = (await http.post(`/v1/trips/${quick.trip.id}/start`).set(quick.driver).send({ otp: quick.trip.otp }).expect(200)).body;
-    expect(q).toMatchObject({ fareTotal: 35, fare: { waitingCharge: 0 } });
+    expect(q).toMatchObject({ fareTotal: 38, fare: { waitingCharge: 0 } });
     await http.post('/v1/drivers/me/location').set(quick.driver).send({ lat: BROOKEFIELDS.lat, lng: BROOKEFIELDS.lng }).expect(204);
     await http.post(`/v1/trips/${quick.trip.id}/complete`).set(quick.driver).send({}).expect(200);
     for (const d of [driver, quick.driver]) await http.post('/v1/drivers/me/offline').set(d);

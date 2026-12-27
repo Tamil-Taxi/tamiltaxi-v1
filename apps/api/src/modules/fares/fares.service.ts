@@ -10,8 +10,8 @@ import { MapsService } from '../maps/maps.service.js';
 import { isNightIst } from '../safety/night-window.js';
 import type { Settings } from '../settings/settings.defaults.js';
 import { SettingsService } from '../settings/settings.service.js';
-import { FareQuote, GeoPoint, quoteFare, type RouteEstimate } from './fare-engine.js';
-import { FARE_RULES, inTownKinds, NIGHT_FARE_KINDS } from './fare-rules.js';
+import { FareQuote, GeoPoint, quoteFare, type RouteEstimate, waitCap } from './fare-engine.js';
+import { BIKE_NIGHT_KINDS, FARE_RULES, inTownKinds, type KmSlab, NIGHT_FARE_KINDS } from './fare-rules.js';
 import {
   GOODS_TRUCKS,
   goodsOutstationTerms,
@@ -61,10 +61,22 @@ export function istDayAt(now: Date, dayOffset: number, hour: number): Date {
 /** One vehicle's in-town rates on a rate card. */
 export interface RateCardRule {
   base: number;
+  /** With [kmSlabs], only for older apps that don't know slabs. */
   perKm: number;
+  /** Rates by distance (null = [perKm] all the way). */
+  kmSlabs: readonly KmSlab[] | null;
   perMin: number;
   minFare: number;
   waitPerMin: number;
+  /** The most the waiting charge can be for this vehicle. */
+  waitMaxCharge: number;
+}
+
+/** A night fare on the rate card: × multiplier from startHour to endHour IST. */
+export interface RateCardNight {
+  multiplier: number;
+  startHour: number;
+  endHour: number;
 }
 
 /**
@@ -79,7 +91,9 @@ export interface RateCard {
   maxMultiplier: number;
   cancellationFee: number | null;
   /** The autos' night fare (null while off): × multiplier from startHour to endHour IST. */
-  autoNight: { multiplier: number; startHour: number; endHour: number } | null;
+  autoNight: RateCardNight | null;
+  /** Bike and Scooty rides' night fare (null while off). */
+  bikeNight: RateCardNight | null;
   pricing: ModePricing;
 }
 
@@ -94,14 +108,23 @@ export const waitingSettings = (s: Pick<Settings, 'freeWaitMin' | 'waitMaxCharge
   maxCharge: s.waitMaxCharge,
 });
 
-type NightSettings = Pick<Settings, 'autoNightMultiplier' | 'autoNightStartHour' | 'autoNightEndHour'>;
+type NightSettings = Pick<
+  Settings,
+  'autoNightMultiplier' | 'autoNightStartHour' | 'autoNightEndHour' | 'bikeNightMultiplier' | 'bikeNightStartHour' | 'bikeNightEndHour'
+>;
 
-/** The night fare multiplier (1.0–2.0) from the settings. */
-const nightOf = (s: NightSettings): number => Math.min(2, Math.max(1, s.autoNightMultiplier));
+/** A night fare from the settings (multiplier kept to 1.0–2.0); null while off. */
+function night(multiplier: number, startHour: number, endHour: number): RateCardNight | null {
+  const m = Math.min(2, Math.max(1, multiplier));
+  return m > 1 ? { multiplier: m, startHour, endHour } : null;
+}
+const autoNight = (s: NightSettings): RateCardNight | null => night(s.autoNightMultiplier, s.autoNightStartHour, s.autoNightEndHour);
+const bikeNight = (s: NightSettings): RateCardNight | null => night(s.bikeNightMultiplier, s.bikeNightStartHour, s.bikeNightEndHour);
 
-/** [kind]'s night fare multiplier for a booking at [at]: the setting for autos in the night hours (IST), else 1. */
+/** [kind]'s night fare multiplier for a booking at [at]: the autos' or the two-wheelers' in their night hours (IST), else 1. */
 export function nightMultiplier(kind: VehicleKind, s: NightSettings, at: Date = new Date()): number {
-  return NIGHT_FARE_KINDS.has(kind) && isNightIst(at, s.autoNightStartHour, s.autoNightEndHour) ? nightOf(s) : 1;
+  const n = NIGHT_FARE_KINDS.has(kind) ? autoNight(s) : BIKE_NIGHT_KINDS.has(kind) ? bikeNight(s) : null;
+  return n && isNightIst(at, n.startHour, n.endHour) ? n.multiplier : 1;
 }
 
 /** Nearest drivers (by straight line) whose road ETA is measured per vehicle; the fastest of them wins. */
@@ -160,7 +183,10 @@ export class FaresService {
       kinds.map((k, i) => {
         const b = FARE_RULES[k];
         const r = city[i];
-        return [k, { base: r?.base ?? b.base, perKm: r?.perKm ?? b.perKm, perMin: r?.perMin ?? b.perMin, minFare: r?.minFare ?? b.minFare, waitPerMin: r?.waitPerMin ?? b.waitPerMin }];
+        // A city's own rates replace the built-in ones whole: without slabs of its own, it charges by its perKm.
+        const { base, perKm, perMin, minFare } = r ?? b;
+        const kmSlabs = (r ? r.kmSlabs : b.kmSlabs) ?? null;
+        return [k, { base, perKm, kmSlabs, perMin, minFare, waitPerMin: r?.waitPerMin ?? b.waitPerMin, waitMaxCharge: waitCap(k, s.waitMaxCharge) }];
       }),
     ) as Record<VehicleKind, RateCardRule>;
     return {
@@ -169,7 +195,8 @@ export class FaresService {
       waitMaxCharge: s.waitMaxCharge,
       maxMultiplier: s.maxMultiplier,
       cancellationFee: s.cancellationFeeEnabled ? s.cancellationFee : null,
-      autoNight: nightOf(s) > 1 ? { multiplier: nightOf(s), startHour: s.autoNightStartHour, endHour: s.autoNightEndHour } : null,
+      autoNight: autoNight(s),
+      bikeNight: bikeNight(s),
       pricing: await this.geo.pricing(cityId),
     };
   }
