@@ -122,8 +122,10 @@ describe("home page", () => {
 
   it("says so on the pages without the footer, too", () => {
     for (const page of standalonePages) {
-      expect(pages, page).toContain(page);
-      expect(readFileSync(path.join(appDir, page, "page.tsx"), "utf8"), page).toContain("{site.independence}");
+      const source = readFileSync(path.join(appDir, page, "page.tsx"), "utf8");
+      // In the sitemap, unless search engines are told to leave it out.
+      expect((pages as readonly string[]).includes(page), page).toBe(!source.includes("index: false"));
+      expect(source, page).toContain("{site.independence}");
     }
   });
 });

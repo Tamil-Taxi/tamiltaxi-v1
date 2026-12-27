@@ -12,7 +12,7 @@ export const site = {
   github: "https://github.com/Tamil-Taxi/tamiltaxi-v1",
   /** Tamil Taxi's WhatsApp number (the owner made it public on the links page, 11 Dec 2026). */
   whatsapp: { label: "+91 78100 02624", url: "https://wa.me/917810002624" },
-  /** Tamil Taxi's WhatsApp channel: news for riders and drivers. */
+  /** Our WhatsApp channel for drivers, "Tamil Taxi Drivers". */
   whatsappChannel: "https://whatsapp.com/channel/0029Vb9oE4j17EmoHRfiJj2k",
   /** The volunteer form (Google Forms) the Contribute buttons open: roles, experience, hours, consent to be listed. */
   contributeForm: "https://forms.gle/gYPn5M44fq87PWYVA",
@@ -67,7 +67,7 @@ export const pages = [
  * Pages shown without the site header and footer (SiteChrome). /links/ is the link-in-bio page for Instagram. These
  * pages miss the footer's independence line, so each shows it itself (a test checks).
  */
-export const standalonePages: readonly string[] = ["/links/"];
+export const standalonePages: readonly string[] = ["/links/", "/links/drivers-community-wa/"];
 
 export type AppKey = keyof typeof site.apps;
 

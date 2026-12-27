@@ -1977,12 +1977,14 @@ listener.
   checks every photo exists and is square.
 - **Links (11 Dec 2026):** `/links/` is the link-in-bio page for Instagram (`https://tamiltaxi.co.in/links/`): the
   logo, the slogan மக்களின் · மக்களால் · மக்களுக்காக, one line on the app, then six tiles: Book a ride and Drive with
-  us (each app's Google Play listing, white tiles like the home hero's), Follow our WhatsApp channel
+  us (each app's Google Play listing, white tiles like the home hero's), Drivers' WhatsApp channel
   (`site.whatsappChannel`, 27 Dec 2026), Visit our website (`/`), Contribute
   (`/contributors/`) and Chat on WhatsApp (`site.whatsapp`, `wa.me/917810002624`, with WhatsApp's own glyph, white on
   #25D366, path from Simple Icons, CC0). It is shown without the site header and footer: the layout wraps
   them in `SiteChrome`, which leaves them out on the paths in `standalonePages` (`src/lib/site.ts`). Without the
   footer the page shows `site.independence` itself; a test checks that for every standalone page.
+  `/links/drivers-community-wa/` (27 Dec 2026) opens the WhatsApp channel by itself (meta refresh, plus a button; not
+  in the sitemap): for the button in the WhatsApp message to approved drivers, as Meta refuses WhatsApp links there.
 - **Government's vision band:** `src/lib/vision.ts` quotes the TVK 2026 manifesto's "Tamil Taxi app" promise (Drivers'
   welfare, item 3, page 30) in Tamil and English with its source, then "Tamil Taxi is ready to deliver it". Tamil
   Taxi is independent: `site.independence` ("not run by or endorsed by the Government of Tamil Nadu") is shown in the

@@ -41,7 +41,7 @@ type Item = {
 const items: Item[] = [
   { href: playStoreUrl("rider"), title: "Book a ride", body: "Rider app on Google Play", image: "/brand/rider-app.png", primary: true },
   { href: playStoreUrl("driver"), title: "Drive with us", body: "Driver app on Google Play", image: "/brand/driver-app.png", primary: true },
-  { href: site.whatsappChannel, title: "Follow our WhatsApp channel", body: "News and updates", icon: WhatsAppIcon, tile: "bg-[#25d366] text-white" },
+  { href: site.whatsappChannel, title: "Drivers' WhatsApp channel", body: "News and updates for drivers", icon: WhatsAppIcon, tile: "bg-[#25d366] text-white" },
   { href: "/", title: "Visit our website", body: new URL(site.url).host, icon: Globe, tile: "bg-white text-navy-900" },
   { href: "/contributors/", title: "Contribute", body: `Volunteer and help build ${site.name}`, icon: HeartHandshake, tile: "bg-coral-600 text-white" },
   { href: site.whatsapp.url, title: "Chat on WhatsApp", body: site.whatsapp.label, icon: WhatsAppIcon, tile: "bg-[#25d366] text-white" },
