@@ -526,13 +526,18 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `4dd3a43` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs
+Staging runs `a8d06d7` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
 
+Nothing yet.
+
+### 27 Dec 2026 · API and admin at `a8d06d7`, WhatsApp greeting to approved drivers
+
+Release: `staging-2026-12-27.2` at `a8d06d7`
+
 - **WhatsApp greeting to approved drivers (API and admin):** a driver who is approved gets one Tamil WhatsApp message with
-  a picture and a button to the drivers' channel. On or off in Engage › Automations. Migration
-  `20261227080000_driver_approved_message`; staging needs `WATX_API_KEY` back and `WATX_LOGIN_CODES=false` (login codes
-  stay on SMS). Drivers approved earlier: `node dist/scripts/send-driver-approved.js`.
+  a picture and a button to the drivers' channel. On or off in Engage › Automations. Login codes stay on SMS. Migration
+  `20261227080000_driver_approved_message`.
 
 ### 27 Dec 2026 · API and admin at `4dd3a43`, car owners and smaller cab trips
 
