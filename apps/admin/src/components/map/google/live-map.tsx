@@ -51,7 +51,7 @@ function LiveLayers({
   onPick,
 }: {
   data: LiveData;
-  focus: { lat: number; lng: number } | null;
+  focus?: [number, number] | null;
   compact: boolean;
   fitLive: boolean;
   onPick?: (p: LivePick) => void;
@@ -144,7 +144,7 @@ function LiveLayers({
 
   useEffect(() => {
     if (!map || !focus) return;
-    map.panTo(focus);
+    map.panTo({ lat: focus[0], lng: focus[1] });
     if ((map.getZoom() ?? 0) < 14) map.setZoom(14);
   }, [map, focus]);
 
@@ -240,6 +240,7 @@ export function LiveMap({
   center: [number, number];
   /** The city to show (the map moves there whenever it changes); without one the map fits once to the live data. */
   city?: CityFocus | null;
+  /** A point to move to, once per new array: keep the same one between renders or every refresh moves the map back. */
   focus?: [number, number] | null;
   compact?: boolean;
   className?: string;
@@ -269,7 +270,7 @@ export function LiveMap({
       {areaCells && areaCells.length > 0 && <HexOutline cells={areaCells} {...SERVICE_AREA_EDGE} />}
       {city && <CityFit city={city} />}
       {riders && <RiderLayer riders={riders} onPick={onPick} />}
-      <LiveLayers data={data} focus={focus ? { lat: focus[0], lng: focus[1] } : null} compact={compact} fitLive={!city} onPick={onPick} />
+      <LiveLayers data={data} focus={focus} compact={compact} fitLive={!city} onPick={onPick} />
     </TtMap>
   );
 }
