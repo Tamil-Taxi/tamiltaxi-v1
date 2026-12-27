@@ -530,10 +530,18 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `a8d06d7` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs
+Staging runs `3169c3c` (API) and `a8d06d7` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
 
 Nothing yet.
+
+### 27 Dec 2026 (third) · API at `3169c3c`, fewer paid Google route calls
+
+Release: `staging-2026-12-27.3` at `3169c3c`
+
+- **Fix · Fewer paid Google route calls (API):** a route only drawn on a map uses the fare route when there is one, else
+  Google's cheaper route call, and the same question asked twice at once is one call. Works for the apps already
+  installed; fares are unchanged.
 
 ### 27 Dec 2026 · API and admin at `a8d06d7`, WhatsApp greeting to approved drivers
 
