@@ -8,6 +8,7 @@ import {
   RepeatIcon,
   SearchXIcon,
   SmartphoneIcon,
+  UserCheckIcon,
   ZapIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -100,7 +101,7 @@ export default async function EngageOverviewPage() {
   const liveSplash = promos.find((p) => p.placement === "SPLASH" && promoStatus(p) === "Live");
   const liveBanners = promos.filter((p) => p.placement === "BANNER" && promoStatus(p) === "Live");
   const recent = historyItems({ reminders: automations?.recent, campaigns, announcements }).slice(0, 6);
-  const automationsOn = [r.searchReminderEnabled, r.routineReminderEnabled].filter(Boolean).length;
+  const automationsOn = [r.searchReminderEnabled, r.routineReminderEnabled, r.driverApprovedWhatsApp].filter(Boolean).length;
 
   return (
     <>
@@ -144,6 +145,7 @@ export default async function EngageOverviewPage() {
           <ul className="divide-y">
             <StatusRow icon={SearchXIcon} label="Didn't book" channel="PUSH" isOn={r.searchReminderEnabled} detail={`${r.searchReminderDelayMin} min after a fare check`} />
             <StatusRow icon={RepeatIcon} label="Usual trip" channel="PUSH" isOn={r.routineReminderEnabled} detail={`${r.routineLeadMin} min before their usual time`} />
+            <StatusRow icon={UserCheckIcon} label="Driver approved" channel="WHATSAPP" isOn={r.driverApprovedWhatsApp} detail="Once, when a driver is approved" />
           </ul>
         </Panel>
 

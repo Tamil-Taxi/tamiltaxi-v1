@@ -11,10 +11,11 @@ import { cn } from "@/lib/utils";
 
 // Building blocks of Engage › Automations: each automation is a card with its flow (trigger → wait → channel).
 
-export type Channel = "PUSH";
+export type Channel = "PUSH" | "WHATSAPP";
 
 const CHANNEL: Record<Channel, { label: string; className: string }> = {
   PUSH: { label: "Push", className: "border-coral-100 bg-coral-50 text-coral-700" },
+  WHATSAPP: { label: "WhatsApp", className: "border-success-tint bg-success-tint text-success-text" },
 };
 
 export function ChannelBadge({ channel }: { channel: Channel }) {
@@ -89,7 +90,7 @@ export function FlowCard({
   flow,
   errors,
   children,
-  stats,
+  stats = [],
 }: {
   icon: LucideIcon;
   title: string;
@@ -101,7 +102,7 @@ export function FlowCard({
   /** Problems with the settings typed in the flow. */
   errors?: readonly string[];
   children: React.ReactNode;
-  stats: readonly { label: string; value: string; tone?: "error" | "good" }[];
+  stats?: readonly { label: string; value: string; tone?: "error" | "good" }[];
 }) {
   return (
     <Card className="gap-0 overflow-hidden py-0">
@@ -121,16 +122,18 @@ export function FlowCard({
         {errors && errors.length > 0 && <p className="text-xs text-error">{errors[0]}</p>}
       </div>
       <div className={cn("grid gap-3 border-t px-4 py-4 transition-opacity", !isOn && "opacity-70")}>{children}</div>
-      <dl className="mt-auto grid grid-cols-3 gap-3 border-t bg-muted/30 px-4 py-3">
-        {stats.map((s) => (
-          <div key={s.label} className="min-w-0">
-            <dt className="truncate text-xs text-muted-foreground">{s.label}</dt>
-            <dd className={cn("font-heading text-lg font-semibold tabular-nums", s.tone === "error" && s.value !== "0" ? "text-error" : s.tone === "good" ? "text-success-text" : "text-navy-900")}>
-              {s.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      {stats.length > 0 && (
+        <dl className="mt-auto grid grid-cols-3 gap-3 border-t bg-muted/30 px-4 py-3">
+          {stats.map((s) => (
+            <div key={s.label} className="min-w-0">
+              <dt className="truncate text-xs text-muted-foreground">{s.label}</dt>
+              <dd className={cn("font-heading text-lg font-semibold tabular-nums", s.tone === "error" && s.value !== "0" ? "text-error" : s.tone === "good" ? "text-success-text" : "text-navy-900")}>
+                {s.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </Card>
   );
 }

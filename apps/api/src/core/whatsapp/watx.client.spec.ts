@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 
-import type { Env } from '../../core/config/env.js';
+import type { Env } from '../config/env.js';
 import { WatxClient } from './watx.client.js';
 
 const client = (apiKey = 'watx_test'): WatxClient => new WatxClient({ watx: { apiKey } } as unknown as Env);
@@ -24,6 +24,18 @@ describe('WatxClient', () => {
       to: '+919000000001',
       type: 'template',
       template: { name: 'login_otp_driver', language: 'en_US', params: ['123456'] },
+    });
+  });
+
+  it("sends a template's picture and language", async () => {
+    const fetch = vi.fn(async () => new Response('{}', { status: 201 }));
+    vi.stubGlobal('fetch', fetch);
+    await client().sendTemplate('+919000000001', 'driver_account_approved', ['Anbu'], { language: 'ta', headerMediaUrl: 'https://x.test/a.jpg' });
+    const [, init] = fetch.mock.calls[0] as unknown as [string, { body: string }];
+    expect(JSON.parse(init.body).template).toEqual({
+      name: 'driver_account_approved',
+      language: 'ta',
+      params: { body: ['Anbu'], headerMediaUrl: 'https://x.test/a.jpg' },
     });
   });
 

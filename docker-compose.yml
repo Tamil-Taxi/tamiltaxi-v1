@@ -79,8 +79,10 @@ services:
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
       # Firebase service account (base64 of the JSON) for push notifications. Empty = push disabled.
       FIREBASE_SERVICE_ACCOUNT_B64: ${FIREBASE_SERVICE_ACCOUNT_B64:-}
-      # Login codes on WhatsApp through WATX (app.watx.in). Empty key = not sent on WhatsApp (OTP_DEV_MODE logs them).
+      # Login codes and the greeting to approved drivers on WhatsApp through WATX (app.watx.in). Empty key = nothing on WhatsApp.
       WATX_API_KEY: ${WATX_API_KEY:-}
+      # false = login codes by SMS only; WhatsApp still greets newly approved drivers.
+      WATX_LOGIN_CODES: ${WATX_LOGIN_CODES:-true}
       # Approved template names; empty = login_otp_passenger / login_otp_driver.
       WATX_OTP_TEMPLATE_PASSENGER: ${WATX_OTP_TEMPLATE_PASSENGER:-}
       WATX_OTP_TEMPLATE_DRIVER: ${WATX_OTP_TEMPLATE_DRIVER:-}

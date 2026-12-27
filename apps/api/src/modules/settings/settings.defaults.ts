@@ -147,6 +147,8 @@ export const SETTING_DEFAULTS = {
   reminderQuietEndHour: 8,
   /** Most automated reminders (search + usual trip) a rider gets per IST day. Admin campaigns don't count. */
   reminderDailyCap: 2,
+  /** WhatsApp greeting to a driver who was just approved (DriverApprovedMessageService). Needs WATX_API_KEY. */
+  driverApprovedWhatsApp: true,
   /** Support phone shown in the apps. */
   supportPhone: '+91 422 000 0000',
   /**

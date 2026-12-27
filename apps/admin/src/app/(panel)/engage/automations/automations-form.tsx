@@ -1,6 +1,6 @@
 "use client";
 
-import { BellRingIcon, ClockIcon, MoonIcon, RepeatIcon, SearchIcon, SearchXIcon } from "lucide-react";
+import { BellRingIcon, ClockIcon, MoonIcon, RepeatIcon, SearchIcon, SearchXIcon, UserCheckIcon, MessageCircleIcon } from "lucide-react";
 
 import { SaveBar, useSettingsDraft, type SettingsDraft } from "@/components/settings/settings-kit";
 import { Card } from "@/components/ui/card";
@@ -98,6 +98,28 @@ export function AutomationsForm({
             </span>
           ))}
         </Card>
+      </section>
+
+      <section className="grid gap-4" aria-label="WhatsApp to drivers">
+        <SectionHeading icon={MessageCircleIcon} title="WhatsApp to drivers" description="Sent from Tamil Taxi's WhatsApp number. Each message costs about ₹1." />
+        <div className="grid min-w-0 gap-4 xl:grid-cols-2">
+          <FlowCard
+            icon={UserCheckIcon}
+            title="Driver approved"
+            channel="WHATSAPP"
+            isOn={form.draft.driverApprovedWhatsApp === true}
+            onToggle={(v) => form.set("driverApprovedWhatsApp", v)}
+            disabled={offReminders}
+            flow={[
+              { icon: UserCheckIcon, label: "Driver approved", tone: "trigger" },
+              { icon: MessageCircleIcon, label: "WhatsApp, once per driver", tone: "send" },
+            ]}
+          >
+            <p className="text-sm text-muted-foreground">
+              A Tamil greeting with a picture and a button to the drivers&apos; WhatsApp channel. The wording is the approved template <code>driver_account_approved</code> in WATX.
+            </p>
+          </FlowCard>
+        </div>
       </section>
 
       <SaveBar form={form} label="Save automations" disabled={offReminders} />

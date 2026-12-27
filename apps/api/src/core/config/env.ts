@@ -46,11 +46,13 @@ export interface Env {
   /** Firebase service-account JSON for FCM (from FIREBASE_SERVICE_ACCOUNT_B64, base64). Empty = push disabled. */
   readonly firebaseServiceAccount: string;
   /**
-   * WATX (WhatsApp Business API): login codes on WhatsApp, the first choice. Empty key = not sent on WhatsApp (dev
-   * mode logs them).
+   * WATX (WhatsApp Business API): login codes, the first choice, and the greeting to a newly approved driver. Empty
+   * key = nothing on WhatsApp (dev mode logs the codes).
    */
   readonly watx: {
     readonly apiKey: string;
+    /** Login codes on WhatsApp too (WATX_LOGIN_CODES, true unless 'false'); false = codes by SMS only. */
+    readonly loginCodes: boolean;
     /** Approved authentication templates, one body parameter (the code). */
     readonly otpTemplates: { readonly passenger: string; readonly driver: string };
   };
@@ -95,8 +97,9 @@ export function loadEnv(): Env {
   }
   if (reviewPhones.length > 0 && !reviewOtpCode) throw new Error('OTP_REVIEW_PHONES needs OTP_REVIEW_CODE');
   const watxApiKey = process.env.WATX_API_KEY ?? '';
+  const watxLoginCodes = process.env.WATX_LOGIN_CODES !== 'false';
   const smsApiKey = process.env.STARTMESSAGING_API_KEY ?? '';
-  if (nodeEnv === 'production' && !isOtpDevMode && !watxApiKey && !smsApiKey) {
+  if (nodeEnv === 'production' && !isOtpDevMode && !(watxApiKey && watxLoginCodes) && !smsApiKey) {
     throw new Error('OTP_DEV_MODE=false in production needs WATX_API_KEY or STARTMESSAGING_API_KEY, or no login code is ever sent');
   }
   return {
@@ -124,6 +127,7 @@ export function loadEnv(): Env {
       : '',
     watx: {
       apiKey: watxApiKey,
+      loginCodes: watxLoginCodes,
       otpTemplates: {
         passenger: process.env.WATX_OTP_TEMPLATE_PASSENGER || 'login_otp_passenger',
         driver: process.env.WATX_OTP_TEMPLATE_DRIVER || 'login_otp_driver',

@@ -5,9 +5,9 @@ import type { Env } from '../../core/config/env.js';
 import { ENV } from '../../core/config/env.token.js';
 import { countHit, TooManyRequestsException } from '../../core/rate-limit/rate-limit.js';
 import { RedisService } from '../../core/redis/redis.service.js';
+import { WatxClient } from '../../core/whatsapp/watx.client.js';
 import type { LoginApp } from './dto/verify-otp.dto.js';
 import { SmsClient } from './sms.client.js';
-import { WatxClient } from './watx.client.js';
 
 const OTP_TTL_S = 300;
 const MAX_SENDS = 5;
@@ -27,7 +27,7 @@ export const GLOBAL_LOCK_S = 600;
 export const GLOBAL_LOCK_KEY = 'otp:lock:global';
 
 /**
- * One-time codes in Redis with send and attempt limits, sent on WhatsApp through WATX (WATX_API_KEY), or by SMS
+ * One-time codes in Redis with send and attempt limits, sent on WhatsApp through WATX (WATX_API_KEY, unless WATX_LOGIN_CODES=false), or by SMS
  * through StartMessaging (STARTMESSAGING_API_KEY) when WhatsApp is off or WATX refuses the message.
  *
  * Brute-force guards: per phone (5 sends / 15 min, 5 wrong tries per code), per IP (the `@RateLimit` on the
@@ -139,8 +139,8 @@ export class OtpService {
 
   /** The app's WhatsApp template through WATX; on a refusal (or without WATX), StartMessaging's SMS. */
   private async sendCode(phone: string, code: string, app?: LoginApp): Promise<void> {
-    if (this.watx.isEnabled) {
-      const { otpTemplates } = this.env.watx;
+    const { loginCodes, otpTemplates } = this.env.watx;
+    if (this.watx.isEnabled && loginCodes) {
       try {
         return await this.watx.sendTemplate(phone, app === 'driver' ? otpTemplates.driver : otpTemplates.passenger, [code]);
       } catch (e) {

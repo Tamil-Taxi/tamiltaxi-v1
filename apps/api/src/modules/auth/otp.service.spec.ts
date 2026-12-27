@@ -4,7 +4,7 @@ import type { Env } from '../../core/config/env.js';
 import type { RedisService } from '../../core/redis/redis.service.js';
 import { GLOBAL_LOCK_KEY, GLOBAL_MIN_FAILURES, OtpService } from './otp.service.js';
 import type { SmsClient } from './sms.client.js';
-import type { WatxClient } from './watx.client.js';
+import type { WatxClient } from '../../core/whatsapp/watx.client.js';
 
 /** The Redis commands OtpService uses, in memory (TTLs are remembered, never counted down). */
 function fakeRedis(): RedisService & { store: Map<string, string> } {
@@ -59,7 +59,7 @@ const off = { isEnabled: false, sendTemplate: vi.fn() };
 const otp = (env: Partial<Env>, redis = fakeRedis(), sms = { isEnabled: false, sendOtp: vi.fn() }, watx = off): OtpService =>
   new OtpService(
     redis,
-    { isOtpDevMode: true, devOtpCode: '', reviewPhones: [], reviewOtpCode: '', smsApiKey: '', watx: { apiKey: '', otpTemplates: TEMPLATES }, ...env } as Env,
+    { isOtpDevMode: true, devOtpCode: '', reviewPhones: [], reviewOtpCode: '', smsApiKey: '', watx: { apiKey: '', loginCodes: true, otpTemplates: TEMPLATES }, ...env } as Env,
     watx as unknown as WatxClient,
     sms as unknown as SmsClient,
   );
@@ -111,6 +111,14 @@ describe('OtpService', () => {
     await otp({ isOtpDevMode: false }, redis, sms, watx).send('+919000000006');
     expect(sms.sendOtp).toHaveBeenLastCalledWith('+919000000006', redis.store.get('otp:code:+919000000006'));
     await expect(otp({ isOtpDevMode: false }, fakeRedis(), undefined, watx).send('+919000000006')).rejects.toMatchObject({ status: 503 });
+  });
+
+  it('WATX_LOGIN_CODES=false: WhatsApp stays on for other messages, codes go by SMS', async () => {
+    const watx = { isEnabled: true, sendTemplate: vi.fn() };
+    const sms = { isEnabled: true, sendOtp: vi.fn().mockResolvedValue(undefined) };
+    await otp({ isOtpDevMode: false, watx: { apiKey: 'k', loginCodes: false, otpTemplates: TEMPLATES } }, fakeRedis(), sms, watx).send('+919000000006');
+    expect(watx.sendTemplate).not.toHaveBeenCalled();
+    expect(sms.sendOtp).toHaveBeenCalledOnce();
   });
 
   it('sends the code by SMS when WhatsApp is off', async () => {

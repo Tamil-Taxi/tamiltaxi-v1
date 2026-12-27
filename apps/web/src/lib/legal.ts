@@ -16,7 +16,7 @@ export type LegalSection = {
 export type LegalDoc = { title: string; updated: string; intro: string; sections: readonly LegalSection[] };
 
 /** The date on both documents and on the apps' legal screens. */
-export const legalUpdated = "26 December 2026";
+export const legalUpdated = "27 December 2026";
 
 export const privacy: LegalDoc = {
   title: "Privacy policy",
@@ -124,7 +124,7 @@ export const privacy: LegalDoc = {
         "Amazon Web Services: our servers and file storage, in Mumbai, India.",
         "Google Maps Platform: maps, address search and routes.",
         "Firebase Cloud Messaging (Google): notifications.",
-        "WATX: sign-in codes, sent on WhatsApp.",
+        "WATX: sign-in codes and a welcome message to approved drivers, sent on WhatsApp.",
         "StartMessaging: sign-in codes by SMS, when WhatsApp can't take them.",
       ],
     },

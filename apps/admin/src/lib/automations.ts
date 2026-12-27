@@ -12,6 +12,7 @@ export const REMINDER_DEFAULTS: ReminderSettings = {
   reminderQuietStartHour: 22,
   reminderQuietEndHour: 8,
   reminderDailyCap: 2,
+  driverApprovedWhatsApp: true,
 };
 
 export const REMINDER_KEYS = Object.keys(REMINDER_DEFAULTS) as (keyof ReminderSettings)[];

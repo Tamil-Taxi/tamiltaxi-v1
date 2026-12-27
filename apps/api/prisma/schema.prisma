@@ -397,6 +397,8 @@ model Driver {
   /// The driver app's version (header `x-app-version`, sent since 0.1.2). Null: an older app, which can't upload the
   /// licence and Aadhaar, so the identity check by hand isn't asked of it.
   appVersion        String?
+  /// When they got the WhatsApp "account approved" message (once per driver).
+  approvedMessageAt DateTime?
   /// A new photo waiting for an admin.
   pendingPhotoFile  String?
   /// Why an admin rejected the last photo.

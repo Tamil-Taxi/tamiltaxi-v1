@@ -77,7 +77,7 @@ class LegalScreen extends StatelessWidget {
       'Only with the rider on your trip, the car owner whose invite you accepted (your name, number, vehicle, rating, '
           'trips and fares, online hours, live location while online and document dates, until you leave them), your '
           'emergency contacts when you use SOS, the police or emergency services when a safety incident needs it, the services that run the app (AWS, Google Maps, Firebase, WATX for '
-          'sign-in codes on WhatsApp and StartMessaging for the same codes by SMS), and when the law requires it.',
+          'sign-in codes and a welcome message on WhatsApp, and StartMessaging for sign-in codes by SMS), and when the law requires it.',
     ),
     (
       'Your choices',
@@ -104,7 +104,7 @@ class LegalScreen extends StatelessWidget {
           children: [
             Text(privacy ? 'Tamil Taxi Driver Privacy Policy' : 'Tamil Taxi Driver Terms of Service', style: t.h1),
             const SizedBox(height: TtSpacing.xs),
-            Text('Last updated 26 December 2026', style: t.caption.copyWith(color: TtColors.navy500)),
+            Text('Last updated 27 December 2026', style: t.caption.copyWith(color: TtColors.navy500)),
             for (final (title, body) in sections) ...[
               const SizedBox(height: TtSpacing.xl),
               Text(title, style: t.h2),

@@ -1198,6 +1198,8 @@ export interface ReminderSettings {
   readonly reminderQuietStartHour: number;
   readonly reminderQuietEndHour: number;
   readonly reminderDailyCap: number;
+  /** The WhatsApp greeting to a driver who was just approved. */
+  readonly driverApprovedWhatsApp: boolean;
 }
 
 export type ReminderKind = "SEARCH" | "ROUTINE";

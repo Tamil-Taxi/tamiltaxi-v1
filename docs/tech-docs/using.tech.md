@@ -245,7 +245,8 @@ Never commit real `.env` files.
 | `API_HOST` / `ADMIN_HOST` | certbot's first request (profile `https`, 9b) | `api.localhost` / `admin.localhost` | the names the certificates `api` / `admin` cover; a comma-separated list covers several. nginx needs no names (it tells `api.*` from `admin.*` by the first label; Caddy read these until 14 Dec 2026). Staging: `api.tamiltaxi.co.in, api.65-0-233-253.sslip.io` / `admin.tamiltaxi.co.in, admin.65-0-233-253.sslip.io` |
 | `ADMIN_COOKIE_SECURE` → `COOKIE_SECURE` | admin container | false | `true` once served over HTTPS (session cookie gets `Secure`); outside compose, `NODE_ENV=production` sets Secure unless `COOKIE_SECURE=false` |
 | `BACKUP_DIR` | API | empty | folder of database backups as the API sees it (staging: `/backups`, the host's `/opt/tamiltaxi/backups` mounted read-only in `docker-compose.prod.yml`); empty = Server health shows backups as not set up |
-| `WATX_API_KEY` | API | empty | app.watx.in › API key (`watx_live_…`): login codes on WhatsApp, the first choice. Empty = codes go by SMS (or nowhere without `STARTMESSAGING_API_KEY`; dev mode logs them) |
+| `WATX_API_KEY` | API | empty | app.watx.in › API key (`watx_live_…`): login codes on WhatsApp, the first choice, and the greeting to approved drivers (6l). Empty = codes go by SMS (or nowhere without `STARTMESSAGING_API_KEY`; dev mode logs them) |
+| `WATX_LOGIN_CODES` | API | true | false = login codes by SMS only; `WATX_API_KEY` then only sends the greeting to approved drivers (6l) |
 | `WATX_OTP_TEMPLATE_PASSENGER` / `WATX_OTP_TEMPLATE_DRIVER` | API | `login_otp_passenger` / `login_otp_driver` | approved WhatsApp authentication templates (`en_US`, one variable: the code) |
 | `STARTMESSAGING_API_KEY` | API | empty | app.startmessaging.com › API Keys (`sm_live_…`): login codes by SMS when WATX refuses or isn't set. Empty = no SMS |
 | `SHARE_BASE_URL` | API | `http://localhost:3001` | public origin of the admin app, where live trip links point (`<SHARE_BASE_URL>/track/<token>`); staging: `https://admin.tamiltaxi.co.in` |
@@ -838,7 +839,7 @@ Never commit real `.env` files.
   "Time charge · 38 min at 18 km/h". Old app builds ignore the field.
 - **Payments:** the app is free, so nothing is charged (6a). Riders pay drivers in cash or in their own UPI app.
 - **Login codes on WhatsApp, SMS as the backup (9 Dec 2026):** `OtpService.deliver` sends the 6-digit code on
-  WhatsApp through WATX (`WatxClient` in `modules/auth`, `POST https://app.watx.in/api/v1/messages` with
+  WhatsApp through WATX (`WatxClient` in `core/whatsapp`, `POST https://app.watx.in/api/v1/messages` with
   `Authorization: Bearer <WATX_API_KEY>`, body `{to: "+91…", type: "template", template: {name, language: "en_US",
   params: [code]}}`). `POST /auth/otp`'s optional `app` (`passenger` | `driver` | `admin`) picks the template: driver →
   `login_otp_driver`, anything else → `login_otp_passenger` (older app builds send no `app`). Both are Meta
@@ -1939,7 +1940,21 @@ taps in 7c.
   reminders. Settings keys above are edited on Engage › Automations (not in Settings).
 - **Migration:** `20261015200000_automations`. Gaps: no in-app opt-out (SD-18), campaigns not per city (SD-19).
 
-## 6l. WhatsApp welcome messages (9 Nov – 3 Dec 2026, removed)
+## 6l. WhatsApp messages to drivers
+
+**Driver approved (27 Dec 2026):** `DriverApprovedMessageService` (`modules/notifications`) listens to `driver.approved`
+and sends the Marketing template `driver_account_approved` (Tamil, `ta`; one variable, the first name; the picture
+`docs/design/assets/whatsapp/driver-approved.jpg` by a jsDelivr link pinned to a commit; button to
+`/links/drivers-community-wa/`, as Meta refuses WhatsApp links in buttons). Once per driver
+(`Driver.approvedMessageAt`, claimed before the send, freed when WATX refuses); not to blocked, deleted or store-review
+numbers. Switch: `driverApprovedWhatsApp` in Engage › Automations. Costs about ₹1 a message.
+
+- **Limits:** our number is on the WhatsApp Business app too (coexistence): Meta allows 20 messages a second, and 2,000 new
+  chats a day at the current tier (WATX › WhatsApp › Overview). The service sends one at a time.
+- **Drivers approved before it:** `node dist/scripts/send-driver-approved.js` in the API container counts them, `--send`
+  sends: one a second, 1,000 a run, stops after 3 refusals in a row.
+
+**Earlier welcome messages (9 Nov – 3 Dec 2026, removed):**
 
 From 9 Nov to 3 Dec 2026 a WATX WhatsApp template could go out once per account when a rider signed up, someone
 registered as a driver or a driver was approved (Engage › Automations, "WhatsApp welcomes"). Removed on 3 Dec 2026

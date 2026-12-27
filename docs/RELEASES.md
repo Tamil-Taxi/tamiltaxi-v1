@@ -228,7 +228,7 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ### Next release: 0.1.8 (code 10)
 
-Nothing yet.
+- **Privacy policy:** says approved drivers get a welcome message on WhatsApp.
 
 ### 0.1.7 (code 9) · 27 Dec 2026
 
@@ -529,7 +529,10 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 Staging runs `4dd3a43` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
 
-Nothing yet.
+- **WhatsApp greeting to approved drivers (API and admin):** a driver who is approved gets one Tamil WhatsApp message with
+  a picture and a button to the drivers' channel. On or off in Engage › Automations. Migration
+  `20261227080000_driver_approved_message`; staging needs `WATX_API_KEY` back and `WATX_LOGIN_CODES=false` (login codes
+  stay on SMS). Drivers approved earlier: `node dist/scripts/send-driver-approved.js`.
 
 ### 27 Dec 2026 · API and admin at `4dd3a43`, car owners and smaller cab trips
 

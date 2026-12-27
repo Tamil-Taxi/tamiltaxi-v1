@@ -78,6 +78,7 @@ const RULES: Record<string, (v: SettingValue) => string | null> = {
   reminderQuietStartHour: (v) => (inRange(v, 0, 23, true) ? null : "Quiet from must be an hour 0–23"),
   reminderQuietEndHour: (v) => (inRange(v, 0, 23, true) ? null : "Quiet until must be an hour 0–23"),
   reminderDailyCap: (v) => (inRange(v, 1, 10, true) ? null : "Daily cap must be 1–10 reminders"),
+  driverApprovedWhatsApp: (v) => (typeof v === "boolean" ? null : "The approved-driver message must be on or off"),
   passengerLatestVersion: versionRule("Latest version"),
   passengerMinVersion: versionRule("Minimum version"),
   passengerStoreUrl: storeUrlRule,
