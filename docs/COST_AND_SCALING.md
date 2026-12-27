@@ -49,6 +49,7 @@ How the code calls Google today, and what one trip costs.
 | Search the drop | Place Details (ends the autocomplete session, so keystrokes are free) | Essentials, ~$1.50 | 1 per search |
 | Move the pickup pin | Geocoding (cached 30 days on an ~11 m grid) | ~$1.50 | ~0.65 per search |
 | Fare quote | Routes, `vehicleStopover` + `TRAFFIC_AWARE` (cached 6 h) | **Pro**, $3 | 1 per search |
+| Route line on the map | Routes, no stopover or traffic (the fare route when it is cached; since 27 Dec 2026) | Essentials, $1.50 | up to 1 per search, 1 per driver leg |
 | P-10 "3 min away" | Route Matrix per missing H3 cell (cached 10 min) | Essentials, $1.50 per element | ~5 elements per search |
 | Dispatch ranking | Route Matrix (mostly cache hits after P-10) | Essentials, $1.50 per element | ~3 elements per booking |
 | Offer card, trip ETA | Routes, no stopover | Essentials, $1.50 | ~2 per booking |

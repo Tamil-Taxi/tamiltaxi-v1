@@ -90,6 +90,37 @@ describe('MapsService', () => {
     expect(route).toHaveBeenCalledTimes(1);
   });
 
+  it('the same fare route asked twice at once is one Google call, and a line asked meanwhile shares it', async () => {
+    const route = vi.fn(async () => road);
+    const maps = new MapsService({ isEnabled: true, route } as unknown as GoogleMapsClient, fakeRedis());
+    const p = { from: gandhipuram, to: vellalore };
+    const [a, b, line] = await Promise.all([maps.route(p), maps.route(p), maps.lineRoute(p)]);
+    expect([a, b, line]).toEqual([road, road, road]);
+    expect(route).toHaveBeenCalledTimes(1);
+  });
+
+  it('a failed call is not kept: the next one asks Google again', async () => {
+    const route = vi.fn(async (): Promise<RoadRoute | null> => road).mockRejectedValueOnce(new Error('down'));
+    const maps = new MapsService({ isEnabled: true, route } as unknown as GoogleMapsClient, fakeRedis());
+    const p = { from: gandhipuram, to: vellalore };
+    await expect(maps.route(p)).rejects.toThrow('down');
+    expect(await maps.route(p)).toEqual(road);
+  });
+
+  it('a line to draw is an Essentials call, cached apart from the fare route', async () => {
+    const route = vi.fn(async (p: { line?: boolean }) => (p.line ? { ...road, distanceKm: 8 } : road));
+    const maps = new MapsService({ isEnabled: true, route } as unknown as GoogleMapsClient, fakeRedis());
+    const p = { from: gandhipuram, to: vellalore };
+    expect((await maps.lineRoute(p))?.distanceKm).toBe(8);
+    await maps.lineRoute(p);
+    expect(route).toHaveBeenCalledTimes(1);
+    expect(route).toHaveBeenCalledWith(expect.objectContaining({ line: true }));
+    // The fare is priced on its own route; from then on the map draws that one.
+    expect((await maps.estimate(p)).distanceKm).toBe(9.1);
+    expect((await maps.lineRoute(p))?.distanceKm).toBe(9.1);
+    expect(route).toHaveBeenCalledTimes(2);
+  });
+
   it('answers [] to blank input without asking Google, and searches from the first letter', async () => {
     const autocomplete = vi.fn(async () => []);
     const maps = new MapsService({ isEnabled: true, autocomplete } as unknown as GoogleMapsClient, fakeRedis());

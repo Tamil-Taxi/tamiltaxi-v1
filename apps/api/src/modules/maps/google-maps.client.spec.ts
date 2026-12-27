@@ -65,6 +65,16 @@ describe('GoogleMapsClient.route', () => {
     expect(bodies[0].routingPreference).toBe('TRAFFIC_UNAWARE');
   });
 
+  it('a line to draw has a path but no stopovers or traffic (Essentials)', async () => {
+    const { bodies } = stubFetch();
+    const r = await client.route({ from, to: ukkadamFlyover, mode: 'DRIVE', line: true });
+    expect((bodies[0].origin as Record<string, unknown>).vehicleStopover).toBeUndefined();
+    expect((bodies[0].destination as Record<string, unknown>).vehicleStopover).toBeUndefined();
+    expect(bodies[0]).toMatchObject({ routingPreference: 'TRAFFIC_UNAWARE', computeAlternativeRoutes: true });
+    expect(bodies[0].fieldMask).toContain('routes.polyline.encodedPolyline');
+    expect(r?.distanceKm).toBe(11.4);
+  });
+
   it('a fare route without a path is no route', async () => {
     stubFetch({ routes: [{ distanceMeters: 5200, duration: '780s' }] });
     expect(await client.route({ from, to: ukkadamFlyover, mode: 'DRIVE' })).toBeNull();

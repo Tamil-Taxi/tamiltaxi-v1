@@ -255,9 +255,12 @@ export class GoogleMapsClient {
    * and the trip's `routePolyline` are the route the rider pays for (Google's default is the fastest).
    * Fare routes are `TRAFFIC_AWARE`, so their `durationMin` is Google's travel time now (display only: the fare's
    * minutes stay on the 18 km/h model).
+   *
+   * [line]: a route only to draw (Essentials): the shortest path like a fare route, without stopovers or traffic.
    */
-  async route(params: { from: LatLngLiteral; to: LatLngLiteral; mode: TravelMode; stops?: boolean }): Promise<RoadRoute | null> {
+  async route(params: { from: LatLngLiteral; to: LatLngLiteral; mode: TravelMode; stops?: boolean; line?: boolean }): Promise<RoadRoute | null> {
     const isEta = params.stops === false;
+    const isFare = !isEta && !params.line;
     const wp = (p: LatLngLiteral, isStop: boolean): object => ({
       location: { latLng: { latitude: p.lat, longitude: p.lng } },
       ...(isStop && { vehicleStopover: true }),
@@ -266,17 +269,17 @@ export class GoogleMapsClient {
       'https://routes.googleapis.com/directions/v2:computeRoutes',
       {
         method: 'POST',
-        sku: isEta ? 'maps.routes' : 'maps.routes_pro',
+        sku: isFare ? 'maps.routes_pro' : 'maps.routes',
         // An ETA needs no path (smaller answer, same SKU).
         fieldMask: isEta ? 'routes.distanceMeters,routes.duration' : 'routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline,routes.routeLabels',
         timeoutMs: isEta ? ETA_TIMEOUT_MS : TIMEOUT_MS,
         body: JSON.stringify({
-          origin: wp(params.from, !isEta),
-          destination: wp(params.to, !isEta),
+          origin: wp(params.from, isFare),
+          destination: wp(params.to, isFare),
           travelMode: params.mode,
-          // Fare routes are Pro already (stopovers), so traffic costs nothing more there; ETAs stay Essentials.
+          // Fare routes are Pro already (stopovers), so traffic costs nothing more there; ETAs and lines stay Essentials.
           // Never TRAFFIC_AWARE_OPTIMAL (Enterprise-priced in some regions, and slower).
-          routingPreference: isEta ? 'TRAFFIC_UNAWARE' : 'TRAFFIC_AWARE',
+          routingPreference: isFare ? 'TRAFFIC_AWARE' : 'TRAFFIC_UNAWARE',
           ...(!isEta && { computeAlternativeRoutes: true }),
           regionCode: 'in',
         }),

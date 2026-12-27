@@ -31,6 +31,9 @@ const MAX_BILLED_FOR_CACHED_PLACE = 1;
  */
 @Injectable()
 export class MapsService {
+  /** Google calls under way, by cache key: the same question asked meanwhile waits for that answer (see [cached]). */
+  private readonly inFlight = new Map<string, Promise<unknown>>();
+
   constructor(
     private readonly google: GoogleMapsClient,
     private readonly redis: RedisService,
@@ -121,6 +124,21 @@ export class MapsService {
   }
 
   /**
+   * A route to draw on a map (`POST /maps/route`): the fare route when it is cached or being fetched, else an
+   * Essentials route (no stopovers or traffic: half the price of [route], with its own free calls). Kept under its own
+   * key, so a fare is never priced on it.
+   */
+  async lineRoute(params: { from: LatLngLiteral; to: LatLngLiteral; vehicleKind?: VehicleKind }): Promise<RoadRoute | null> {
+    const key = MapsService.routeKey(MapsService.travelMode(params.vehicleKind), params);
+    const fare = (await this.cachedRoute(params)) ?? ((await this.inFlight.get(key)) as RoadRoute | null | undefined);
+    if (fare) return fare;
+    const mode = MapsService.travelMode(params.vehicleKind);
+    return this.cached(key.replace('maps:rt3:', 'maps:line:'), TTL.route, () =>
+      this.google.route({ from: params.from, to: params.to, mode, line: true }),
+    );
+  }
+
+  /**
    * Google's traffic-aware minutes for a fare route (display only), from the last 15 min; on a miss one Routes Pro
    * call refreshes them (the cached route, and so the fare, stays as it is). Null without Google or if it fails.
    */
@@ -206,8 +224,15 @@ export class MapsService {
   private async cached<T>(key: string, ttl: number, load: () => Promise<T | null>): Promise<T | null> {
     const hit = await this.redis.get(key);
     if (hit) return JSON.parse(hit) as T;
-    const value = await load();
-    if (value !== null) await this.redis.set(key, JSON.stringify(value), 'EX', ttl);
-    return value;
+    // Two phones' or two endpoints' same question at the same moment is one paid call.
+    const running = this.inFlight.get(key) as Promise<T | null> | undefined;
+    if (running) return running;
+    const loading = (async () => {
+      const value = await load();
+      if (value !== null) await this.redis.set(key, JSON.stringify(value), 'EX', ttl);
+      return value;
+    })().finally(() => this.inFlight.delete(key));
+    this.inFlight.set(key, loading);
+    return loading;
   }
 }
