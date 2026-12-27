@@ -264,7 +264,7 @@ class _ParcelPinMapState extends ConsumerState<ParcelPinMap> {
     _centre = camera.center;
     _debounce?.cancel();
     if (!_locating) setState(() => _locating = true);
-    _debounce = Timer(const Duration(milliseconds: 400), _geocode);
+    _debounce = Timer(const Duration(milliseconds: 600), _geocode);
   }
 
   Future<void> _geocode() async {

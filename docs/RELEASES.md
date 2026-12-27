@@ -38,6 +38,10 @@ pre-releases on GitHub.
 - **Fix · Version on Account:** Account and About show the installed version; they said 0.1.3 since that release.
 - **Cab rates by the km:** the fare details show Mini ₹26, Sedan ₹30 and SUV ₹60 a km next to the distance; the server already
   charges them, 0.1.6 still shows the old rate beside the right amount.
+- **Fix · No route calls before a drop is chosen:** Home asked for a ride and a parcel route on every location fix; now the
+  route is fetched once the rider picks a drop.
+- **Fix · Fewer address lookups:** the phone's address is looked up again only after it moves over 50 m, and a map pin's after
+  it has stopped for 0.6 s.
 
 ### 0.1.6 (code 7) · 14 Dec 2026
 

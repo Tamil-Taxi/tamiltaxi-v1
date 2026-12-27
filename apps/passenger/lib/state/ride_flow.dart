@@ -308,6 +308,7 @@ class RideFlowController extends Notifier<RideFlowState> {
 
   /// Swaps in the road-following route once the router answers (if the trip ends are unchanged).
   void _refreshRoute() {
+    if (_live && !state.dropSet) return;
     final a = state.pickup, b = state.drop;
     RoadRouter.fetch(a.location, b.location, mode: _mode).then((path) {
       if (path != null && state.pickup == a && state.drop == b) state = state.copyWith(route: path);
@@ -339,7 +340,8 @@ class RideFlowController extends Notifier<RideFlowState> {
     }
     state = state.copyWith(
       pickup: p,
-      route: roadPath(p.location, state.drop.location, mode: _mode),
+      // Live: no route (a paid call) until the rider has chosen a drop.
+      route: _live && !state.dropSet ? const [] : roadPath(p.location, state.drop.location, mode: _mode),
       serverQuotes: null,
       quotesError: null,
     );

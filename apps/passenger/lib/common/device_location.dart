@@ -54,6 +54,10 @@ final locationAccessProvider = NotifierProvider<LocationAccessController, Locati
 
 /// The phone's real GPS position (via geolocator), or null until located.
 class DeviceLocationController extends Notifier<LatLng?> {
+  /// The last address looked up for the phone, reused while it stays within [_sameSpotMeters] (each one is paid).
+  ({LatLng at, Place place, bool inArea})? _named;
+  static const _sameSpotMeters = 50;
+
   @override
   LatLng? build() => null;
 
@@ -103,8 +107,13 @@ class DeviceLocationController extends Notifier<LatLng?> {
     final places = ref.read(placesRepositoryProvider);
     final live = places is ApiPlacesRepository;
     // Live API: reverse geocode first; the API's answer also says whether the point is in the service area.
-    final geocoded = live ? await places.reverseGeocode(point) : null;
-    final inArea = places.isInServiceArea(point);
+    final named = _named;
+    final isSameSpot = live &&
+        named != null &&
+        Geolocator.distanceBetween(named.at.latitude, named.at.longitude, point.latitude, point.longitude) <= _sameSpotMeters;
+    final geocoded = isSameSpot ? named.place.copyWith(location: point) : (live ? await places.reverseGeocode(point) : null);
+    final inArea = isSameSpot ? named.inArea : places.isInServiceArea(point);
+    if (geocoded != null && !isSameSpot && geocoded.address.isNotEmpty) _named = (at: point, place: geocoded, inArea: inArea);
     // The seeded demo keeps its seeded pickup outside the area; the live app always shows where you are.
     if (!inArea && !live) return LocateResult.outsideArea;
     final place = geocoded ?? await places.reverseGeocode(point);

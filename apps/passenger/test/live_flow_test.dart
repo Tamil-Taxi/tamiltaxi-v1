@@ -525,6 +525,31 @@ void main() {
     expect(ride().pickup.location, Seed.raceCourse.location);
   });
 
+  test('the phone location asks for no route until a drop is chosen (ride and parcel)', () async {
+    final asked = <String>[];
+    RoadRouter.enabled = true;
+    RoadRouter.backend = (a, b, mode) async {
+      asked.add('$a > $b');
+      return null;
+    };
+    addTearDown(() {
+      RoadRouter.enabled = false;
+      RoadRouter.backend = null;
+    });
+    final here = Seed.gandhipuram.copyWith(id: 'current', location: const LatLng(11.0191, 76.9702));
+    flow().useDeviceLocation(here);
+    final parcel = container.read(parcelFlowProvider.notifier)..useDeviceLocation(here);
+    await _settle();
+    expect(asked, isEmpty);
+
+    flow().setDrop(Seed.brookefields);
+    await _settle();
+    expect(asked, hasLength(1));
+    parcel.setDrop(Seed.peelamedu);
+    await _settle();
+    expect(asked, hasLength(2));
+  });
+
   test('live: no drop is chosen for the rider (no seeded place)', () {
     expect(ride().dropSet, isFalse);
     expect(ride().drop.location, ride().pickup.location);
