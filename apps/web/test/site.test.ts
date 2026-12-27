@@ -133,7 +133,7 @@ describe("links page", () => {
 
   it("links both apps, the website, the Contributors page and WhatsApp, without the header and footer", () => {
     expect(standalonePages).toContain("/links/");
-    for (const link of ['playStoreUrl("rider")', 'playStoreUrl("driver")', 'href: "/"', '"/contributors/"', "site.whatsapp.url"]) {
+    for (const link of ['playStoreUrl("rider")', 'playStoreUrl("driver")', 'href: "/"', '"/contributors/"', "site.whatsapp.url", "site.whatsappChannel"]) {
       expect(page, link).toContain(link);
     }
     expect(site.whatsapp.url).toMatch(/^https:\/\/wa\.me\/91\d{10}$/);

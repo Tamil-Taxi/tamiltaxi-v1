@@ -12,6 +12,8 @@ export const site = {
   github: "https://github.com/Tamil-Taxi/tamiltaxi-v1",
   /** Tamil Taxi's WhatsApp number (the owner made it public on the links page, 11 Dec 2026). */
   whatsapp: { label: "+91 78100 02624", url: "https://wa.me/917810002624" },
+  /** Tamil Taxi's WhatsApp channel: news for riders and drivers. */
+  whatsappChannel: "https://whatsapp.com/channel/0029Vb9oE4j17EmoHRfiJj2k",
   /** The volunteer form (Google Forms) the Contribute buttons open: roles, experience, hours, consent to be listed. */
   contributeForm: "https://forms.gle/gYPn5M44fq87PWYVA",
   city: "Coimbatore",

@@ -1976,8 +1976,9 @@ listener.
   not loaded from GitHub, so the site still calls no third party; without a photo the card shows initials. A test
   checks every photo exists and is square.
 - **Links (11 Dec 2026):** `/links/` is the link-in-bio page for Instagram (`https://tamiltaxi.co.in/links/`): the
-  logo, the slogan மக்களின் · மக்களால் · மக்களுக்காக, one line on the app, then five tiles: Book a ride and Drive with
-  us (each app's Google Play listing, white tiles like the home hero's), Visit our website (`/`), Contribute
+  logo, the slogan மக்களின் · மக்களால் · மக்களுக்காக, one line on the app, then six tiles: Book a ride and Drive with
+  us (each app's Google Play listing, white tiles like the home hero's), Follow our WhatsApp channel
+  (`site.whatsappChannel`, 27 Dec 2026), Visit our website (`/`), Contribute
   (`/contributors/`) and Chat on WhatsApp (`site.whatsapp`, `wa.me/917810002624`, with WhatsApp's own glyph, white on
   #25D366, path from Simple Icons, CC0). It is shown without the site header and footer: the layout wraps
   them in `SiteChrome`, which leaves them out on the paths in `standalonePages` (`src/lib/site.ts`). Without the
