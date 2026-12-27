@@ -1994,7 +1994,7 @@ listener.
   logo, the slogan மக்களின் · மக்களால் · மக்களுக்காக, one line on the app, then six tiles: Book a ride and Drive with
   us (each app's Google Play listing, white tiles like the home hero's), Drivers' WhatsApp channel
   (`site.whatsappChannel`, 27 Dec 2026), Visit our website (`/`), Contribute
-  (`/contributors/`) and Chat on WhatsApp (`site.whatsapp`, `wa.me/917810002624`, with WhatsApp's own glyph, white on
+  (`/contributors/`) and Chat on WhatsApp (`site.whatsapp`, `wa.me/917810047977`, with WhatsApp's own glyph, white on
   #25D366, path from Simple Icons, CC0). It is shown without the site header and footer: the layout wraps
   them in `SiteChrome`, which leaves them out on the paths in `standalonePages` (`src/lib/site.ts`). Without the
   footer the page shows `site.independence` itself; a test checks that for every standalone page.

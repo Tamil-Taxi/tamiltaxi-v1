@@ -11,7 +11,7 @@ export const site = {
   email: "support@tamiltaxi.co.in",
   github: "https://github.com/Tamil-Taxi/tamiltaxi-v1",
   /** Tamil Taxi's WhatsApp number (the owner made it public on the links page, 11 Dec 2026). */
-  whatsapp: { label: "+91 78100 02624", url: "https://wa.me/917810002624" },
+  whatsapp: { label: "+91 78100 47977", url: "https://wa.me/917810047977" },
   /** Our WhatsApp channel for drivers, "Tamil Taxi Drivers". */
   whatsappChannel: "https://whatsapp.com/channel/0029Vb9oE4j17EmoHRfiJj2k",
   /** The volunteer form (Google Forms) the Contribute buttons open: roles, experience, hours, consent to be listed. */
