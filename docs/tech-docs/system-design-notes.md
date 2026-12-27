@@ -8,7 +8,7 @@ optimizations that follow. [using.tech.md](using.tech.md) says what the system *
 problem), add a dated entry to section 3 and put any optimization it suggests in the backlog (section 4) with a trigger.
 When a backlog item ships, mark it **Done (date)** and describe the change in `using.tech.md`.
 
-Last updated: 14 Dec 2026 (SD-2 done: "cars nearby" shared per hexagon for 5 s, one read per ring; load test again: RAM no longer the limit, the API's core is, at ~1,000 drivers + 2,000 riders on a t3a.small; a t3a.small is ~25% slower than a t3.small for our API, SD-37 added; nginx in place of Caddy: about 68 KB per open socket against Caddy's 170 KB side by side, SD-34 done; the rider app connects only during a trip, riders on Home hold no socket). Earlier, 12 Dec 2026 (the target architecture redrawn: five services from one codebase, auto scaling, queues, CI/CD, monitoring and backups; Rust for the hot services weighed, not yet; SD-36 added; earlier the same day, load test of one t3.small: about 3,600 open connections and 240 bookings a minute, RAM for connections runs out first; SD-34 and SD-35 added, SD-2 measured). Earlier, 11 Dec 2026 (SD-31's server half shipped: every offer and search round stored and shown on the admin trip page; Namma Yatri's ops dashboard compared with our admin: ten admin ideas on the ROADMAP, and SD-31's server half can ship first without an app release; earlier the same day, Namma Yatri's architecture read from its open-source code, SD-28 to SD-32 added). Earlier, 7 Dec 2026 (online drivers whose app went quiet: the online switch needs a server-side liveness check; SD-27 added). Earlier, 10 Nov 2026 (SD-26: driver map payload with Chennai's 100 zones; a big metro as one city: search, zone pushes and body size fixed; SD-24 and SD-25 added; earlier, 9 Nov 2026: domain events for side effects, starting with the WhatsApp welcomes; SD-23 added; earlier, 5 Nov 2026: Red Taxi's outstation pricing compared, round trips now priced by time; live surge guarded against fake demand; SD-20 to SD-22 added; earlier, 10 Oct: offers go to several drivers at once, Rapido style; SD-17 added; earlier, 6 Oct: created from two talks: Uber's real-time map, and the "design Uber" interview answer; ride OTP: decided one code per rider; SD-1, SD-3 and SD-5 done)
+Last updated: 27 Dec 2026 (the "Design Uber with a CTO" video compared; Rust for driver locations weighed again, not yet). Earlier, 14 Dec 2026 (SD-2 done: "cars nearby" shared per hexagon for 5 s, one read per ring; load test again: RAM no longer the limit, the API's core is, at ~1,000 drivers + 2,000 riders on a t3a.small; a t3a.small is ~25% slower than a t3.small for our API, SD-37 added; nginx in place of Caddy: about 68 KB per open socket against Caddy's 170 KB side by side, SD-34 done; the rider app connects only during a trip, riders on Home hold no socket). Earlier, 12 Dec 2026 (the target architecture redrawn: five services from one codebase, auto scaling, queues, CI/CD, monitoring and backups; Rust for the hot services weighed, not yet; SD-36 added; earlier the same day, load test of one t3.small: about 3,600 open connections and 240 bookings a minute, RAM for connections runs out first; SD-34 and SD-35 added, SD-2 measured). Earlier, 11 Dec 2026 (SD-31's server half shipped: every offer and search round stored and shown on the admin trip page; Namma Yatri's ops dashboard compared with our admin: ten admin ideas on the ROADMAP, and SD-31's server half can ship first without an app release; earlier the same day, Namma Yatri's architecture read from its open-source code, SD-28 to SD-32 added). Earlier, 7 Dec 2026 (online drivers whose app went quiet: the online switch needs a server-side liveness check; SD-27 added). Earlier, 10 Nov 2026 (SD-26: driver map payload with Chennai's 100 zones; a big metro as one city: search, zone pushes and body size fixed; SD-24 and SD-25 added; earlier, 9 Nov 2026: domain events for side effects, starting with the WhatsApp welcomes; SD-23 added; earlier, 5 Nov 2026: Red Taxi's outstation pricing compared, round trips now priced by time; live surge guarded against fake demand; SD-20 to SD-22 added; earlier, 10 Oct: offers go to several drivers at once, Rapido style; SD-17 added; earlier, 6 Oct: created from two talks: Uber's real-time map, and the "design Uber" interview answer; ride OTP: decided one code per rider; SD-1, SD-3 and SD-5 done)
 
 ---
 
@@ -507,6 +507,36 @@ What we learned:
   API process for the second core) and then more RAM or a second server.
 - **Bookings stay far ahead of supply:** 240 a minute on 1,000 drivers, where real trips let 1,000 drivers drive ~20.
 
+### 27 Dec 2026: "Design Uber with a CTO" (Akhil Sharma), and Rust for driver locations again
+
+Source: [video](https://www.youtube.com/watch?v=Jx-SMZrBXio) (captions read in full). An interview answer sized for the
+whole of Uber: 2,500 trips a second at the peak, 4 million drivers online, 1 million GPS writes a second, 8 million
+open connections. Its split follows from three loads: GPS that may be lost (memory only), trip changes that may not
+(one database transaction), and cars, which can't be scaled at all. No language is named.
+
+| The video | Tamil Taxi today |
+|---|---|
+| Latest positions in memory, H3 cells, search ring by ring, entries expire (15 s) | Same: Redis sets per res-8 cell, `driver:alive` 90 s |
+| Matching in 3 s batches that only proposes | Same: 2 s batches, then offers; the accept decides |
+| Accept: trip and driver change in one transaction | Redis claim on the driver, then a guarded Postgres update on the trip. Two stores, not one transaction; a claim left behind by a crash is released when the driver's trip is checked (`DriversService`) |
+| Outbox for side effects | Durable jobs for timers; events in process (SD-23) |
+| Quote id fixes the price | Re-priced at booking (SD-13) |
+| Surge smoothed over time and neighbours, held and faded when it fails | Smoothed over neighbours and a window; the last value is kept only until its Redis key expires (`SURGE_TTL_S`), then no surge |
+| Shed load by priority, trips in progress first; random back-off | Rate limits only; the socket retries with Socket.IO's default jitter (SD-35) |
+| Separate location, matching, trip and pricing services | Modules in one process |
+
+The owner asked whether 500 online drivers would exhaust the server, and whether to move driver locations to a Rust
+service. From the 14 Dec load tests (t3.small): 500 drivers send ~100 fixes a second, about 12% of the API's core;
+2,000 drivers + 4,000 riders passed at 74% of the core with 634 MB free. Not covered by those tests: Google, FCM and
+real mobile networks. **Verdict unchanged:** the boundary is right, the rewrite is early. Order: SD-35, SD-6, SD-7,
+SD-8, and SD-36 (Rust) only at its trigger.
+
+What runs out first is Google's free Routes Pro calls: 670 on 27 Dec against about 1,170 a day (35,000 a month).
+See [COST_AND_SCALING.md](../COST_AND_SCALING.md) §3 and §6.
+
+---
+
+## 4. Optimization backlog
 
 Status: **Open** unless marked. Effort: S (hours), M (a day or two), L (a week or more).
 
