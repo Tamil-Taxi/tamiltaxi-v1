@@ -530,8 +530,14 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `3169c3c` (API) and `a8d06d7` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
+Staging runs `3169c3c` (API) and `6d1e6b8` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
+
+Nothing yet.
+
+### 27 Dec 2026 (fourth) · admin at `6d1e6b8`, Live map stays where you leave it
+
+Release: `staging-2026-12-27.4` at `6d1e6b8`
 
 - **Fix · Live map stays where you leave it (admin):** after picking a driver, trip or rider from the list, every 10 s refresh
   moved and zoomed the map back to it; now it moves once per click.
