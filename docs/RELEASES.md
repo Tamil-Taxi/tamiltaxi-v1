@@ -530,8 +530,14 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `3169c3c` (API) and `6d1e6b8` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
+Staging runs `3169c3c` (API) and `54ee622` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
+
+Nothing yet.
+
+### 27 Dec 2026 (fifth) · admin at `54ee622`, a map on every trip page
+
+Release: `staging-2026-12-27.5` at `54ee622`
 
 - **Map on every trip page (admin):** the Route card of a trip that hasn't finished shows its pickup, drop and quoted route on
   a map, and the driver's live position (every 10 s) while they are on it.
