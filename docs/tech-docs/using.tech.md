@@ -1501,6 +1501,9 @@ tier per city (City › Fares).
     (`BIKE_NIGHT_KINDS`; settings `bikeNightMultiplier`, `bikeNightStartHour`, `bikeNightEndHour`; 1.0 = off).
   - **Per city:** `CityFareRule.kmSlabs` (JSON, migration `20261227120000_fare_km_slabs`). A city's own row replaces the
     built-in rates whole: with `kmSlabs` null it charges by its `perKm`. City › Fares edits the rate of each stretch.
+  - **On staging until this is deployed (27 Dec 2026):** flat rates in the database only: a `CityFareRule` for Bike and
+    Scooty in all 5 cities, ₹1 + ₹8 a km, no time charge, minimum ₹25 / ₹28 (ids `fare27dec…`; there were no city rates
+    before). Delete those rows when the slabs are deployed: a city row replaces the built-in rates.
   - **Older apps:** the amounts are always the server's. Until the next release they show "× ₹5" next to the distance, the
     driver app's Rate card shows `perKm` (₹8, about the average) and its Meter charges that, without the bikes' night fare.
 - **Cab fares by the km only** (owner, 26 Dec 2026, the rates other ride apps now pay cab drivers): Mini ₹26, Sedan

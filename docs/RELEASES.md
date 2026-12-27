@@ -538,6 +538,8 @@ in; HTTPS by nginx).
 
 - **Bike and Scooty fares by distance (API, admin):** ₹1 + ₹11 a km to 2 km, ₹7 to 7 km, ₹8 to 15 km, then ₹10; 1.4× at night
   (11 pm to 6 am); waiting at most ₹20. City › Fares edits each stretch, Settings › Pricing & surge the night fare.
+  With this deploy, delete the Bike and Scooty city rates set on 27 Dec (City › Fares › Reset, every city), or they hide
+  the new ones.
 
 ### 27 Dec 2026 (fifth) · admin at `54ee622`, a map on every trip page
 
