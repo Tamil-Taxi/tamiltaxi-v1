@@ -21,11 +21,17 @@ void main() {
     expect(find.text('Time charge'), findsNothing);
   });
 
-  testWidgets('a cab at peak (no night fare: autos only, chosen by the API) keeps "Peak time" and its time charge',
+  testWidgets('a cab at peak (no night fare: autos only, chosen by the API) keeps "Peak time", km only (no time charge)',
       (tester) async {
     await pump(tester, FareEngine.quoteRule(Seed.cab, Seed.cab.fareRule, route, multiplier: 1.1));
     expect(find.text('Peak time'), findsOneWidget);
     expect(find.text('Night fare'), findsNothing);
+    expect(find.text('Time charge'), findsNothing);
+  });
+
+  testWidgets('a fare with a rate per minute shows its time charge', (tester) async {
+    const rule = FareRule(base: 30, perKm: 12, perMin: 1, minFare: 50);
+    await pump(tester, FareEngine.quoteRule(Seed.cab, rule, route));
     expect(find.text('Time charge'), findsOneWidget);
   });
 
