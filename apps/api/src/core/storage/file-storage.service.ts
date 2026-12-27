@@ -1,8 +1,8 @@
-import { GetObjectCommand, NoSuchKey, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, GetObjectCommand, NoSuchKey, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { BadRequestException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { mkdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, stat, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Readable } from 'node:stream';
 
@@ -61,6 +61,26 @@ export class FileStorageService {
       await writeFile(join(this.env.uploadDir, name), file.buffer);
     }
     return name;
+  }
+
+  /**
+   * Deletes every stored name in [names] (others, e.g. full URLs or empty values, are skipped) from the bucket (the
+   * instance role needs s3:DeleteObject on `kyc/*`) and from the local folder (dev, and files saved on disk before S3).
+   * Best effort: a failure is logged, never thrown. Returns how many names it tried.
+   */
+  async remove(names: readonly (string | null | undefined)[]): Promise<number> {
+    const stored = [...new Set(names.filter((n): n is string => !!n && NAME.test(n)))];
+    for (const name of stored) {
+      if (this.s3) {
+        await this.s3
+          .send(new DeleteObjectCommand({ Bucket: this.env.s3Bucket, Key: PREFIX + name }))
+          .catch((e: Error) => this.logger.warn(`S3 delete of ${name} failed: ${e.message}`));
+      }
+      await unlink(join(this.env.uploadDir, name)).catch((e: NodeJS.ErrnoException) => {
+        if (e.code !== 'ENOENT') this.logger.warn(`Delete of ${name} failed: ${e.message}`);
+      });
+    }
+    return stored.length;
   }
 
   /** A stored file's bytes (small images, e.g. for a face match). */

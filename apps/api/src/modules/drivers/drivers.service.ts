@@ -172,7 +172,7 @@ export class DriversService {
         cityId: true,
         userId: true,
         user: { select: { gender: true, dateOfBirth: true } },
-        documents: { where: { type: KycDocType.VEHICLE_RC }, select: { status: true } },
+        documents: { where: { type: KycDocType.VEHICLE_RC }, select: { type: true, status: true, fileUrl: true } },
       },
     });
     if (gender) {
@@ -234,6 +234,7 @@ export class DriversService {
       if ((e as { code?: string }).code === 'P2002') throw new ConflictException(PLATE_TAKEN);
       throw e;
     }
+    if (resetsRc) await this.removeReplaced(current.documents.find((d) => d.type === KycDocType.VEHICLE_RC)?.fileUrl);
     // Out of dispatch now, like going offline (the row is already offline).
     if (leavesApproval) await this.goOffline(driverId);
     await this.state.invalidate(driverId);
@@ -325,17 +326,21 @@ export class DriversService {
   /**
    * Stores the photo / PDF and puts the document under review. `fileUrl` holds the stored file name. The licence and
    * Aadhaar are the identity check by hand (with the profile photo): each upload updates the identity status too.
+   * The file it replaces is deleted.
    */
   async uploadDocument(params: { driverId: string; type: KycDocType; file?: UploadedBlob }): Promise<KycDocument> {
     if (!UPLOAD_DOCS.includes(params.type)) throw new BadRequestException('This document is not uploaded here');
     const fileUrl = await this.files.save(params.file);
+    const where = { driverId_type: { driverId: params.driverId, type: params.type } };
+    const replaced = await this.prisma.kycDocument.findUnique({ where, select: { fileUrl: true } });
     // A new file: its own valid-until date is entered when it is verified.
     const data = { status: KycStatus.UNDER_REVIEW, fileUrl, rejectReason: null, expiresOn: null, expiryNotifiedDays: null };
     const doc = await this.prisma.kycDocument.upsert({
-      where: { driverId_type: { driverId: params.driverId, type: params.type } },
+      where,
       create: { driverId: params.driverId, type: params.type, ...data },
       update: data,
     });
+    await this.removeReplaced(replaced?.fileUrl);
     if (IDENTITY_DOCS.includes(params.type)) await this.approval.syncManualIdentity(params.driverId);
     await this.approval.recompute(params.driverId);
     this.events.emit(DomainEvents.DriverUploaded, new DriverUploadedEvent(params.driverId));
@@ -412,14 +417,16 @@ export class DriversService {
 
   /**
    * D-07 profile photo (riders see it). Every photo waits for an admin (Drivers › Approvals › Photos): the driver keeps
-   * the current one until the new one is approved.
+   * the current one until the new one is approved. A photo still waiting is replaced, and its file deleted.
    */
   async uploadPhoto(params: { driverId: string; file?: UploadedBlob }): Promise<{ status: 'IN_REVIEW' }> {
     if (!params.file || !IMAGE_TYPES.includes(params.file.mimetype)) {
       throw new BadRequestException('Take a photo (JPG, PNG or WebP)');
     }
     const name = await this.files.save(params.file);
+    const replaced = await this.prisma.driver.findUnique({ where: { id: params.driverId }, select: { pendingPhotoFile: true } });
     await this.prisma.driver.update({ where: { id: params.driverId }, data: { pendingPhotoFile: name, photoRejectReason: null } });
+    await this.removeReplaced(replaced?.pendingPhotoFile);
     // By hand the photo is the identity's face: waiting for it is part of the identity status.
     await this.approval.syncManualIdentity(params.driverId);
     await this.approval.recompute(params.driverId);
@@ -431,17 +438,21 @@ export class DriversService {
    * Admin decision on a photo that waits for review. An approved photo is also the face the identity check by hand
    * matches to the licence and Aadhaar. The driver hears about a rejection, and about an approval
    * only when it lets them go online (an approved driver's first photo); a driver it completes hears "You're approved".
+   * The photo no longer used is deleted: the old one on approval, the new one on rejection.
    */
   async reviewPhoto(params: { driverId: string; isApproved: boolean; reason?: string }): Promise<Driver> {
     const driver = await this.prisma.driver.findUniqueOrThrow({ where: { id: params.driverId } });
     if (!driver.pendingPhotoFile) throw new BadRequestException('No photo is waiting for review');
     const reason = params.reason?.trim() || 'Please take a clear photo of your face';
-    await this.prisma.driver.update({
-      where: { id: driver.id },
+    // Only the photo read above: the driver may have sent another one meanwhile, which deletes this one's file.
+    const { count } = await this.prisma.driver.updateMany({
+      where: { id: driver.id, pendingPhotoFile: driver.pendingPhotoFile },
       data: params.isApproved
         ? { photoFile: driver.pendingPhotoFile, photoUpdatedAt: new Date(), pendingPhotoFile: null, photoRejectReason: null }
         : { pendingPhotoFile: null, photoRejectReason: reason },
     });
+    if (!count) throw new ConflictException('This photo has changed. Refresh and check the new one');
+    await this.removeReplaced(params.isApproved ? driver.photoFile : driver.pendingPhotoFile);
     await this.approval.syncManualIdentity(driver.id);
     const status = await this.approval.recompute(driver.id);
     const isFirstPhotoOfApproved = params.isApproved && !driver.photoFile && driver.status === DriverStatus.APPROVED && status === DriverStatus.APPROVED;
@@ -464,6 +475,16 @@ export class DriversService {
       (await this.prisma.trip.count({ where: { driverId, passengerId: viewer.userId } })) > 0;
     if (!canSee) throw new NotFoundException('No photo');
     return driver.photoFile;
+  }
+
+  /** Deletes a replaced photo or document from storage, unless a driver still uses the file (test drivers share one photo). */
+  private async removeReplaced(name: string | null | undefined): Promise<void> {
+    if (!name) return;
+    const [drivers, documents] = await Promise.all([
+      this.prisma.driver.count({ where: { OR: [{ photoFile: name }, { pendingPhotoFile: name }] } }),
+      this.prisma.kycDocument.count({ where: { fileUrl: name } }),
+    ]);
+    if (drivers + documents === 0) await this.files.remove([name]);
   }
 
   /** A busy flag left over from a trip that has ended (or isn't theirs) would hide the driver from every search. */

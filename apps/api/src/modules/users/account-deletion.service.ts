@@ -2,13 +2,13 @@ import { BadRequestException, ConflictException, Injectable, Logger, NotFoundExc
 
 import { DriverStateCache } from '../../core/driver-state/driver-state.cache.js';
 import { accessKey } from '../../core/auth/user-access.service.js';
+import { FileStorageService } from '../../core/storage/file-storage.service.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { RedisService } from '../../core/redis/redis.service.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { CancelCode, CancelFault, CancelledBy, DriverStatus, IdentityStatus, KycStatus, TripStatus } from '../../generated/prisma/enums.js';
 import { DriversService } from '../drivers/drivers.service.js';
 import { driverLastFixKey, riderLastPinKey, RIDERS_SEEN_KEY } from '../drivers/last-location.js';
-import { StoredFileRemover } from './stored-file-remover.js';
 
 /** A trip in one of these isn't finished: the account can't be deleted until it is. */
 const UNFINISHED: TripStatus[] = [TripStatus.SEARCHING, TripStatus.DRIVER_ASSIGNED, TripStatus.DRIVER_ARRIVED, TripStatus.IN_PROGRESS, TripStatus.PICKED_UP];
@@ -47,7 +47,7 @@ export class AccountDeletionService {
     private readonly redis: RedisService,
     private readonly drivers: DriversService,
     private readonly driverState: DriverStateCache,
-    private readonly fileRemover: StoredFileRemover,
+    private readonly fileStorage: FileStorageService,
   ) {}
 
   async delete(userId: string, by: DeletedBy): Promise<void> {
@@ -156,7 +156,7 @@ export class AccountDeletionService {
     // Where the apps last placed them (after going offline, so no late GPS fix writes it back).
     await this.redis.del(riderLastPinKey(userId), ...(driverId ? [driverLastFixKey(driverId)] : []));
     await this.redis.zrem(RIDERS_SEEN_KEY, userId);
-    const removed = await this.fileRemover.remove(files);
+    const removed = await this.fileStorage.remove(files);
     this.logger.log(`Account ${userId} deleted (${by.kind}); ${removed} stored files removed`);
   }
 }

@@ -540,6 +540,9 @@ in; HTTPS by nginx).
   (11 pm to 6 am); waiting at most ₹20. City › Fares edits each stretch, Settings › Pricing & surge the night fare.
   With this deploy, delete the Bike and Scooty city rates set on 27 Dec (City › Fares › Reset, every city), or they hide
   the new ones.
+- **Replaced driver photos and documents are deleted (API):** the old profile photo once the new one is approved, a rejected
+  or re-taken photo at once, and an old document when a new one is uploaded or the plate changes. Files replaced before
+  this deploy stay in storage.
 
 ### 27 Dec 2026 (fifth) · admin at `54ee622`, a map on every trip page
 

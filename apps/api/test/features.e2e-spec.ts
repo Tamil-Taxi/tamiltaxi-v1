@@ -320,6 +320,54 @@ describe('Tamil Taxi features (e2e)', () => {
     });
   });
 
+  describe('replaced driver files', () => {
+    const exists = (name: string | null) => app.get(FileStorageService).open(name ?? '').then(() => true, () => false);
+
+    it('deletes a profile photo once it is replaced, never one still in use', async () => {
+      const d = await approvedDriver();
+      await prisma.driver.update({ where: { id: d.driverId }, data: { photoFile: null } });
+      const admin = await adminAuth();
+      const send = async () => {
+        await http.post('/v1/drivers/me/photo').set(d.auth).attach('file', JPEG, { filename: 'p.jpg', contentType: 'image/jpeg' }).expect(200);
+        return (await prisma.driver.findUniqueOrThrow({ where: { id: d.driverId } })).pendingPhotoFile!;
+      };
+      const review = (isApproved: boolean) => http.post(`/v1/admin/drivers/${d.driverId}/photo`).set(admin).send({ isApproved }).expect(200);
+
+      const first = await send();
+      await review(true);
+      // Waiting for the admin: riders still see the first one. Sending another replaces only the waiting one.
+      const second = await send();
+      const third = await send();
+      expect([await exists(first), await exists(second), await exists(third)]).toEqual([true, false, true]);
+      await review(true);
+      expect([await exists(first), await exists(third)]).toEqual([false, true]);
+      // Rejected: the new one goes, the current one stays.
+      const fourth = await send();
+      await review(false);
+      expect([await exists(third), await exists(fourth)]).toEqual([true, false]);
+
+      // A photo another driver also has stays.
+      const other = await approvedDriver();
+      await prisma.driver.update({ where: { id: other.driverId }, data: { photoFile: third } });
+      await send();
+      await review(true);
+      expect(await exists(third)).toBe(true);
+    });
+
+    it('deletes a document when a new one is uploaded, and the RC when the plate changes', async () => {
+      const d = await approvedDriver();
+      const send = async () => {
+        await http.post('/v1/drivers/me/documents/VEHICLE_RC').set(d.auth).attach('file', JPEG, { filename: 'rc.jpg', contentType: 'image/jpeg' }).expect(201);
+        return (await prisma.kycDocument.findUniqueOrThrow({ where: { driverId_type: { driverId: d.driverId, type: 'VEHICLE_RC' } } })).fileUrl;
+      };
+      const first = await send();
+      const second = await send();
+      expect([await exists(first), await exists(second)]).toEqual([false, true]);
+      await http.patch('/v1/drivers/me').set(d.auth).send({ plate: randomPlate() }).expect(200);
+      expect(await exists(second)).toBe(false);
+    });
+  });
+
   describe('profile edits (PATCH /drivers/me)', () => {
     it('a new plate after approval sends the driver back to pending, offline, with the RC to upload again', async () => {
       const d = await approvedDriver();
