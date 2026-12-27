@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { dispatchHeadline, dispatchRows, formatClock, formatSeconds, offerOutcome, pickupLine, searchLine } from "@/lib/dispatch";
-import type { DispatchLog, DispatchOffer, DispatchSearch } from "@/lib/types";
+import { dispatchHeadline, dispatchRows, formatClock, formatSeconds, isWithDriver, offerOutcome, pickupLine, searchLine } from "@/lib/dispatch";
+import type { DispatchLog, DispatchOffer, DispatchSearch, TripStatus } from "@/lib/types";
 
 /** 9:41:[s] pm IST on 11 Dec 2026. */
 const at = (s: number): string => new Date(Date.UTC(2026, 11, 11, 16, 11, s)).toISOString();
@@ -89,5 +89,12 @@ describe("dispatch log wording", () => {
       offers: [offer({ id: "o2", offeredAt: at(10) }), offer({ id: "o1", offeredAt: at(2) })],
     });
     expect(rows.map((r) => (r.kind === "search" ? r.search.id : r.offer.id))).toEqual(["s1", "o1", "s2", "o2"]);
+  });
+});
+
+describe("isWithDriver", () => {
+  it("is true only while a driver is on the trip", () => {
+    expect(["DRIVER_ASSIGNED", "DRIVER_ARRIVED", "IN_PROGRESS", "PICKED_UP"].every((s) => isWithDriver(s as TripStatus))).toBe(true);
+    expect(["SCHEDULED", "SEARCHING", "NO_DRIVERS", "COMPLETED", "DELIVERED", "CANCELLED"].some((s) => isWithDriver(s as TripStatus))).toBe(false);
   });
 });

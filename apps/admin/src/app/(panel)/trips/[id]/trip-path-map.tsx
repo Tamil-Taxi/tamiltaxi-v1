@@ -1,23 +1,40 @@
 "use client";
 
 import { useMap } from "@vis.gl/react-google-maps";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 import { TtMap } from "@/components/map/google/tamiltaxi-map";
 import { decodePolyline } from "@/lib/polyline";
 
 type Point = { lat: number; lng: number };
 
-function PathLayer({ path, route, ends }: { path: Point[]; route: Point[]; ends: [number, number, number, number] }) {
+/** Closest zoom the automatic fit goes to (a rental's pickup and drop can be the same point). */
+const MAX_FIT_ZOOM = 16;
+
+function PathLayer({ path, route, ends, driver }: { path: Point[]; route: Point[]; ends: [number, number, number, number]; driver: Point | null }) {
   const map = useMap();
   const [pickupLat, pickupLng, dropLat, dropLng] = ends;
+  const latestDriver = useRef(driver);
+  useEffect(() => {
+    latestDriver.current = driver;
+  });
+  const hasDriver = driver !== null;
+  // Fits when the page opens and when a driver appears, never on a move: the page refreshes while the trip runs.
+  useEffect(() => {
+    if (!map) return;
+    const bounds = new google.maps.LatLngBounds();
+    [...path, ...route, { lat: pickupLat, lng: pickupLng }, { lat: dropLat, lng: dropLng }].forEach((p) => bounds.extend(p));
+    if (hasDriver && latestDriver.current) bounds.extend(latestDriver.current);
+    map.fitBounds(bounds, 32);
+    const idle = google.maps.event.addListenerOnce(map, "idle", () => {
+      if ((map.getZoom() ?? 0) > MAX_FIT_ZOOM) map.setZoom(MAX_FIT_ZOOM);
+    });
+    return () => idle.remove();
+  }, [map, path, route, pickupLat, pickupLng, dropLat, dropLng, hasDriver]);
   useEffect(() => {
     if (!map) return;
     const pickup = { lat: pickupLat, lng: pickupLng };
     const drop = { lat: dropLat, lng: dropLng };
-    const bounds = new google.maps.LatLngBounds();
-    [...path, ...route, pickup, drop].forEach((p) => bounds.extend(p));
-    map.fitBounds(bounds, 32);
     // The quoted route: dashed navy, under the recorded path.
     const quoted = new google.maps.Polyline({
       map,
@@ -51,13 +68,50 @@ function PathLayer({ path, route, ends }: { path: Point[]; route: Point[]; ends:
   return null;
 }
 
-/** The recorded ride path (orange) over the quoted route (dashed navy), with the pickup (green) and drop (navy). */
-export function TripPathMap({ polyline, route, pickup, drop }: { polyline: string | null; route?: string | null; pickup: Point; drop: Point }) {
+/** Where the driver is now: a coral dot with a halo. */
+function DriverPin({ lat, lng }: Point) {
+  const map = useMap();
+  useEffect(() => {
+    if (!map) return;
+    const pin = new google.maps.Data({ map });
+    pin.setStyle((f) => ({
+      clickable: false,
+      zIndex: f.getProperty("halo") === true ? 3 : 4,
+      icon:
+        f.getProperty("halo") === true
+          ? { path: google.maps.SymbolPath.CIRCLE, scale: 16, fillColor: "#F4511E", fillOpacity: 0.18, strokeWeight: 0 }
+          : { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: "#D84315", fillOpacity: 1, strokeColor: "#FFFFFF", strokeWeight: 2.5 },
+    }));
+    pin.add({ geometry: { lat, lng }, properties: { halo: true } });
+    pin.add({ geometry: { lat, lng }, properties: {} });
+    return () => pin.setMap(null);
+  }, [map, lat, lng]);
+  return null;
+}
+
+/**
+ * The recorded ride path (orange) over the quoted route (dashed navy), with the pickup (green), the drop (navy) and, on
+ * a running trip, the driver (coral).
+ */
+export function TripPathMap({
+  polyline,
+  route,
+  pickup,
+  drop,
+  driver = null,
+}: {
+  polyline: string | null;
+  route?: string | null;
+  pickup: Point;
+  drop: Point;
+  driver?: Point | null;
+}) {
   const path = useMemo(() => (polyline ? decodePolyline(polyline) : []), [polyline]);
   const quoted = useMemo(() => (route ? decodePolyline(route) : []), [route]);
   return (
-    <TtMap center={pickup} zoom={13} className="h-72">
-      <PathLayer path={path} route={quoted} ends={[pickup.lat, pickup.lng, drop.lat, drop.lng]} />
+    <TtMap center={pickup} zoom={13} className="h-72" options={{ gestureHandling: "cooperative" }}>
+      <PathLayer path={path} route={quoted} ends={[pickup.lat, pickup.lng, drop.lat, drop.lng]} driver={driver} />
+      {driver && <DriverPin lat={driver.lat} lng={driver.lng} />}
     </TtMap>
   );
 }

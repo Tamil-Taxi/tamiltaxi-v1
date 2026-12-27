@@ -12,7 +12,7 @@ import { can } from "@/lib/access";
 import { getAccess } from "@/lib/access-server";
 import { adminApi } from "@/lib/api";
 import { cancelSummary, faultSummary, type CancelFault } from "@/lib/cancel";
-import { SEARCHING_REFRESH_MS } from "@/lib/dispatch";
+import { isWithDriver, SEARCHING_REFRESH_MS } from "@/lib/dispatch";
 import { formatKm } from "@/lib/polyline";
 import { isSosActive, safetyEventLine, sosMapUrl, sosSourceLabel } from "@/lib/safety";
 import { displayName, formatDateTime, formatInr, formatPhone, humanize, shortId, vehicleLabel } from "@/lib/format";
@@ -78,10 +78,15 @@ export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
   const isSearching = t.status === "SEARCHING";
   const access = await getAccess();
   const showNearby = (isSearching || t.status === "SCHEDULED") && can(access, "drivers.view");
-  const [dispatchLog, nearby] = await Promise.all([
+  const isRunning = isWithDriver(t.status);
+  const [dispatchLog, nearby, live] = await Promise.all([
     adminApi.tripDispatch(t.id).catch(() => null),
     showNearby ? adminApi.tripNearbyDrivers(t.id).catch(() => null) : null,
+    isRunning ? adminApi.live().catch(() => null) : null,
   ]);
+  const driverNow = live?.drivers.find((d) => d.driverId === t.driver?.id);
+  // A finished trip has its map in the GPS path card.
+  const isFinished = !!t.endedAt && !isCancelled;
 
   return (
     <>
@@ -117,7 +122,7 @@ export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
         </Link>
       )}
 
-      {isSearching && <AutoRefresh ms={SEARCHING_REFRESH_MS} />}
+      {(isSearching || isRunning) && <AutoRefresh ms={SEARCHING_REFRESH_MS} />}
 
       <div className="grid gap-4 lg:grid-cols-3">
         {showNearby && <NearbyDriversCard tripId={t.id} drivers={nearby} isScheduled={!isSearching} canManage={can(access, "trips.manage")} />}
@@ -155,6 +160,21 @@ export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
                 </div>
               </div>
             </div>
+            {!isFinished && (
+              <div className="space-y-2">
+                <TripPathMap
+                  polyline={null}
+                  route={t.routePolyline}
+                  pickup={{ lat: t.pickupLat, lng: t.pickupLng }}
+                  drop={{ lat: t.dropLat, lng: t.dropLng }}
+                  driver={driverNow ? { lat: driverNow.lat, lng: driverNow.lng } : null}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Pickup green, drop navy{t.routePolyline ? ", quoted route dashed" : ""}
+                  {driverNow ? ", driver orange (updates every 10 s)" : isRunning ? ". The driver's location isn't available right now" : ""}.
+                </p>
+              </div>
+            )}
             <Separator />
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               <Field label="Passenger">
@@ -369,7 +389,7 @@ export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
 
         <DispatchLogCard log={dispatchLog} status={t.status} className="lg:col-span-2" />
 
-        {t.endedAt && !isCancelled && (
+        {isFinished && (
           <Card className="lg:col-span-3">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 font-semibold">

@@ -1122,7 +1122,9 @@ need more) off is a deviation: a `SafetyEvent` DEVIATION `{lat, lng, offM, night
 changed route. Is everything OK?" (same sheet, `kind: DEVIATION`), at most once per 10 min
 (`trip:safety:devpush:<id>`). A night ride start records NIGHT_CHECK `{check: NIGHT_START}` and pushes "Share your
 trip with a friend?" (the app opens the share sheet) unless the passenger has Auto-share on (the app already offers
-it). Admin trip page: the GPS path map draws the quoted route dashed under the recorded path.
+it). Admin trip page: the GPS path map draws the quoted route dashed under the recorded path. Until a trip finishes, its
+Route card has the same map (27 Dec 2026): pickup, drop, quoted route and, from `GET /admin/live`, the driver's position,
+refreshed every 10 s.
 
 **Post-ride check (28 Sep 2026, like Namma Yatri's PostRideSafetyNotification).** When a ride that started or ended
 in the night window is completed, the durable job `safety.arrival-check` (JobsService, keyed by the trip) runs

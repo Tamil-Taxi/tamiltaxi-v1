@@ -3,7 +3,7 @@
 import { TIME_ZONE } from "./format";
 import type { DispatchLog, DispatchOffer, DispatchSearch, NearbyDriverState, TripStatus } from "./types";
 
-/** How often a searching trip's page refreshes (no admin realtime channel). */
+/** How often a searching or running trip's page refreshes (no admin realtime channel). */
 export const SEARCHING_REFRESH_MS = 10_000;
 
 export type DispatchTone = "success" | "warning" | "error" | "brand" | "neutral" | "muted";
@@ -26,8 +26,15 @@ export function formatClock(value: string | Date): string {
 
 const count = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
+const WITH_DRIVER: readonly TripStatus[] = ["DRIVER_ASSIGNED", "DRIVER_ARRIVED", "IN_PROGRESS", "PICKED_UP"];
+
+/** A driver is on the trip now, so its page shows where they are. */
+export function isWithDriver(status: TripStatus): boolean {
+  return WITH_DRIVER.includes(status);
+}
+
 /** Statuses of a trip a driver has taken. */
-const HAS_DRIVER: readonly TripStatus[] = ["DRIVER_ASSIGNED", "DRIVER_ARRIVED", "IN_PROGRESS", "PICKED_UP", "COMPLETED", "DELIVERED"];
+const HAS_DRIVER: readonly TripStatus[] = [...WITH_DRIVER, "COMPLETED", "DELIVERED"];
 
 /**
  * The card's headline: "Driver found in 24 s", "Searching: 3 searches, 1 offer so far", "No driver: 12 searches,
