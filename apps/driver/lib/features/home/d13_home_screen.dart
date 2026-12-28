@@ -86,6 +86,9 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
   /// Asks for location again whenever the driver comes back to the app (not after the dialog itself closes).
   AppLifecycleListener? _lifecycle;
 
+  /// Waiting for an admin: asks again every 30 s while the app is open.
+  Timer? _approvalPoll;
+
   @override
   void initState() {
     super.initState();
@@ -96,6 +99,11 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
       });
     }
     if (_api) {
+      _approvalPoll = Timer.periodic(const Duration(seconds: 30), (_) {
+        final state = WidgetsBinding.instance.lifecycleState;
+        if (!mounted || (state != null && state != AppLifecycleState.resumed)) return;
+        refreshApprovalIfWaiting(ProviderScope.containerOf(context, listen: false));
+      });
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         final session = ref.read(driverSessionProvider.notifier);
@@ -125,6 +133,7 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
   @override
   void dispose() {
     _lifecycle?.dispose();
+    _approvalPoll?.cancel();
     _labelCamera.dispose();
     super.dispose();
   }

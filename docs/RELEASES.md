@@ -233,7 +233,9 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ### Next release: 0.1.9 (code 11)
 
-Nothing yet.
+- **Fix · Stuck on "under review" after approval:** Home kept the old status until Android closed the app completely, even after
+  Check status said "You're approved!". Now the app asks again when the driver comes back to it, every 30 s while Home is
+  open and they wait, on a review notification, and after logging in again.
 
 ### 0.1.8 (code 10) · 28 Dec 2026
 

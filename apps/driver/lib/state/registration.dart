@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
@@ -43,6 +45,26 @@ final driverApprovalProvider = FutureProvider<DriverApproval>((ref) async {
     };
   }
 });
+
+/// Asks the API again where the application stands: the approval, the documents, the identity check and the photo.
+/// Nothing may depend on the socket or a push alone: either can be missed, and the app can live on for days.
+Future<void> refreshApproval(ProviderContainer container) async {
+  container
+    ..invalidate(driverProfileProvider)
+    ..invalidate(driverApprovalProvider);
+  await Future.wait([
+    container.read(driverApprovalProvider.future),
+    container.read(identityProvider.notifier).refresh(),
+    // Offline: the last documents stay.
+    container.read(kycProvider.notifier).reload().catchError((Object _) {}),
+  ]);
+}
+
+/// [refreshApproval] while the driver waits for an admin; nothing once approved.
+void refreshApprovalIfWaiting(ProviderContainer container) {
+  if (!container.read(isLiveApiProvider) || !container.read(driverRepositoryProvider).isLoggedIn) return;
+  if (container.read(driverApprovalProvider).value?.awaitingApproval ?? false) unawaited(refreshApproval(container));
+}
 
 /// How far the driver's registration is (D-07's "3 of 6 done"; Home's verify banner says how many are left): the
 /// details, the identity documents (licence, Aadhaar) when the check is asked, the profile photo, the RC and insurance.

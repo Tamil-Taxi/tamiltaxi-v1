@@ -6,6 +6,7 @@ import '../features/account/account_providers.dart';
 import 'booking_prefs.dart';
 import 'driver_session.dart';
 import 'meter.dart';
+import 'registration.dart';
 
 /// The signed-in driver's profile (Karthik by default; the API driver with the live API).
 class DriverProfileController extends AsyncNotifier<DriverProfile> {
@@ -101,6 +102,7 @@ void resetDriverData(WidgetRef ref) {
     ..invalidate(driverEmergencyContactProvider)
     ..invalidate(earningsProvider)
     ..invalidate(identityProvider)
+    ..invalidate(driverApprovalProvider)
     ..invalidate(bookingPrefsProvider)
     ..invalidate(cancelRateProvider);
 }

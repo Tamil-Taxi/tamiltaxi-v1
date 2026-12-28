@@ -1001,6 +1001,7 @@ class DriverSessionController extends Notifier<DriverSessionState> {
       final wasWaiting = ref.read(driverApprovalProvider).value?.awaitingApproval ?? false;
       ref.invalidate(driverProfileProvider);
       ref.invalidate(kycProvider);
+      ref.invalidate(identityProvider);
       ref.invalidate(driverApprovalProvider);
       final status = data['status'];
       if (status is String) {
