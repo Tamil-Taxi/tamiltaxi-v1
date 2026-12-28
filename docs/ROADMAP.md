@@ -328,6 +328,19 @@ What goes in it is listed under **Tamil Taxi Driver › 0.1.8** in [RELEASES.md]
 
 > The Tamil Taxi Driver upload after 0.1.8
 
+### Ship Tamil Taxi Driver 0.1.9 to Google Play
+
+Labels: driver, release
+
+What goes in it is listed under **Tamil Taxi Driver › 0.1.9** in [RELEASES.md](RELEASES.md). The owner names the date.
+
+- [x] Fix: Home stuck on "under review" after an admin approved the driver (`d17d160`, 28 Dec 2026)
+- [ ] On a phone: approve a waiting driver with Home open, and with the app in the background; Go online unlocks within
+  30 s, without closing the app
+- [ ] Raise `version:` in `apps/driver/pubspec.yaml` to `0.1.9+11` (and `kDriverAppVersion`)
+- [ ] Build the bundle (upload key) and upload it to Production (India) with the release notes in RELEASES.md
+- [ ] Once live: Latest version `0.1.9` in admin Settings › Apps
+
 ### Flutter 3.50.4: crash on return to the app
 
 Labels: driver, rider, plan
