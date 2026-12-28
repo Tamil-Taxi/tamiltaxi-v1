@@ -1,7 +1,7 @@
 name: tamiltaxi_driver
 description: Tamil Taxi Driver — keep 100% of every fare.
 publish_to: none
-version: 0.1.7+9
+version: 0.1.8+10
 
 environment:
   sdk: ^3.9.0
