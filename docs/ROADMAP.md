@@ -320,7 +320,7 @@ What goes in it is listed under **Tamil Taxi Driver › 0.1.8** in [RELEASES.md]
 - [x] Build the bundle (upload key), 28 Dec 2026
 - [x] Upload it to Production (India) with the release notes in RELEASES.md (sent for review 28 Dec 2026)
 - [ ] Once approved: Publish in Play Console › Publishing overview (managed publishing is on)
-- [ ] Once live: Latest version `0.1.8` in admin Settings › Apps
+- [ ] Once live: Latest version `0.1.8` in admin Settings › Apps; minimum stays `0.1.7` (not a required update)
 
 ---
 
