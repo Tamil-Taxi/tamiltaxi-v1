@@ -310,6 +310,23 @@ the cab the rider booked. The driver sees which cab was booked and takes it or n
 
 > The Tamil Taxi Driver upload after 0.1.7
 
+### Ship Tamil Taxi Driver 0.1.8 to Google Play
+
+Labels: driver, release
+
+What goes in it is listed under **Tamil Taxi Driver › 0.1.8** in [RELEASES.md](RELEASES.md): the photo upload fix.
+
+- [x] Raise `version:` in `apps/driver/pubspec.yaml` to `0.1.8+10` (and `kDriverAppVersion`)
+- [x] Build the bundle (upload key), 28 Dec 2026
+- [ ] Upload it to Production (India) with the release notes in RELEASES.md
+- [ ] Once live: Latest version `0.1.8` in admin Settings › Apps
+
+---
+
+## Driver 0.1.9
+
+> The Tamil Taxi Driver upload after 0.1.8
+
 ### Flutter 3.50.4: crash on return to the app
 
 Labels: driver, rider, plan
@@ -318,7 +335,7 @@ Google Play shows one crash in driver 0.1.6 (Android 15, 1 driver, 23 Dec 2026):
 (`BlitCopyBufferToTextureCommandGLES::Encode` under `AndroidSurfaceGLImpeller::CreateSnapshotSurface`). It is
 [flutter/197137](https://github.com/flutter/flutter/issues/197137): Impeller on OpenGL ES can crash when an image is drawn
 while the app goes to or comes back from the background. Fixed in Flutter 3.50.3; both apps are built with 3.47.4 and
-use OpenGL ES, so driver 0.1.7 and rider 0.1.6 can still hit it.
+use OpenGL ES, so driver 0.1.8 and rider 0.1.6 can still hit it.
 
 - [ ] Upgrade Flutter from 3.47.4 to 3.50.4 (all four apps and the packages): analyze, tests, maps, the bubble and the
   request card on a phone
