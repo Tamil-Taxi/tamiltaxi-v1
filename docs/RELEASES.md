@@ -234,6 +234,8 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 ### Next release: 0.1.8 (code 10)
 
 - **Privacy policy:** says approved drivers get a welcome message on WhatsApp.
+- **Fix · Profile photo and document uploads:** phones low on memory close the app while the camera is open, so it started again
+  at Home and the photo was lost; now it opens the same page again with the photo taken, ready to send.
 - **Bike and Scooty rates by distance:** the Rate card and the Meter show and charge ₹11, ₹7, ₹8 and ₹10 a km by distance, with the
   night fare (11 pm to 6 am).
 

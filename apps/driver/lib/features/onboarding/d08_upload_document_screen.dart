@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -7,7 +8,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
 
+import '../../common/photo_picker.dart';
 import '../../common/showcase.dart';
+import '../../router/routes.dart';
 import '../../state/driver_account.dart';
 import '../../state/live_helpers.dart';
 import 'widgets/signup_widgets.dart';
@@ -64,21 +67,33 @@ class _D08UploadDocumentScreenState extends ConsumerState<D08UploadDocumentScree
         _ => Symbols.badge_rounded,
       };
 
+  String get _route => Routes.uploadDocument(widget.type.name);
+
+  @override
+  void initState() {
+    super.initState();
+    // Android closed the app behind the camera: carry on with the photo taken.
+    if (_live) unawaited(takeLostPhoto(_route).then(_show));
+  }
+
+  Future<void> _show(XFile? file) async {
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    final ext = file.name.contains('.') ? file.name.split('.').last.toLowerCase() : '';
+    final safeExt = const {'jpg', 'jpeg', 'png', 'webp'}.contains(ext) ? ext : 'jpg';
+    if (!mounted) return;
+    setState(() {
+      _bytes = bytes;
+      _filename = '${widget.type.name}.$safeExt';
+      _captured = true;
+    });
+  }
+
   /// Live API: camera or gallery, compressed on the phone (JPEG, longest side 1600 px, quality 80: a few
   /// hundred KB) so the upload is quick on mobile data.
   Future<void> _pick(ImageSource source) async {
     try {
-      final file = await ImagePicker().pickImage(source: source, maxWidth: 1600, maxHeight: 1600, imageQuality: 80);
-      if (file == null || !mounted) return;
-      final bytes = await file.readAsBytes();
-      final ext = file.name.contains('.') ? file.name.split('.').last.toLowerCase() : '';
-      final safeExt = const {'jpg', 'jpeg', 'png', 'webp'}.contains(ext) ? ext : 'jpg';
-      if (!mounted) return;
-      setState(() {
-        _bytes = bytes;
-        _filename = '${widget.type.name}.$safeExt';
-        _captured = true;
-      });
+      await _show(await pickPhotoFor(_route, source: source, maxSize: 1600, quality: 80));
     } on PlatformException catch (e) {
       if (!mounted) return;
       showTtSnack(

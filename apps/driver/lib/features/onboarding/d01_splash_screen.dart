@@ -8,8 +8,10 @@ import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
 
 import '../../common/driver_logo.dart';
+import '../../common/photo_picker.dart';
 import '../../common/start_route.dart';
 import '../../router/routes.dart';
+import '../../state/registration.dart';
 
 /// D-01 Splash: white background and the Tamil Taxi Driver logo (same picture, size and place as the native splash).
 /// After 1.5 s: signed in → Home, otherwise → D-02 Welcome. With the live API a signed-in driver goes
@@ -51,9 +53,24 @@ class _D01SplashScreenState extends ConsumerState<D01SplashScreen> {
       } catch (_) {
         route = Routes.home;
       }
+      if (route != Routes.welcome && await _reopenPhotoPage()) return;
       if (route != Routes.welcome && mounted) route = await permissionsFirst(ref, route);
     }
     if (mounted) context.go(route);
+  }
+
+  /// Android closed the app while the camera was open for a sign-up photo: back to that page (its photo is
+  /// waiting there), over the documents while signing up.
+  Future<bool> _reopenPhotoPage() async {
+    final page = await pendingPhotoRoute();
+    if (page == null || !mounted) return false;
+    final approval = await ref.read(driverApprovalProvider.future);
+    if (!mounted) return true;
+    final router = GoRouter.of(context);
+    router.go(Routes.home);
+    if (approval.awaitingApproval) unawaited(router.push(Routes.documents));
+    unawaited(router.push(page));
+    return true;
   }
 
   @override

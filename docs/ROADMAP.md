@@ -408,6 +408,9 @@ and one check per install, and a sign-in lasts a year), but these limits could t
 Issue: #6 · Labels: launch, rider, driver
 
 - [ ] Camera: KYC document photos, delivery and ticket photos
+- [ ] Profile and document photos after Android closes the app behind the camera (driver 0.1.8): test with Developer
+  options › "Don't keep activities", and by closing the app's process while the camera is open
+- [ ] The same recovery for delivery photos and help ticket photos (both apps): they are still lost if the app is closed
 - [ ] Push notifications on both apps (open, in the background, closed)
 - [ ] Photo uploads reach storage and open in the admin
 

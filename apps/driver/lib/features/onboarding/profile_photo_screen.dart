@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
 
+import '../../common/photo_picker.dart';
+import '../../router/routes.dart';
 import '../../state/driver_account.dart';
 import '../../state/live_helpers.dart';
 import 'widgets/signup_widgets.dart';
@@ -27,23 +30,33 @@ class _ProfilePhotoScreenState extends ConsumerState<ProfilePhotoScreen> {
   bool _saving = false;
   String? _error;
 
+  @override
+  void initState() {
+    super.initState();
+    // Android closed the app behind the camera: carry on with the photo taken.
+    unawaited(takeLostPhoto(Routes.profilePhoto).then(_show));
+  }
+
+  Future<void> _show(XFile? file) async {
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    if (!mounted) return;
+    setState(() {
+      _bytes = bytes;
+      _name = file.name.isEmpty ? 'photo.jpg' : file.name;
+      _error = null;
+    });
+  }
+
   Future<void> _take() async {
     try {
-      final file = await ImagePicker().pickImage(
+      await _show(await pickPhotoFor(
+        Routes.profilePhoto,
         source: ImageSource.camera,
-        preferredCameraDevice: CameraDevice.front,
-        maxWidth: 1080,
-        maxHeight: 1080,
-        imageQuality: 85,
-      );
-      if (file == null) return;
-      final bytes = await file.readAsBytes();
-      if (!mounted) return;
-      setState(() {
-        _bytes = bytes;
-        _name = file.name.isEmpty ? 'photo.jpg' : file.name;
-        _error = null;
-      });
+        camera: CameraDevice.front,
+        maxSize: 1080,
+        quality: 85,
+      ));
     } catch (_) {
       if (mounted) showTtSnack(context, 'Allow camera access to take your photo');
     }
