@@ -239,7 +239,7 @@ Nothing yet.
 
 Release: `driver-v0.1.8+10` at `56c523a`
 
-- **Track:** Production (India). **Status:** bundle built 28 Dec 2026, not uploaded yet
+- **Track:** Production (India). **Status:** sent for review 28 Dec 2026, full rollout, managed publishing on
   (`dist/tamiltaxi-driver-0.1.8-10.aab`, upload key, 65.7 MB). No new permissions or plugins.
 - **Built from** `56c523a` (`kDriverAppVersion` 0.1.8). All driver app tests pass. Not checked on a phone: a photo taken when
   Android closes the app behind the camera. It works with the API on staging now (`3169c3c`): it shows the flat Bike and Scooty rate until the rates by
