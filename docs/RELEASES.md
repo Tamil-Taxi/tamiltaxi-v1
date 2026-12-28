@@ -242,8 +242,7 @@ Release: `driver-v0.1.8+10` at `56c523a`
 - **Track:** Production (India). **Status:** bundle built 28 Dec 2026, not uploaded yet
   (`dist/tamiltaxi-driver-0.1.8-10.aab`, upload key, 65.7 MB). No new permissions or plugins.
 - **Built from** `56c523a` (`kDriverAppVersion` 0.1.8). All driver app tests pass. Not checked on a phone: a photo taken when
-  Android closes the app behind the camera.
-- **Server:** works with the API on staging now (`3169c3c`): it shows the flat Bike and Scooty rate until the rates by
+  Android closes the app behind the camera. It works with the API on staging now (`3169c3c`): it shows the flat Bike and Scooty rate until the rates by
   distance are deployed (Staging › Next deploy), then those, with no app update.
 - **Release notes:** "Profile photo and document uploads are fixed: if your phone closes the app while the camera is open, you
   come back to the same page with your photo ready to send. The Rate card and Meter are also ready for Bike and Scooty
