@@ -553,13 +553,16 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `3169c3c` (API) and `54ee622` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
-in; HTTPS by nginx).
+Staging runs `972761c` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs in; HTTPS by
+nginx).
+
+### 28 Dec 2026 · API and admin at `972761c`, Bike and Scooty fares by distance, who got this ride by batch
+
+Release: `staging-2026-12-28` at `972761c`
 
 - **Bike and Scooty fares by distance (API, admin):** ₹1 + ₹11 a km to 2 km, ₹7 to 7 km, ₹8 to 15 km, then ₹10; 1.4× at night
   (11 pm to 6 am); waiting at most ₹20. City › Fares edits each stretch, Settings › Pricing & surge the night fare.
-  With this deploy, delete the Bike and Scooty city rates set on 27 Dec (City › Fares › Reset, every city), or they hide
-  the new ones.
+  The Bike and Scooty city rates set on 27 Dec were deleted in all 5 cities, so every city charges these.
 - **Replaced driver photos and documents are deleted (API):** the old profile photo once the new one is approved, a rejected
   or re-taken photo at once, and an old document when a new one is uploaded or the plate changes. Files replaced before
   this deploy stay in storage.
