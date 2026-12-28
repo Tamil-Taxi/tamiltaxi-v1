@@ -64,6 +64,9 @@ import type {
   DriverListItem,
   DriverEarnings,
   DriverOfferStats,
+  DriverRequests,
+  RequestPeriod,
+  RequestShow,
   EarningsPeriod,
   DriverStatus,
   KycDocType,
@@ -289,6 +292,8 @@ export const adminApi = {
   driver: (id: string) => orNotFound(apiFetch<DriverDetail>(`/admin/drivers/${encodeURIComponent(id)}`)),
   vehicles: (q: ListQuery = {}) => apiFetch<VehiclesPage>("/admin/vehicles", { query: listQuery(q) }),
   driverOfferStats: (id: string) => apiFetch<DriverOfferStats>(`/admin/drivers/${encodeURIComponent(id)}/offer-stats`),
+  driverRequests: (id: string, query: { period: RequestPeriod; show: RequestShow; page: number }) =>
+    apiFetch<DriverRequests>(`/admin/drivers/${encodeURIComponent(id)}/requests`, { query }),
   driverEarnings: (id: string, period: EarningsPeriod) =>
     apiFetch<DriverEarnings>(`/admin/drivers/${encodeURIComponent(id)}/earnings`, { query: { period } }),
   liftDriverBlock: (id: string) => apiFetch<DriverBlock>(`/admin/drivers/${encodeURIComponent(id)}/lift-block`, { method: "POST" }),

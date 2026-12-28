@@ -11,6 +11,7 @@ import { SettingsService } from '../settings/settings.service.js';
 import { DispatchService } from '../trips/dispatch.service.js';
 import { handOfferCheck, type NearbyDriverState } from '../trips/hand-offer.js';
 import { dispatchLogView, type DispatchLogView } from './dispatch-log-view.js';
+import { type DriverRequestsPage, REQUEST_SHOWS, type RequestPeriod, requestSelect, type RequestShow, requestsSince, requestsWhere, requestView } from './driver-requests.js';
 
 /** Most drivers the "Drivers near the pickup" list shows. */
 const NEARBY_MAX = 20;
@@ -47,6 +48,24 @@ export class AdminDispatchService {
     private readonly dispatch: DispatchService,
     private readonly tripDrivers: TripDriversService,
   ) {}
+
+  /** The driver page's "Ride requests": what the driver was sent in [period], newest first, with a count per result. */
+  async driverRequests(driverId: string, q: { period?: RequestPeriod; show?: RequestShow; page?: number; pageSize?: number }): Promise<DriverRequestsPage> {
+    const { period = 'month', show = 'all', page = 1, pageSize = 20 } = q;
+    const since = requestsSince(period, new Date());
+    const [rows, counts] = await Promise.all([
+      this.prisma.tripOffer.findMany({
+        where: requestsWhere(driverId, show, since),
+        orderBy: [{ offeredAt: 'desc' }, { id: 'desc' }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        select: requestSelect(driverId),
+      }),
+      Promise.all(REQUEST_SHOWS.map((s) => this.prisma.tripOffer.count({ where: requestsWhere(driverId, s, since) }))),
+    ]);
+    const byShow = Object.fromEntries(REQUEST_SHOWS.map((s, i) => [s, counts[i]])) as Record<RequestShow, number>;
+    return { items: rows.map((r) => requestView(driverId, r)), total: byShow[show], page, pageSize, counts: byShow };
+  }
 
   async log(tripId: string): Promise<DispatchLogView> {
     const trip = await this.prisma.trip.findUnique({ where: { id: tripId }, select: { searchFrom: true, status: true } });

@@ -2,6 +2,7 @@ import { HandIcon, MapPinnedIcon, PhoneIcon, RadarIcon } from "lucide-react";
 import Link from "next/link";
 
 import { PlateBadge } from "@/components/common/status";
+import { TonePill } from "@/components/common/tone-pill";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -21,30 +22,12 @@ import {
   tallyLine,
   type BatchOffer,
   type DispatchBatch,
-  type DispatchTone,
 } from "@/lib/dispatch";
 import { formatAgo, formatPhone, vehicleLabel } from "@/lib/format";
 import type { DispatchLog, NearbyDriver, TripStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import { OfferRideButton } from "./offer-ride-button";
-
-const TONE: Record<DispatchTone, string> = {
-  success: "bg-success-tint text-success-text",
-  warning: "bg-warning-tint text-warning-text",
-  error: "bg-error-tint text-error",
-  brand: "bg-coral-50 text-coral-700",
-  neutral: "bg-info-tint text-navy-700",
-  muted: "bg-muted text-muted-foreground",
-};
-
-function Pill({ tone, title, children }: { tone: DispatchTone; title?: string; children: React.ReactNode }) {
-  return (
-    <span title={title} className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap", TONE[tone])}>
-      {children}
-    </span>
-  );
-}
 
 /** "Who got this ride": the search batches in time order, each with what it found and how its offers ended. [log] null: it didn't load. */
 export function DispatchLogCard({ log, status, className }: { log: DispatchLog | null; status: TripStatus; className?: string }) {
@@ -59,7 +42,7 @@ export function DispatchLogCard({ log, status, className }: { log: DispatchLog |
         <CardDescription>Each search for a driver and who it asked, oldest first. The radius is a straight line; km to the pickup are by road.</CardDescription>
         {headline && (
           <CardAction>
-            <Pill tone={headline.tone}>{headline.text}</Pill>
+            <TonePill tone={headline.tone}>{headline.text}</TonePill>
           </CardAction>
         )}
       </CardHeader>
@@ -158,7 +141,7 @@ function OfferRow({ item: { offer: o, attempt, takenBy } }: { item: BatchOffer }
           </span>
         )}
       </div>
-      <Pill tone={outcome.tone}>{outcome.label}</Pill>
+      <TonePill tone={outcome.tone}>{outcome.label}</TonePill>
     </li>
   );
 }
@@ -231,9 +214,9 @@ export function NearbyDriversCard({
                   </TableCell>
                   <TableCell className="text-right whitespace-nowrap tabular-nums">{d.distanceKm.toFixed(1)} km</TableCell>
                   <TableCell className="max-w-64 whitespace-normal">
-                    <Pill tone={state.tone} title={d.reason ?? undefined}>
+                    <TonePill tone={state.tone} title={d.reason ?? undefined}>
                       {state.label}
-                    </Pill>
+                    </TonePill>
                     {note && <span className="mt-1 block text-xs text-muted-foreground">{note}</span>}
                   </TableCell>
                   <TableCell className="pr-4">

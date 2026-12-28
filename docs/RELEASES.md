@@ -556,6 +556,10 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 Staging runs `972761c` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs in; HTTPS by
 nginx).
 
+- **Ride requests on the driver page (API, admin):** Drivers › a driver › Trips counts the requests they were sent, accepted,
+  completed, cancelled, declined, ignored, closed, passed on and skipped, for today, 7 days, 30 days or all time (kept since
+  11 Dec); each figure filters the list under it.
+
 ### 28 Dec 2026 · API and admin at `972761c`, Bike and Scooty fares by distance, who got this ride by batch
 
 Release: `staging-2026-12-28` at `972761c`
