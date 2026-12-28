@@ -4,7 +4,7 @@ import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { RedisService } from '../../core/redis/redis.service.js';
 import { TripOfferOutcome } from '../../generated/prisma/enums.js';
 
-/** The trip's last search-round row and what it found (`<row id>|<radius>|<in range>|<eligible>`), to fold repeats. */
+/** The trip's last search-round row and what it found (`<row id>|<radius>|<in range>|<eligible>|<left out, by reason>`), to fold repeats. */
 export const searchLogKey = (tripId: string): string => `dispatch:${tripId}:searchlog`;
 /** A skip of [driverId] for [outcome] is logged once per trip (re-searches run every few seconds). */
 const skipLogKey = (tripId: string, driverId: string, outcome: TripOfferOutcome): string => `dispatch:${tripId}:skiplog:${driverId}:${outcome}`;
@@ -12,6 +12,16 @@ const skipLogKey = (tripId: string, driverId: string, outcome: TripOfferOutcome)
 const KEEP_S = 900;
 
 type Answer = typeof TripOfferOutcome.DECLINED | typeof TripOfferOutcome.TIMED_OUT | typeof TripOfferOutcome.RELEASED;
+/** What a search round found; [saidNo] to [prefsMismatch] are why drivers in range were left out, each counted once. */
+export interface SearchRound {
+  readonly radiusKm: number;
+  readonly inRange: number;
+  readonly eligible: number;
+  readonly saidNo: number;
+  readonly paused: number;
+  readonly ownAccount: number;
+  readonly prefsMismatch: number;
+}
 type Skip = typeof TripOfferOutcome.SKIPPED_BUSY | typeof TripOfferOutcome.SKIPPED_FULL;
 
 /**
@@ -29,9 +39,9 @@ export class DispatchLogService {
   ) {}
 
   /** A search round found [inRange] drivers within [radiusKm], [eligible] of them left to rank; a repeat of the last round folds into it. */
-  async searched(tripId: string, round: { radiusKm: number; inRange: number; eligible: number }): Promise<void> {
+  async searched(tripId: string, round: SearchRound): Promise<void> {
     await this.safely(`search of ${tripId}`, async () => {
-      const found = `${round.radiusKm}|${round.inRange}|${round.eligible}`;
+      const found = [round.radiusKm, round.inRange, round.eligible, round.saidNo, round.paused, round.ownAccount, round.prefsMismatch].join('|');
       const last = await this.redis.get(searchLogKey(tripId));
       const cut = last?.indexOf('|') ?? -1;
       if (last && cut > 0 && last.slice(cut + 1) === found) {

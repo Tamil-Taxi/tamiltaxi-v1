@@ -550,6 +550,11 @@ export interface DispatchSearch {
   readonly inRange: number;
   /** Left after drivers who said no, paused drivers, the rider's own account and booking preferences. */
   readonly eligible: number;
+  /** Why the others were left out, each driver counted once; null (or missing) on rounds logged before 28 Dec 2026. */
+  readonly saidNo?: number | null;
+  readonly paused?: number | null;
+  readonly ownAccount?: number | null;
+  readonly prefsMismatch?: number | null;
 }
 
 /** One driver the trip was offered to (or skipped). */

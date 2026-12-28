@@ -563,6 +563,9 @@ in; HTTPS by nginx).
 - **Replaced driver photos and documents are deleted (API):** the old profile photo once the new one is approved, a rejected
   or re-taken photo at once, and an old document when a new one is uploaded or the plate changes. Files replaced before
   this deploy stay in storage.
+- **Who got this ride, batch by batch (API, admin):** the trip page groups the drivers asked under each search batch, with its
+  radius, how many drivers were free, why some were left out, how its requests ended, who was asked again and who took it
+  first. Trips searched before this deploy show how many were left out, not why. Migration `20261228120000_search_left_out`.
 
 ### 27 Dec 2026 (fifth) · admin at `54ee622`, a map on every trip page
 

@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { dispatchHeadline, dispatchRows, formatClock, formatSeconds, isWithDriver, offerOutcome, pickupLine, searchLine } from "@/lib/dispatch";
+import {
+  dispatchBatches,
+  dispatchFigures,
+  dispatchHeadline,
+  formatClock,
+  formatSeconds,
+  foundLine,
+  isWithDriver,
+  leftOutLine,
+  offerOutcome,
+  pickupLine,
+  repeatLine,
+  sinceStart,
+  tallyLine,
+} from "@/lib/dispatch";
 import type { DispatchLog, DispatchOffer, DispatchSearch, TripStatus } from "@/lib/types";
 
 /** 9:41:[s] pm IST on 11 Dec 2026. */
@@ -61,11 +75,18 @@ describe("dispatch log wording", () => {
     expect(dispatchHeadline(log({ searchRounds: 2, offersSent: 1, waitSeconds: 9 }), "CANCELLED")).toEqual({ text: "Cancelled while searching: 2 searches, 1 offer in 9 s", tone: "neutral" });
   });
 
-  it("words a search round, folding repeats", () => {
-    expect(searchLine(search())).toBe("Searched 5 km: 3 in range, 2 eligible");
-    expect(searchLine(search({ radiusKm: 5.44, repeats: 7, lastAt: at(31) }))).toBe("Searched 5.4 km: 3 in range, 2 eligible (×7, to 9:41:31 pm)");
-    expect(searchLine(search({ inRange: 0, eligible: 0, radiusKm: 15 }))).toBe("Searched 15 km: nobody in range");
-    expect(searchLine(search({ inRange: 2, eligible: 0 }))).toBe("Searched 5 km: 2 in range, none eligible");
+  it("words what a batch found, who was left out and why, and its repeats", () => {
+    expect(foundLine(search())).toBe("3 free drivers in range, 2 could take it");
+    expect(foundLine(search({ inRange: 1, eligible: 0 }))).toBe("1 free driver in range, none could take it");
+    expect(foundLine(search({ inRange: 0, eligible: 0 }))).toBe("No free driver in range");
+    expect(leftOutLine(search({ inRange: 6, eligible: 1, saidNo: 1, paused: 1, ownAccount: 1, prefsMismatch: 2 }))).toBe(
+      "Left out: 1 said no or dropped this trip, 1 paused, the rider's own driver account, 2 by their booking preferences",
+    );
+    // Logged before the reasons were kept.
+    expect(leftOutLine(search({ saidNo: null }))).toBe("Left out: 1 driver");
+    expect(leftOutLine(search({ inRange: 2 }))).toBeNull();
+    expect(repeatLine(search())).toBeNull();
+    expect(repeatLine(search({ repeats: 7, lastAt: at(31) }))).toBe("Ran 7 times, last at 9:41:31 pm");
   });
 
   it("words each outcome with the seconds it took", () => {
@@ -83,12 +104,39 @@ describe("dispatch log wording", () => {
     expect(pickupLine(offer({ pickupKm: null, pickupEtaMin: null }))).toBeNull();
   });
 
-  it("merges rounds and offers in time order, a round before the offers it led to", () => {
-    const rows = dispatchRows({
-      searches: [search({ id: "s1", at: at(0) }), search({ id: "s2", at: at(10) })],
-      offers: [offer({ id: "o2", offeredAt: at(10) }), offer({ id: "o1", offeredAt: at(2) })],
+  it("puts each offer under the search it came from, counting requests to the same driver", () => {
+    const other = { ...offer().driver, id: "d2", name: "Dhivagar" };
+    const batches = dispatchBatches({
+      searches: [search({ id: "s2", at: at(36) }), search({ id: "s1", at: at(0) })],
+      offers: [
+        offer({ id: "o4", driver: other, offeredAt: at(36), outcome: "CLOSED", answeredAt: at(42) }),
+        offer({ id: "o3", offeredAt: at(36), outcome: "ACCEPTED", answeredAt: at(42) }),
+        offer({ id: "o1", offeredAt: at(0), outcome: "TIMED_OUT", answeredAt: at(30) }),
+        offer({ id: "o2", driver: other, offeredAt: at(1), outcome: "SKIPPED_BUSY" }),
+      ],
     });
-    expect(rows.map((r) => (r.kind === "search" ? r.search.id : r.offer.id))).toEqual(["s1", "o1", "s2", "o2"]);
+    expect(batches.map((b) => [b.search?.id, b.offers.map((o) => [o.offer.id, o.attempt, o.takenBy])])).toEqual([
+      ["s1", [["o1", 1, null], ["o2", null, null]]],
+      ["s2", [["o4", 1, "Karthik"], ["o3", 2, null]]],
+    ]);
+  });
+
+  it("keeps offers logged before any search, and doesn't name a taker for offers closed otherwise", () => {
+    const [early, first] = dispatchBatches({ searches: [search({ at: at(10) })], offers: [offer({ outcome: "CLOSED", answeredAt: at(9) })] });
+    expect(early).toMatchObject({ search: null, offers: [{ takenBy: null }] });
+    expect(first.offers).toEqual([]);
+  });
+
+  it("tallies a batch and sums up the search", () => {
+    expect(tallyLine([offer({ outcome: "CLOSED" }), offer({ outcome: "ACCEPTED" })])).toBe("1 accepted · 1 closed");
+    expect(tallyLine([])).toBe("No request sent");
+    const figures = dispatchFigures(
+      log({ acceptedAt: at(42), waitSeconds: 42, searchRounds: 4 }, { searches: [search({ radiusKm: 5.2 }), search({ radiusKm: 13.2, repeats: 3 })], offers: [offer(), offer(), offer({ outcome: "SKIPPED_BUSY" })] }),
+    );
+    expect(figures.map((f) => [f.value, f.note])).toEqual([["42 s", null], ["2", "4 searches in all"], ["13.2 km", "Widened from 5.2 km"], ["2", "To 1 driver"]]);
+    expect(dispatchFigures(log({}, { searches: [] }))[2]).toMatchObject({ value: "-", note: null });
+    expect(sinceStart(log(), at(36))).toBe("+36 s");
+    expect(sinceStart(log(), at(0))).toBeNull();
   });
 });
 

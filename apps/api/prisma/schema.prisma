@@ -864,6 +864,12 @@ model TripSearch {
   /// Left after drivers who said no or were taken off it, paused drivers, the rider's own account and booking
   /// preferences: the ones ranked and queued.
   eligible Int
+  /// Why the others were left out, each driver counted once (null on rounds logged before 28 Dec 2026): said no to
+  /// this trip or were taken off it; paused; the rider's own driver account; booking preferences or services.
+  saidNo        Int?
+  paused        Int?
+  ownAccount    Int?
+  prefsMismatch Int?
   trip     Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
   @@index([tripId, at])

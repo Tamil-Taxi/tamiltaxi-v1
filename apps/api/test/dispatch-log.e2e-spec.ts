@@ -156,7 +156,7 @@ describe('Tamil Taxi dispatch log and hand offers (e2e)', () => {
     expect(byDriver.get(a.id)!.pickupKm).toBeLessThan(1);
     expect(byDriver.get(b.id)!.answerSeconds).toBeGreaterThanOrEqual(0);
     // The radius starts at 5 km and widens from the booking on.
-    expect(log.searches[0]).toMatchObject({ inRange: 3, eligible: 3, repeats: 1 });
+    expect(log.searches[0]).toMatchObject({ inRange: 3, eligible: 3, repeats: 1, saidNo: 0, paused: 0, ownAccount: 0, prefsMismatch: 0 });
     expect(log.searches[0].radiusKm).toBeGreaterThanOrEqual(5);
     expect(log.searches[0].radiusKm).toBeLessThan(6);
     expect(log.summary).toMatchObject({ offersSent: 3, searchRounds: 1, byOutcome: { ACCEPTED: 1, DECLINED: 1, CLOSED: 1, OPEN: 0 } });

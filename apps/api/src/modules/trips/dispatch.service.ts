@@ -340,10 +340,20 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
     const found = [...new Map(perKind.flat().map((d) => [d.driverId, d])).values()];
     // Paused drivers (too many cancellations) are offline anyway; this covers an index entry left behind.
     const paused = await this.blocks.pausedAmong(found.map((d) => d.driverId));
-    const inRange = found.filter((d) => !declined.includes(d.driverId) && !paused.has(d.driverId) && d.driverId !== own?.id);
+    const willing = found.filter((d) => !declined.includes(d.driverId));
+    const active = willing.filter((d) => !paused.has(d.driverId));
+    const inRange = active.filter((d) => d.driverId !== own?.id);
     // Drivers' booking preferences (pickup distance, trip length, go-to destination): only trips that fit.
     const nearby = await this.fittingPrefs(inRange, trip);
-    await this.log.searched(trip.id, { radiusKm, inRange: found.length, eligible: nearby.length });
+    await this.log.searched(trip.id, {
+      radiusKm,
+      inRange: found.length,
+      eligible: nearby.length,
+      saidNo: found.length - willing.length,
+      paused: willing.length - active.length,
+      ownAccount: active.length - inRange.length,
+      prefsMismatch: inRange.length - nearby.length,
+    });
     // One ETA lookup for every candidate (per-cell cache, then a single Route Matrix call for the misses).
     const etas = await etasByMode(
       nearby.map((d) => ({ at: d, vehicleKind: d.kind })),
