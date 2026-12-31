@@ -340,7 +340,8 @@ What goes in it is listed under **Tamil Taxi Driver › 0.1.9** in [RELEASES.md]
 - [x] Raise `version:` in `apps/driver/pubspec.yaml` to `0.1.9+11` (and `kDriverAppVersion`)
 - [x] Build the bundle (upload key), 31 Dec 2026
 - [x] Deploy the API at `ef18b41` or later to staging first (sign-in from 0.1.9 fails on an older API), 31 Dec 2026
-- [ ] Upload it to Production (India) with the release notes in RELEASES.md
+- [x] Upload it to Production (India) with the release notes in RELEASES.md, 31 Dec 2026
+- [ ] Approved: press Publish in Play Console (managed publishing is on)
 - [ ] Once live: Latest version `0.1.9` in admin Settings › Apps
 
 ---
