@@ -1,17 +1,18 @@
 import { Injectable, Logger, type OnApplicationBootstrap, type OnModuleInit } from '@nestjs/common';
 
+import { DriverStateCache } from '../../core/driver-state/driver-state.cache.js';
 import { JobsService } from '../../core/jobs/jobs.service.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { RedisService } from '../../core/redis/redis.service.js';
-import { ON_TRIP } from '../drivers/drivers.service.js';
+import { DriversService, ON_TRIP } from '../drivers/drivers.service.js';
 import { driverLastFixKey } from '../drivers/last-location.js';
 import { isQuiet, QUIET_MARK_TTL_S, QUIET_SWEEP_EVERY_MS, QUIET_SWEEP_ID, QUIET_SWEEP_JOB, quietMarkKey } from '../drivers/quiet-drivers.js';
-import { DriverStatusSync } from './driver-status-sync.service.js';
 
 /**
  * Every [QUIET_SWEEP_EVERY_MS] (job `drivers.quiet-sweep`): online drivers whose app has sent no GPS for a while and
  * who have no active trip go offline (drivers/quiet-drivers.ts), so the online counts and badges match the drivers
- * dispatch can reach. Their app hears `driver.status` if it is still connected.
+ * dispatch can reach. Their app is not told: `driver.status` would make a connected app that only lost GPS go offline
+ * and stop its GPS, so its fixes could never bring the driver back. It shows "GPS lost" by itself meanwhile.
  */
 @Injectable()
 export class QuietDriverSweep implements OnModuleInit, OnApplicationBootstrap {
@@ -21,7 +22,8 @@ export class QuietDriverSweep implements OnModuleInit, OnApplicationBootstrap {
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly jobs: JobsService,
-    private readonly statusSync: DriverStatusSync,
+    private readonly drivers: DriversService,
+    private readonly state: DriverStateCache,
   ) {}
 
   onModuleInit(): void {
@@ -58,7 +60,9 @@ export class QuietDriverSweep implements OnModuleInit, OnApplicationBootstrap {
     const busy = new Set(onTrip.map((t) => t.driverId));
     let n = 0;
     for (const id of quiet.filter((d) => !busy.has(d))) {
-      await this.statusSync.changed(id, { offline: true });
+      await this.drivers.goOffline(id);
+      // goOffline caches "not blocked": read the block flag again on the next fix.
+      await this.state.invalidate(id);
       // After going offline, which clears it: the app's next fixes, if it is only out of reach, bring the driver back.
       await this.redis.set(quietMarkKey(id), '1', 'EX', QUIET_MARK_TTL_S);
       n++;
