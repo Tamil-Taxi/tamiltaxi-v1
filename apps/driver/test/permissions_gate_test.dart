@@ -1,5 +1,5 @@
 // D-03c: after the OTP (and at start-up) a driver missing any permission sees the list; each row ticks once allowed
-// and Continue opens only when all are.
+// and Continue opens only when all are, or one stayed off after two tries.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,7 +62,7 @@ void main() {
     expect(await permissionsFirst(ref, Routes.home), Routes.home);
   });
 
-  testWidgets("a phone that can't turn one on: tried once, Continue opens, also at the next start", (tester) async {
+  testWidgets("a phone that can't turn one on: tried twice, Continue opens, also at the next start", (tester) async {
     final checker = FakeChecker()
       ..granted.addAll(AppPermission.values)
       ..granted.remove(AppPermission.battery);
@@ -74,6 +74,10 @@ void main() {
     await tester.pump();
     final continueButton = find.widgetWithText(TtButton, 'Continue');
     expect(tester.widget<TtButton>(continueButton).onPressed, isNull);
+    await tester.tap(find.text('No battery limits'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TtButton>(continueButton).onPressed, isNull, reason: 'one refusal is not enough');
+    expect(find.textContaining('Tap Allow once more'), findsOneWidget);
     await tester.tap(find.text('No battery limits'));
     await tester.pumpAndSettle();
     expect(find.text('4 of 5 allowed'), findsOneWidget);

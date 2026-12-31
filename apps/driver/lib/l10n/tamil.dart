@@ -961,6 +961,8 @@ const driverTamil = <String, String>{
   '{0} of {1} allowed': '{1}-ல் {0} அனுமதித்தது',
   'Allow all of these so ride requests reach you on time.': 'ரைடு நேரத்துக்கு வர இவை எல்லாவற்றையும் அனுமதியுங்கள்.',
   'Allow all {0} to continue': 'தொடர {0}-ஐயும் அனுமதியுங்கள்',
+  "Didn't turn on? Tap Allow once more. If your phone can't, you can continue.":
+      'ஆன் ஆகவில்லையா? இன்னொரு முறை தட்டுங்கள். உங்கள் போனில் முடியாவிட்டால் தொடரலாம்.',
   "Some phones can't turn all of these on. You can continue.": 'சில போன்களில் எல்லாவற்றையும் ஆன் செய்ய முடியாது. நீங்கள் தொடரலாம்.',
   'Choose work type': 'வேலை வகை',
   'What will you do on Tamil Taxi?': 'Tamil Taxi-ல் என்ன வேலை செய்வீர்கள்?',

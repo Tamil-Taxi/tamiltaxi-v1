@@ -7,7 +7,8 @@ import '../overlay/offer_alerts.dart';
 import 'driver_location.dart';
 
 /// Android permissions that ride requests depend on. D-03c asks for all of them before the driver gets past
-/// sign-in (live API), but only the [isRequired] ones must be allowed: some phones can't turn the others on; Home shows a banner for the first missing one (besides location, which has its own
+/// sign-in (live API); one that isn't [isRequired] is let go after [maxTries], as some phones can't turn it on. Home
+/// shows a banner for the first missing one (besides location, which has its own
 /// [LocationAccess] banner) until it's allowed.
 enum AppPermission {
   /// Precise location, "while using the app" (the online foreground service keeps it in the background).
@@ -25,8 +26,11 @@ enum AppPermission {
   /// No battery limits (battery optimisation off): the phone's battery saver doesn't pause requests and GPS.
   battery;
 
-  /// No rides without it. The others only have to be tried once.
+  /// No rides without it, and every phone can turn it on.
   bool get isRequired => this == location || this == notifications;
+
+  /// Android doesn't say whether a phone can turn the others on: still off after this many tries, it can't.
+  static const maxTries = 2;
 }
 
 /// Reads and asks for the [AppPermission]s (overridable in tests).
@@ -93,13 +97,21 @@ final appPermissionCheckerProvider = Provider<AppPermissionChecker>((ref) => con
 /// comes back to the app (e.g. from a settings page), so the banner goes away and D-03c ticks once allowed.
 class MissingPermissionsController extends Notifier<List<AppPermission>> {
   static const _triedKey = 'tamiltaxi.driver.triedPermissions';
-  final _tried = <String>{};
+
+  /// The name of each one asked for, once per try.
+  var _tried = <String>[];
 
   @override
   List<AppPermission> build() => const [];
 
-  /// The missing ones that keep D-03c's Continue closed: required, or not tried yet.
-  List<AppPermission> get blocking => [for (final p in state) if (p.isRequired || !_tried.contains(p.name)) p];
+  int _tries(AppPermission p) => _tried.where((name) => name == p.name).length;
+
+  /// The missing ones that keep D-03c's Continue closed: required, or not yet tried [AppPermission.maxTries] times.
+  List<AppPermission> get blocking =>
+      [for (final p in state) if (p.isRequired || _tries(p) < AppPermission.maxTries) p];
+
+  /// Only ones that were tried and stayed off keep Continue closed: one more try opens it.
+  bool get needsRetry => blocking.isNotEmpty && blocking.every((p) => !p.isRequired && _tries(p) > 0);
 
   Future<void> refresh() async {
     final checker = ref.read(appPermissionCheckerProvider);
@@ -108,7 +120,7 @@ class MissingPermissionsController extends Notifier<List<AppPermission>> {
         if (await checker.isAvailable(p) && !await checker.isGranted(p)) p,
     ];
     try {
-      _tried.addAll((await SharedPreferences.getInstance()).getStringList(_triedKey) ?? const []);
+      _tried = (await SharedPreferences.getInstance()).getStringList(_triedKey) ?? _tried;
     } catch (_) {
       // No preferences (widget tests): kept for this run only.
     }
@@ -116,9 +128,10 @@ class MissingPermissionsController extends Notifier<List<AppPermission>> {
   }
 
   Future<void> fix(AppPermission p) async {
-    final again = !_tried.add(p.name);
+    final again = _tried.contains(p.name);
+    _tried = [..._tried, p.name];
     try {
-      await (await SharedPreferences.getInstance()).setStringList(_triedKey, [..._tried]);
+      await (await SharedPreferences.getInstance()).setStringList(_triedKey, _tried);
     } catch (_) {
       // As in [refresh].
     }

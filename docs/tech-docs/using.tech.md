@@ -2294,8 +2294,8 @@ cells, zones, fares) is a `City` row added in the admin panel.
   notifications and no battery limits (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, Android's one-tap dialog). Live API:
   after the OTP, and at start-up (splash) whenever one is off, `permissionsFirst` sends the driver to D-03c
   (`/permissions?next=…`). Each row asks (system prompt or the matching settings page) and ticks once allowed, checked
-  again on every resume. "Continue" opens once location and notifications are allowed and the other three have been
-  tried (31 Dec 2026, driver 0.1.9; all five before): tried ones are kept in `tamiltaxi.driver.triedPermissions`, and
+  again on every resume. "Continue" opens once location and notifications are allowed and the other three are
+  too, or stayed off after two tries each (31 Dec 2026, driver 0.1.9; all five before): the tries are kept in `tamiltaxi.driver.triedPermissions`, and
   start-up no longer stops at D-03c for them. A second try at battery also opens the app's settings page. Low-memory
   phones on Android 10+ (`isLowRamDevice`, native `hasOverlaySetting`) have no "Display over other apps", so it isn't
   listed; requests come as the full-screen notification. Mock mode skips it.

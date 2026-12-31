@@ -11,7 +11,7 @@ import 'widgets/signup_widgets.dart';
 
 /// D-03c Permissions: after the OTP, and at start-up whenever one was turned off later (live API), every
 /// [AppPermission] ride requests need. Each row is ticked once allowed; "Continue" ([next]) opens when the required
-/// ones are and the others have been tried (some phones can't turn them on).
+/// ones are and the others are too, or stayed off after two tries (some phones can't turn them on).
 class D03cPermissionsScreen extends ConsumerStatefulWidget {
   const D03cPermissionsScreen({super.key, this.next = Routes.home, this.showcase = false});
 
@@ -81,6 +81,7 @@ class _D03cPermissionsScreenState extends ConsumerState<D03cPermissionsScreen> {
     final all = widget.showcase
         ? AppPermission.values
         : ref.watch(availablePermissionsProvider).value ?? AppPermission.values;
+    final needsRetry = !widget.showcase && ref.read(missingPermissionsProvider.notifier).needsRetry;
     final allowed = all.length - missing.length;
     return Scaffold(
       backgroundColor: TtColors.background,
@@ -123,7 +124,9 @@ class _D03cPermissionsScreenState extends ConsumerState<D03cPermissionsScreen> {
             children: [
               if (missing.isNotEmpty) ...[
                 Text(
-                  blocking.isNotEmpty
+                  needsRetry
+                      ? "Didn't turn on? Tap Allow once more. If your phone can't, you can continue."
+                      : blocking.isNotEmpty
                       ? 'Allow all ${all.length} to continue'
                       : "Some phones can't turn all of these on. You can continue.",
                   textAlign: TextAlign.center,
