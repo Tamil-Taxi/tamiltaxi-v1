@@ -1390,6 +1390,10 @@ loaded, or if it can't be made, it falls back to a Google Maps link to the vehic
   60 s; the page polls every 30 s, "Refresh" forces `?refresh=true`): busy = amber, high = coral / red, normal cells
   hidden; "1.2×" pills on surging cells with the same collision rule as zone labels; hover shows bookings, free drivers,
   ratio and multiplier. Side card "Surging now" lists cells by multiplier with fly-to.
+- **Section menus (31 Dec 2026):** a sidebar item with several pages (`nav.ts`) shows them in a menu left of the page from
+  1536 px, with the same counters, and as tabs above it on narrower screens (`section-nav.tsx`, `page-tabs.tsx`).
+- **Photos and documents (31 Dec 2026):** always open in a popup (`components/common/file-viewer.tsx`), never a new tab.
+  Neither it nor the document review closes on a click outside; use the close button or Esc.
 - **Settings (overview and section menu since 31 Dec 2026, full width):** `/settings` is the **Overview**: the signed-in
   admin with Edit sign-in, four cards (Fares & fees, Dispatch, Safety & support, Apps) and lists for the rest, each with
   what it is set to now. From 1280 px a grouped menu sits left of every Settings page (`src/lib/settings-menu.ts`; it

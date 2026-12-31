@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { CommandPalette } from "./command-palette";
 import { activePage, groupOf, hasTabs, hrefOf, visibleNavGroups } from "./nav";
 import { PageTabs } from "./page-tabs";
+import { SectionAside, SectionLink } from "./section-nav";
 
 // Collapsed sidebar groups, per browser (a convenience: everything works without storage).
 const COLLAPSED_KEY = "tt-admin-nav-collapsed";
@@ -156,9 +157,12 @@ export function AppShell({
   // the Settings tabs (each section's explanation beside its fields).
   const isSettings = section.label === "Settings";
   const isWide = /^\/cities\/[^/]+/.test(pathname) || pathname === "/live" || pathname === "/heatmap" || isSettings;
-  // Related pages show as tabs on each of them (not on detail pages like /drivers/abc).
+  // Related pages show on each of them as a menu on the left from 2xl up (the tables need the width), else as tabs (not on detail pages like /drivers/abc).
   const visibleTabs = section.pages.filter((p) => visibleNavGroups(access).some((g) => g.items.some((i) => i.pages.some((v) => v.href === p.href))));
-  const tabs = hasTabs(section) && isExact && visibleTabs.length > 1 ? visibleTabs.map((p) => ({ href: p.href, label: p.label, badge: tabBadges?.[p.href] })) : null;
+  const tabs = hasTabs(section) && isExact && visibleTabs.length > 1 ? visibleTabs.map((p) => ({ href: p.href, label: p.label, icon: p.icon, badge: tabBadges?.[p.href] })) : null;
+
+  // Settings has its own grouped menu (settings-nav.tsx, from xl up).
+  const hasMenu = tabs && !isSettings;
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
@@ -192,11 +196,21 @@ export function AppShell({
           <CommandPalette pathname={pathname} access={access} />
           <div className="ml-auto">{userMenu}</div>
         </header>
-        <main className={cn("mx-auto w-full flex-1 px-4 py-6 sm:px-6 lg:py-8", isWide ? "max-w-none" : "max-w-7xl")}>
-          {/* From xl up, Settings has its own menu on the left instead (settings-nav.tsx). */}
-          {tabs && <PageTabs tabs={tabs} active={pathname} label={section.label} className={isSettings ? "xl:hidden" : undefined} />}
-          {children}
-        </main>
+        <div className={cn("flex-1", hasMenu && "2xl:grid 2xl:grid-cols-[14.5rem_minmax(0,1fr)]")}>
+          {hasMenu && (
+            <SectionAside title={section.label} icon={section.icon} className="2xl:block">
+              <nav aria-label={section.label} className="grid gap-0.5">
+                {tabs.map((t) => (
+                  <SectionLink key={t.href} {...t} isActive={t.href === pathname} />
+                ))}
+              </nav>
+            </SectionAside>
+          )}
+          <main className={cn("mx-auto w-full min-w-0 px-4 py-6 sm:px-6 lg:py-8", isWide ? "max-w-none" : "max-w-7xl", hasMenu && "2xl:ml-0")}>
+            {tabs && <PageTabs tabs={tabs} active={pathname} label={section.label} className={isSettings ? "xl:hidden" : "2xl:hidden"} />}
+            {children}
+          </main>
+        </div>
       </div>
     </div>
   );

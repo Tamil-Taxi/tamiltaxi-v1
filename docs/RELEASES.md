@@ -546,6 +546,8 @@ in; HTTPS by nginx).
   close button or Esc.
 - **Photos and documents open in a popup (admin):** on Approvals, Documents, driver, trip and support pages, instead of a
   new tab. Click the image for its actual size.
+- **Section menus on the left (admin):** Trips, SOS & support, Drivers, Riders, Engage, Team and System show their pages
+  in a menu like Settings on wide screens (1536 px and up), and as tabs on narrower ones.
 
 ### 27 Dec 2026 (fifth) · admin at `54ee622`, a map on every trip page
 

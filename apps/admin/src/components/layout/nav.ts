@@ -1,26 +1,44 @@
 import {
+  BanknoteIcon,
   BellRingIcon,
+  CarFrontIcon,
+  CarIcon,
   ChartColumnIcon,
+  ContactIcon,
+  FileTextIcon,
   FlameIcon,
+  GaugeIcon,
   HexagonIcon,
+  HistoryIcon,
   IdCardIcon,
+  KeyRoundIcon,
   LayoutDashboardIcon,
+  LayoutGridIcon,
+  LifeBuoyIcon,
+  MegaphoneIcon,
   RadarIcon,
   RouteIcon,
+  ScrollTextIcon,
   ServerCogIcon,
   SettingsIcon,
   ShieldAlertIcon,
+  SirenIcon,
+  SmartphoneIcon,
+  UserCheckIcon,
   UsersIcon,
   UsersRoundIcon,
+  WorkflowIcon,
   type LucideIcon,
 } from "lucide-react";
 
 import { canOpen, isOwner, type AdminAccess } from "@/lib/access";
 
-/** One page (URL). Pages of the same sidebar item are shown as tabs above the page. */
+/** One page (URL). Pages of the same sidebar item show as a menu beside the page, or tabs above it on narrower screens. */
 export interface NavPage {
   readonly href: string;
   readonly label: string;
+  /** In the section menu (pages of a sidebar item with several). */
+  readonly icon?: LucideIcon;
   /** Top-bar search hint when this list page is open (pages that support ?q). */
   readonly searchHint?: string;
 }
@@ -65,17 +83,17 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: "Trips",
         icon: RouteIcon,
         pages: [
-          { href: "/trips", label: "All trips", searchHint: "Search trips by id, pickup or drop" },
-          { href: "/trips/missed", label: "Missed rides" },
-          { href: "/cancellation-fees", label: "Cancellation fees" },
+          { href: "/trips", label: "All trips", icon: RouteIcon, searchHint: "Search trips by id, pickup or drop" },
+          { href: "/trips/missed", label: "Missed rides", icon: CarFrontIcon },
+          { href: "/cancellation-fees", label: "Cancellation fees", icon: BanknoteIcon },
         ],
       },
       {
         label: "SOS & support",
         icon: ShieldAlertIcon,
         pages: [
-          { href: "/safety", label: "SOS alerts" },
-          { href: "/support", label: "Support" },
+          { href: "/safety", label: "SOS alerts", icon: SirenIcon },
+          { href: "/support", label: "Support", icon: LifeBuoyIcon },
         ],
       },
     ],
@@ -87,18 +105,18 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: "Drivers",
         icon: IdCardIcon,
         pages: [
-          { href: "/drivers", label: "All drivers", searchHint: "Search drivers by name, phone or plate" },
-          { href: "/drivers/approvals", label: "Approvals", searchHint: "Search approvals by name, phone or plate" },
-          { href: "/kyc", label: "Documents" },
-          { href: "/drivers/vehicles", label: "Vehicles", searchHint: "Search vehicles by plate, make, model or driver" },
+          { href: "/drivers", label: "All drivers", icon: IdCardIcon, searchHint: "Search drivers by name, phone or plate" },
+          { href: "/drivers/approvals", label: "Approvals", icon: UserCheckIcon, searchHint: "Search approvals by name, phone or plate" },
+          { href: "/kyc", label: "Documents", icon: FileTextIcon },
+          { href: "/drivers/vehicles", label: "Vehicles", icon: CarIcon, searchHint: "Search vehicles by plate, make, model or driver" },
         ],
       },
       {
         label: "Riders",
         icon: UsersIcon,
         pages: [
-          { href: "/passengers", label: "Riders", searchHint: "Search riders by name or phone" },
-          { href: "/users", label: "All accounts", searchHint: "Search all accounts by name, phone or email" },
+          { href: "/passengers", label: "Riders", icon: UsersIcon, searchHint: "Search riders by name or phone" },
+          { href: "/users", label: "All accounts", icon: ContactIcon, searchHint: "Search all accounts by name, phone or email" },
         ],
       },
     ],
@@ -111,11 +129,11 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: "Engage",
         icon: BellRingIcon,
         pages: [
-          { href: "/engage", label: "Overview" },
-          { href: "/engage/automations", label: "Automations" },
-          { href: "/engage/campaigns", label: "Campaigns" },
-          { href: "/engage/in-app", label: "In-app" },
-          { href: "/engage/history", label: "History" },
+          { href: "/engage", label: "Overview", icon: LayoutGridIcon },
+          { href: "/engage/automations", label: "Automations", icon: WorkflowIcon },
+          { href: "/engage/campaigns", label: "Campaigns", icon: MegaphoneIcon },
+          { href: "/engage/in-app", label: "In-app", icon: SmartphoneIcon },
+          { href: "/engage/history", label: "History", icon: HistoryIcon },
         ],
       },
     ],
@@ -142,17 +160,17 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: "Team",
         icon: UsersRoundIcon,
         pages: [
-          { href: "/team", label: "Staff" },
-          { href: "/team/roles", label: "Roles" },
+          { href: "/team", label: "Staff", icon: UsersRoundIcon },
+          { href: "/team/roles", label: "Roles", icon: KeyRoundIcon },
         ],
       },
       {
         label: "System",
         icon: ServerCogIcon,
         pages: [
-          { href: "/system", label: "Server health" },
-          { href: "/audit", label: "Audit log", searchHint: "Search audit log by action" },
-          { href: "/travel-speeds", label: "Travel speeds" },
+          { href: "/system", label: "Server health", icon: ServerCogIcon },
+          { href: "/audit", label: "Audit log", icon: ScrollTextIcon, searchHint: "Search audit log by action" },
+          { href: "/travel-speeds", label: "Travel speeds", icon: GaugeIcon },
         ],
       },
     ],
