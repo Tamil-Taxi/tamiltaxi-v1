@@ -242,8 +242,8 @@ Release: `driver-v0.1.9+11` at `46526d2`
 - **Track:** Production (India). **Status:** bundle built 31 Dec 2026, not uploaded yet
   (`dist/tamiltaxi-driver-0.1.9-11.aab`, upload key, 66.0 MB). No new permissions.
 - **Built from** `46526d2` (`kDriverAppVersion` 0.1.9). All driver app tests pass. Not checked on a phone yet. It needs the API
-  at `ef18b41` or later (Staging › Next deploy) before it goes out: an older API refuses the position sent with the
-  phone number, so sign-in fails.
+  at `ef18b41` or later (on staging since 31 Dec 2026): an older API refuses the position sent with the phone number,
+  so sign-in fails.
 - **Release notes:** (English) "The whole app is now in Tamil too: choose தமிழ் on the welcome screen or in Account › Language. You stay online while you use other apps, and go back online by yourself if you reopen the app within 30 minutes. Fixed: the Permissions page getting stuck on some phones, and Home showing “under review” after approval. New sign-ups check your location before the OTP." (Tamil) "முழு ஆப்பும் இப்போது தமிழில்: முதல் திரையில் அல்லது Account › Language-இல் தமிழ் தேர்ந்தெடுங்கள். வேறு ஆப் பயன்படுத்தும்போதும் ஆன்லைனில் இருப்பீர்கள்; 30 நிமிடத்துக்குள் மீண்டும் திறந்தால் தானாக ஆன்லைன் ஆகும். சில போன்களில் அனுமதிகள் பக்கம் நின்றுவிடும் பிரச்சனையும், ஒப்புதல் கிடைத்த பிறகும் “under review” காட்டிய பிரச்சனையும் சரிசெய்யப்பட்டன."
 
 - **Tamil language:** the whole app in Tamil: screens, request card over other apps, notifications, error messages and the
@@ -579,12 +579,17 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `c5a1c46` (API) and `f3b2f76` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
+Staging runs `ef18b41` (API) and `f3b2f76` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
+
+Nothing yet.
+
+### 31 Dec 2026 (second) · API at `ef18b41`, no login codes for new drivers outside our cities
+
+Release: `staging-2026-12-31.2` at `ef18b41`
 
 - **No login codes for new drivers outside our cities (API):** `POST /auth/otp` takes the driver app's position (from 0.1.9)
   and refuses it further than 15 km from every service area. Older apps send no position and work as before.
-  Deploy it before driver 0.1.9 goes out.
 
 ### 31 Dec 2026 · API at `c5a1c46`, drivers come back online by themselves
 
