@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart' show Distance, LengthUnit;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_offer_ring/tamiltaxi_offer_ring.dart';
 
@@ -245,6 +246,12 @@ class DriverSessionController extends Notifier<DriverSessionState> {
       _closedOffers.clear();
       _declinedFares.clear();
       _legKey = null;
+      _onlineSavedAt = null;
+      // Going offline for any reason but the app being closed: the next start stays offline.
+      listenSelf((prev, next) {
+        if (next.online && prev?.online != true) _saveOnline();
+        if (!next.online && prev?.online == true) _forgetOnline();
+      });
       ref.onDispose(() {
         _statusSub?.cancel();
         _stopTracking();
@@ -845,8 +852,9 @@ class DriverSessionController extends Notifier<DriverSessionState> {
 
   // ------------------------------------------------------------- live API only
   /// Restores the session when Home opens (live API): today's earnings and the job the driver was on (after an app
-  /// restart; the driver stays online to finish it). Otherwise the app always starts **offline**: only the driver
-  /// goes online, so if the API still has them online (the app was killed while online) it is told they're offline.
+  /// restart; the driver stays online to finish it). Closed while online (by the phone or a swipe) and opened again
+  /// within [_resumeWithin]: back online. Otherwise the app starts **offline**: only the driver goes online, so if the
+  /// API still has them online it is told they're offline.
   Future<void> attach() async {
     if (!_live || _attached) return;
     if (!ref.read(driverRepositoryProvider).isLoggedIn) return;
@@ -863,10 +871,47 @@ class DriverSessionController extends Notifier<DriverSessionState> {
       }
       final me = await ref.read(apiClientProvider).get('/drivers/me');
       if (!ref.mounted || state.online) return;
+      if (await _resumeOnline()) return;
+      if (!ref.mounted || state.online || state.goingOnline) return;
       if (me is Map && me['isOnline'] == true) _quiet(_jobs.goOffline());
     } catch (_) {
       _attached = false; // Try again the next time Home opens.
     }
+  }
+
+  /// Closed while online: how long after the app last ran a start goes back online by itself.
+  static const _resumeWithin = Duration(minutes: 30);
+  static const _saveOnlineEvery = Duration(minutes: 1);
+  DateTime? _onlineSavedAt;
+
+  /// When this driver was last online with the app running (epoch ms); none once they went offline.
+  String get _onlineKey => 'tamiltaxi.driver.onlineAt.${ref.read(apiClientProvider).session.driverId}';
+
+  void _saveOnline() {
+    final now = _onlineSavedAt = DateTime.now();
+    final key = _onlineKey;
+    _quiet(SharedPreferences.getInstance().then((p) => p.setInt(key, now.millisecondsSinceEpoch)));
+  }
+
+  void _forgetOnline() {
+    final key = _onlineKey;
+    _quiet(SharedPreferences.getInstance().then((p) => p.remove(key)));
+  }
+
+  /// Back online after the app was closed while online less than [_resumeWithin] ago. The API checks as for a tap on
+  /// Go online; refused, or without GPS access, the driver stays offline. True when online.
+  Future<bool> _resumeOnline() async {
+    try {
+      final at = (await SharedPreferences.getInstance()).getInt(_onlineKey);
+      if (at == null || DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(at)) > _resumeWithin) return false;
+      if (!await ref.read(driverLocatorProvider).isReadyWithoutPrompt() || !ref.mounted) return false;
+      await goOnline();
+    } catch (_) {
+      return false;
+    }
+    if (!ref.mounted || !state.online) return false;
+    state = state.copyWith(notice: const SessionNotice("You're back online"));
+    return true;
   }
 
   /// Offline preview of the driver's position (see [locateHere]); replaced by the online stream.
@@ -1001,6 +1046,7 @@ class DriverSessionController extends Notifier<DriverSessionState> {
       final wasWaiting = ref.read(driverApprovalProvider).value?.awaitingApproval ?? false;
       ref.invalidate(driverProfileProvider);
       ref.invalidate(kycProvider);
+      ref.invalidate(identityProvider);
       ref.invalidate(driverApprovalProvider);
       final status = data['status'];
       if (status is String) {
@@ -1196,16 +1242,23 @@ class DriverSessionController extends Notifier<DriverSessionState> {
     if (eta != state.etaMin) state = state.copyWith(etaMin: eta);
   }
 
+  @visibleForTesting
+  void tickAt(DateTime now) => _tick(now);
+
   /// Every 10 s while online: GPS-lost flag (S-16) and the HTTP heartbeat while the socket is down.
-  void _tick() {
+  void _tick([DateTime? at]) {
     if (!ref.mounted || !state.online) return;
-    final now = DateTime.now();
+    final now = at ?? DateTime.now();
     final since = _lastFixAt == null ? null : now.difference(_lastFixAt!);
     final stale = since == null || since > _gpsStaleAfter;
     if (stale != state.gpsLost) state = state.copyWith(gpsLost: stale);
     if (since == null || since >= _gpsHealAfter) _healGps();
+    if (_onlineSavedAt == null || now.difference(_onlineSavedAt!) >= _saveOnlineEvery) _saveOnline();
     final realtime = ref.read(realtimeProvider);
-    if (realtime.isConnected) return;
+    if (realtime.isConnected) {
+      if (stale && !state.onJob) unawaited(_heartbeatWithoutGps(now));
+      return;
+    }
     realtime.connect();
     // No socket, so no `trip.updated` / `trip.offer`: ask over HTTP now and then (a passenger cancel, offers).
     if (_lastPoll == null || now.difference(_lastPoll!) >= _pollEvery) {
@@ -1224,6 +1277,16 @@ class DriverSessionController extends Notifier<DriverSessionState> {
         unawaited(_flushBuffered(overSocket: false));
       }
     }
+  }
+
+  /// Connected but the phone gives no fixes (another app in front, indoors): the last position again, so the server
+  /// doesn't take a running app for a closed one and the driver offline. Not with Location off or not allowed.
+  Future<void> _heartbeatWithoutGps(DateTime now) async {
+    final last = _lastFix;
+    if (last == null || (_lastHeartbeat != null && now.difference(_lastHeartbeat!) < _heartbeatEvery)) return;
+    _lastHeartbeat = now;
+    if (!await ref.read(driverLocatorProvider).isReadyWithoutPrompt()) return;
+    if (ref.mounted && state.online) _quiet(_jobs.heartbeat(last.toUpload()));
   }
 
   /// Sends the fixes kept while the socket was down in one batch (socket after a reconnect, else HTTP); they go

@@ -6,7 +6,7 @@ import { type DispatchOfferRow, dispatchLogView } from './dispatch-log-view.js';
 const at = (s: number): Date => new Date(Date.UTC(2026, 11, 11, 16, 10, s));
 
 function search(id: string, from: number, to: number, repeats: number): TripSearch {
-  return { id, tripId: 't1', at: at(from), lastAt: at(to), repeats, radiusKm: 5, inRange: 3, eligible: 2 };
+  return { id, tripId: 't1', at: at(from), lastAt: at(to), repeats, radiusKm: 5, inRange: 3, eligible: 2, saidNo: 1, paused: 0, ownAccount: 0, prefsMismatch: 0 };
 }
 
 function offer(id: string, driverId: string, from: number, outcome: TripOfferOutcome | null, to: number | null, byId: string | null = null): DispatchOfferRow {
@@ -34,6 +34,7 @@ describe('dispatchLogView', () => {
       admins: [{ id: 'a1', name: 'Kavya' }],
     });
     expect(view.searches.map((s) => s.id)).toEqual(['s1', 's2']);
+    expect(view.searches[0]).toMatchObject({ inRange: 3, eligible: 2, saidNo: 1, paused: 0, ownAccount: 0, prefsMismatch: 0 });
     expect(view.offers.map((o) => o.id)).toEqual(['o1', 'o2']);
     expect(view.offers[0]).toMatchObject({ driver: { id: 'd1', name: 'Driver d1', phone: '+919000000002', plate: 'TN 37 AB 1234', vehicleKind: 'AUTO' }, byAdmin: null, answerSeconds: 4 });
     expect(view.offers[1]).toMatchObject({ byAdmin: { id: 'a1', name: 'Kavya' }, outcome: 'ACCEPTED', answerSeconds: 6 });

@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 import '../../router/routes.dart';
 import '../../state/booking_prefs.dart';
@@ -262,13 +263,13 @@ class _Stepper extends StatelessWidget {
     final at = value != null && i == -1 ? steps.length - 1 : i;
     return Row(children: [
       IconButton.filledTonal(
-        tooltip: 'Less',
+        tooltip: context.tr('Less'),
         onPressed: at < 0 ? null : () => onChanged(at == 0 ? null : steps[at - 1]),
         icon: const Icon(Symbols.remove_rounded),
       ),
       Expanded(child: Text(label, textAlign: TextAlign.center, style: context.type.bodySemibold)),
       IconButton.filledTonal(
-        tooltip: 'More',
+        tooltip: context.tr('More'),
         onPressed: at >= steps.length - 1 ? null : () => onChanged(steps[at + 1]),
         icon: const Icon(Symbols.add_rounded),
       ),

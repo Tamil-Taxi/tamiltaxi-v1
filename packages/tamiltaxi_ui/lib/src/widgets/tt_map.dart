@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
@@ -15,6 +15,7 @@ import 'package:tamiltaxi_data/tamiltaxi_data.dart' show CityDefaults, isGoogleM
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
 import '../vehicle_ui.dart';
+import '../tr.dart';
 import 'location_markers.dart';
 import 'map_bitmaps.dart';
 import 'map_markers.dart';

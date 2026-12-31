@@ -13,6 +13,9 @@ abstract final class OverlayMsg {
   static const cmd = 'cmd';
   static const action = 'action';
 
+  /// The app's language (AppLanguage's name), with every message to the overlay.
+  static const language = 'language';
+
   static const bubble = 'bubble';
   static const offer = 'offer';
   static const accepting = 'accepting';

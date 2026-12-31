@@ -42,7 +42,8 @@ import {
   vehicleLabel,
   vehicleName,
 } from "@/lib/format";
-import { param } from "@/lib/paging";
+import { DEFAULT_REQUEST_PERIOD, REQUEST_PERIODS, REQUEST_TILES } from "@/lib/driver-requests";
+import { param, parsePage } from "@/lib/paging";
 import {
   GOODS_TRUCKS,
   KYC_DOC_TYPES,
@@ -59,6 +60,7 @@ import { cn } from "@/lib/utils";
 import { LiftBlockButton } from "./block-actions";
 import { DocumentActions, DriverStatusActions, PhotoReviewActions } from "./driver-actions";
 import { EarningsChart } from "./earnings-chart";
+import { RequestsCard } from "./requests-card";
 
 const TABS = [
   { value: "overview", label: "Overview" },
@@ -92,12 +94,15 @@ export default async function DriverPage({ params, searchParams }: PageProps<"/d
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const tab: Tab = TABS.find((t) => t.value === param(sp.tab))?.value ?? "overview";
   const period: EarningsPeriod = PERIODS.find((p) => p.value === param(sp.period))?.value ?? "today";
-  // The offer record and earnings are extra: the page still renders without them.
-  const [d, me, cities, offers, earnings] = await Promise.all([
+  const requestPeriod = REQUEST_PERIODS.find((p) => p.value === param(sp.period))?.value ?? DEFAULT_REQUEST_PERIOD;
+  const show = REQUEST_TILES.find((t) => t.show === param(sp.show))?.show ?? "all";
+  // The offer record, requests and earnings are extra: the page still renders without them.
+  const [d, me, cities, offers, requests, earnings] = await Promise.all([
     adminApi.driver(id),
     getAccess(),
     adminApi.cities().catch(() => []),
     tab === "overview" ? adminApi.driverOfferStats(id).catch(() => null) : null,
+    tab === "trips" ? adminApi.driverRequests(id, { period: requestPeriod, show, page: parsePage(sp.page) }).catch(() => null) : null,
     tab === "earnings" ? adminApi.driverEarnings(id, period).catch(() => null) : null,
   ]);
   const name = displayName(d.user);
@@ -230,7 +235,12 @@ export default async function DriverPage({ params, searchParams }: PageProps<"/d
       />
 
       {tab === "overview" && <OverviewTab d={d} name={name} cityName={cityName} docs={docs} offers={offers} edit={edit} />}
-      {tab === "trips" && <TripsTab d={d} />}
+      {tab === "trips" && (
+        <div className="space-y-4">
+          <RequestsCard driverId={d.id} period={requestPeriod} show={show} data={requests} />
+          <TripsTab d={d} />
+        </div>
+      )}
       {tab === "documents" && <DocumentsTab d={d} name={name} docs={docs} />}
       {tab === "earnings" && <EarningsTab driverId={d.id} period={period} earnings={earnings} />}
       {tab === "activity" && (

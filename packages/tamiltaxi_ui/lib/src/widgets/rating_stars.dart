@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../theme/tt_colors.dart';
+import '../tr.dart';
 
 /// Star rating. Display mode when [onChanged] is null; input mode otherwise (48px targets).
 class RatingStars extends StatelessWidget {
@@ -29,7 +30,7 @@ class RatingStars extends StatelessWidget {
             input
                 ? IconButton(
                     key: ValueKey('star-$i'),
-                    tooltip: '$i star${i == 1 ? '' : 's'}',
+                    tooltip: context.tr('$i star${i == 1 ? '' : 's'}'),
                     iconSize: size,
                     padding: const EdgeInsets.all(2),
                     onPressed: () => onChanged!(i),

@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 
 import '../format.dart';
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
 import '../vehicle_ui.dart';
+import '../tr.dart';
 
 /// One line in a [FareBreakdown].
 class FareLine {

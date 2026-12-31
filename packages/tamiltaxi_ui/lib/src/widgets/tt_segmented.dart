@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 
 /// Segmented control used for "Who pays the driver?" and the earnings tabs.
 class TtSegmented<T> extends StatelessWidget {

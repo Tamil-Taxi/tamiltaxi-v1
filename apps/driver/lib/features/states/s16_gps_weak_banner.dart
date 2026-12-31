@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 /// S-16 GPS weak / location off while online: red full-width strip under the header,
 /// "GPS signal lost. Riders can't see you" with "Fix now" ([onFix]: the live app restarts GPS, or opens location settings when it's off).

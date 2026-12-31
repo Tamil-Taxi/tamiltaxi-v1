@@ -348,7 +348,7 @@ class MockDriverRepository with _Latency implements DriverRepository {
   bool get isLoggedIn => db.driverLoggedIn;
 
   @override
-  Future<void> sendOtp(String phone) => delay();
+  Future<void> sendOtp(String phone, {LatLng? at}) => delay();
 
   @override
   Future<OtpResult> verifyOtp(String phone, String otp) async {

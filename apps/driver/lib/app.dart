@@ -5,15 +5,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart' show TrScope;
 
 import 'common/job_routes.dart';
 import 'features/states/s18_update_required_screen.dart';
 import 'overlay/background_offers.dart';
 import 'router/app_router.dart';
 import 'router/routes.dart';
+import 'state/app_language.dart';
 import 'state/car_owner.dart';
 import 'state/driver_account.dart';
 import 'state/driver_session.dart';
+import 'state/registration.dart';
 
 /// The driver app root. [router] is injectable for tests.
 ///
@@ -33,6 +36,7 @@ class _TtDriverAppState extends ConsumerState<TtDriverApp> with WidgetsBindingOb
   late final GoRouter _router = widget.router ?? createDriverRouter();
   StreamSubscription<void>? _unauthorized;
   StreamSubscription<PushData>? _pushTaps;
+  StreamSubscription<PushData>? _pushes;
   BackgroundOffers? _background;
 
   /// Routes where a signed-out driver already is (no redirect, no snack).
@@ -54,6 +58,10 @@ class _TtDriverAppState extends ConsumerState<TtDriverApp> with WidgetsBindingOb
       // While the app is open the request card and job screens show these; account news still notifies.
       push.suppress = (data) => const {'offer', 'trip'}.contains(data['type']);
       _pushTaps = push.taps.listen(_onPushTap);
+      // An admin's decision while the app is open: the screens follow it without a tap.
+      _pushes = push.received.listen((data) {
+        if (const {'kyc', 'photo', 'account'}.contains(data['type'])) refreshApprovalIfWaiting(_container);
+      });
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final launch = push.takeLaunchTap();
         if (launch != null) _onPushTap(launch);
@@ -71,9 +79,8 @@ class _TtDriverAppState extends ConsumerState<TtDriverApp> with WidgetsBindingOb
             ref.read(driverSessionProvider).job != null) {
           _router.push(Routes.chat);
         }
-      case 'kyc' || 'account':
-        ref.invalidate(identityProvider);
-        ref.invalidate(driverProfileProvider);
+      case 'kyc' || 'photo' || 'account':
+        unawaited(refreshApproval(_container));
         if (!_authPaths.contains(_path)) _router.go(Routes.splash);
       case 'operator_invite':
         ref.invalidate(carOwnerProvider);
@@ -102,6 +109,7 @@ class _TtDriverAppState extends ConsumerState<TtDriverApp> with WidgetsBindingOb
     WidgetsBinding.instance.removeObserver(this);
     _unauthorized?.cancel();
     _pushTaps?.cancel();
+    _pushes?.cancel();
     super.dispose();
   }
 
@@ -111,7 +119,10 @@ class _TtDriverAppState extends ConsumerState<TtDriverApp> with WidgetsBindingOb
     if (state != AppLifecycleState.resumed) return;
     ref.read(driverSessionProvider.notifier).onAppResumed();
     ref.invalidate(carOwnerProvider);
+    refreshApprovalIfWaiting(_container);
   }
+
+  ProviderContainer get _container => ProviderScope.containerOf(context, listen: false);
 
   String get _path => _router.routerDelegate.currentConfiguration.uri.path;
 
@@ -161,14 +172,17 @@ class _TtDriverAppState extends ConsumerState<TtDriverApp> with WidgetsBindingOb
       });
     }
     final update = ref.watch(requiredUpdateProvider);
-    return MaterialApp.router(
-      title: 'Tamil Taxi Driver',
-      debugShowCheckedModeBanner: false,
-      theme: TtTheme.light(),
-      themeMode: ThemeMode.light,
-      routerConfig: _router,
-      // Older than the minimum version (admin Settings › Apps): S-18 instead of every screen, until it is updated.
-      builder: (context, child) => update == null ? child ?? const SizedBox.shrink() : S18UpdateRequiredScreen(release: update),
+    return TrScope(
+      book: ref.watch(appLanguageProvider).book,
+      child: MaterialApp.router(
+        title: 'Tamil Taxi Driver',
+        debugShowCheckedModeBanner: false,
+        theme: TtTheme.light(),
+        themeMode: ThemeMode.light,
+        routerConfig: _router,
+        // Older than the minimum version (admin Settings › Apps): S-18 instead of every screen, until it is updated.
+        builder: (context, child) => update == null ? child ?? const SizedBox.shrink() : S18UpdateRequiredScreen(release: update),
+      ),
     );
   }
 }

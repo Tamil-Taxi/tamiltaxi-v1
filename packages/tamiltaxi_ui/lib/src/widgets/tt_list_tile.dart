@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 
 /// Settings-style list tile: leading icon, title, optional subtitle, chevron or trailing widget.
 class TtListTile extends StatelessWidget {

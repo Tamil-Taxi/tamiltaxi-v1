@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 import '../../common/showcase.dart';
 import '../../router/routes.dart';
@@ -326,6 +327,7 @@ class _CityDropdown extends StatelessWidget {
         // A form field reads its first value once: keyed, it follows the suggestion as the cities and the position load.
         key: ValueKey('city-$cityId-${cities.length}'),
         initialValue: cityId,
+        isExpanded: true,
         items: [for (final c in cities) DropdownMenuItem(value: c.id, child: Text(c.name))],
         onChanged: cities.isEmpty ? null : onChanged,
         hint: Text(cities.isEmpty ? 'Loading cities…' : 'Choose your city', style: t.body.copyWith(color: TtColors.navy500)),

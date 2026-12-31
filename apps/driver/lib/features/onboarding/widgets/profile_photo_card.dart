@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 import '../../../router/routes.dart';
 import '../../../state/driver_account.dart';
@@ -50,6 +51,8 @@ class ProfilePhotoCard extends ConsumerWidget {
               ),
             ),
           );
+    // Tamil words are too long to share the row with the button.
+    final below = TrScope.of(context) != null;
     return Container(
       padding: const EdgeInsets.all(TtSpacing.l),
       decoration: BoxDecoration(
@@ -57,7 +60,8 @@ class ProfilePhotoCard extends ConsumerWidget {
         borderRadius: TtRadii.cardRadius,
         border: Border.all(color: rejected ? TtColors.error : TtColors.divider),
       ),
-      child: Row(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Row(children: [
         DriverAvatar(driver: profile, size: 44, tone: AvatarTone.navy),
         const SizedBox(width: TtSpacing.m),
         Expanded(
@@ -66,8 +70,9 @@ class ProfilePhotoCard extends ConsumerWidget {
             Text(subtitle, style: t.bodySmall.copyWith(color: rejected ? TtColors.error : TtColors.navy500)),
           ]),
         ),
-        const SizedBox(width: TtSpacing.s),
-        trailing,
+        if (!below) ...[const SizedBox(width: TtSpacing.s), trailing],
+        ]),
+        if (below) ...[const SizedBox(height: TtSpacing.m), trailing],
       ]),
     );
   }

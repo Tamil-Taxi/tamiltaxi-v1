@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 
 /// "#NammaOoru · Made in Coimbatore" footer at the end of the passenger home sheet: a full-width picture in navy
 /// line art with coral touches (gopurams, the clock tower, the Nilgiri hills and train, an auto, a bike taxi and a

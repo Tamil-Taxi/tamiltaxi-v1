@@ -57,7 +57,7 @@ Future<void> explainBackgroundPermissions(BuildContext context) async {
 
 Future<bool> _overlayGranted() async {
   try {
-    return await FlutterOverlayWindow.isPermissionGranted();
+    return await FlutterOverlayWindow.isPermissionGranted() || !await OfferAlerts.hasOverlaySetting();
   } catch (_) {
     return true; // Not supported here: nothing to ask.
   }

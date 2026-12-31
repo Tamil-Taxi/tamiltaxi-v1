@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 import '../../common/showcase.dart';
 import '../../state/booking_prefs.dart';
@@ -410,13 +411,13 @@ class _HelpersSheetState extends State<_HelpersSheet> {
       const SizedBox(height: TtSpacing.l),
       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         IconButton.outlined(
-          tooltip: 'Fewer',
+          tooltip: context.tr('Fewer'),
           onPressed: _n > 0 ? () => setState(() => _n--) : null,
           icon: const Icon(Symbols.remove_rounded),
         ),
         SizedBox(width: 72, child: Text('$_n', textAlign: TextAlign.center, style: TtTextStyles.tabular(t.h1))),
         IconButton.outlined(
-          tooltip: 'More',
+          tooltip: context.tr('More'),
           onPressed: _n < BookingPrefs.maxHelpers ? () => setState(() => _n++) : null,
           icon: const Icon(Symbols.add_rounded),
         ),

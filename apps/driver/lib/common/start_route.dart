@@ -22,5 +22,5 @@ Future<String> driverStartRoute(DriverRepository repo) async {
 /// D-03c first while anything it asks for is still off (after the OTP and at start-up, live API), then [route].
 Future<String> permissionsFirst(WidgetRef ref, String route) async {
   await ref.read(missingPermissionsProvider.notifier).refresh();
-  return ref.read(missingPermissionsProvider).isEmpty ? route : Routes.permissions(next: route);
+  return ref.read(missingPermissionsProvider.notifier).blocking.isEmpty ? route : Routes.permissions(next: route);
 }

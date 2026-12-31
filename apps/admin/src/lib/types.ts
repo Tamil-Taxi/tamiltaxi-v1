@@ -294,6 +294,31 @@ export interface DriverOfferStats {
   readonly minOffers: number;
 }
 
+export type RequestPeriod = "today" | "week" | "month" | "all";
+export type RequestShow = "all" | "accepted" | "completed" | "cancelled" | "declined" | "ignored" | "closed" | "released" | "skipped";
+
+/** One request a driver was sent (or skipped for), with what became of the trip. */
+export interface DriverRequest {
+  readonly id: string;
+  readonly offeredAt: string;
+  readonly outcome: TripOfferOutcome | null;
+  readonly answerSeconds: number | null;
+  readonly pickupKm: number | null;
+  readonly pickupEtaMin: number | null;
+  readonly isByHand: boolean;
+  readonly trip: Pick<Trip, "id" | "kind" | "vehicleKind" | "status" | "pickupName" | "dropName" | "fareTotal"> & {
+    /** Another driver has (or had) the trip. */
+    readonly isWithOther: boolean;
+  };
+  /** How the trip was cancelled while this driver had it. */
+  readonly cancelled: { readonly by: "PASSENGER" | "DRIVER" | "SYSTEM" | "ADMIN"; readonly code: string } | null;
+}
+
+/** GET /admin/drivers/:id/requests, newest first. */
+export interface DriverRequests extends Paged<DriverRequest> {
+  readonly counts: Record<RequestShow, number>;
+}
+
 export type EarningsPeriod = "today" | "week" | "month";
 
 /** GET /admin/drivers/:id/earnings: the driver's earnings as their app shows them (D-23). */
@@ -550,6 +575,11 @@ export interface DispatchSearch {
   readonly inRange: number;
   /** Left after drivers who said no, paused drivers, the rider's own account and booking preferences. */
   readonly eligible: number;
+  /** Why the others were left out, each driver counted once; null (or missing) on rounds logged before 28 Dec 2026. */
+  readonly saidNo?: number | null;
+  readonly paused?: number | null;
+  readonly ownAccount?: number | null;
+  readonly prefsMismatch?: number | null;
 }
 
 /** One driver the trip was offered to (or skipped). */

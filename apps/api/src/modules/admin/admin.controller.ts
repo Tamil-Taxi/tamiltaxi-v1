@@ -21,9 +21,11 @@ import { AdminService } from './admin.service.js';
 import type { AdminStats, Paged } from './admin.types.js';
 import { AuditInterceptor } from './audit.interceptor.js';
 import type { DispatchLogView } from './dispatch-log-view.js';
+import type { DriverRequestsPage } from './driver-requests.js';
 import { ApprovalsQueryDto, ApproveDriversDto } from './dto/approvals.dto.js';
 import { DocumentReviewDto } from './dto/document-review.dto.js';
 import { AdminDriverProfileDto } from './dto/people.dto.js';
+import { DriverRequestsQueryDto } from './dto/driver-requests-query.dto.js';
 import { DriverStatusDto } from './dto/driver-status.dto.js';
 import { ListQueryDto } from './dto/list-query.dto.js';
 import { TicketStatusDto } from './dto/ticket-status.dto.js';
@@ -100,6 +102,16 @@ export class AdminController {
   async driverOfferStats(@Param('id') id: string): Promise<DriverOfferStats> {
     const [stats, s] = await Promise.all([this.offerStats.forDriver(id), this.settings.all()]);
     return driverOfferStats(stats, s);
+  }
+
+  /**
+   * Every request the driver was sent and what became of it, from the dispatch log: ?period=today|week|month (default)|all,
+   * ?show=all (default)|accepted|completed|cancelled|declined|ignored|closed|released|skipped, ?page, with counts per `show`.
+   */
+  @Get('drivers/:id/requests')
+  @Needs('drivers.view')
+  driverRequests(@Param('id') id: string, @Query() q: DriverRequestsQueryDto): Promise<DriverRequestsPage> {
+    return this.dispatch.driverRequests(id, q);
   }
 
   /** The driver's earnings as their app shows them (D-23): ?period=today (default) | week | month. */

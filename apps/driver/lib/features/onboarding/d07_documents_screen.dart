@@ -1,10 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 import '../../router/routes.dart';
 import '../../state/driver_account.dart';
@@ -73,9 +74,14 @@ class _D07DocumentsScreenState extends ConsumerState<D07DocumentsScreen> {
     if (!silent) setState(() => _checking = true);
     bool? ok;
     final identity = ref.read(identityProvider.notifier);
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
       ok = await ref.read(kycProvider.notifier).checkApplication();
-      if (_live) await identity.refresh();
+      if (_live) {
+        await identity.refresh();
+        // The photo's review shows here too.
+        ref.invalidate(driverProfileProvider);
+      }
     } on Exception catch (e) {
       if (!mounted) return;
       setState(() => _checking = false);
@@ -88,6 +94,12 @@ class _D07DocumentsScreenState extends ConsumerState<D07DocumentsScreen> {
     setState(() => _checking = false);
     if (ok == true) {
       _poll?.cancel();
+      // Home shows its own copy of the approval: without this it still said "under review", with Go online locked.
+      if (_live) {
+        container.invalidate(driverApprovalProvider);
+        await container.read(driverApprovalProvider.future);
+        if (!mounted) return;
+      }
       if (ModalRoute.of(context)?.isCurrent == false) return;
       showTtSnack(
         context,

@@ -1,123 +1,147 @@
-import { HandIcon, MapPinnedIcon, PhoneIcon, RadarIcon, SearchIcon } from "lucide-react";
+import { HandIcon, MapPinnedIcon, PhoneIcon, RadarIcon } from "lucide-react";
 import Link from "next/link";
 
 import { PlateBadge } from "@/components/common/status";
+import { TonePill } from "@/components/common/tone-pill";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   NEARBY_STATE,
+  dispatchBatches,
+  dispatchFigures,
   dispatchHeadline,
-  dispatchRows,
   formatClock,
+  foundLine,
   isSkip,
+  leftOutLine,
   offerOutcome,
   pickupLine,
-  searchLine,
-  type DispatchTone,
+  repeatLine,
+  sinceStart,
+  tallyLine,
+  type BatchOffer,
+  type DispatchBatch,
 } from "@/lib/dispatch";
 import { formatAgo, formatPhone, vehicleLabel } from "@/lib/format";
-import type { DispatchLog, DispatchOffer, NearbyDriver, TripStatus } from "@/lib/types";
+import type { DispatchLog, NearbyDriver, TripStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import { OfferRideButton } from "./offer-ride-button";
 
-const TONE: Record<DispatchTone, string> = {
-  success: "bg-success-tint text-success-text",
-  warning: "bg-warning-tint text-warning-text",
-  error: "bg-error-tint text-error",
-  brand: "bg-coral-50 text-coral-700",
-  neutral: "bg-info-tint text-navy-700",
-  muted: "bg-muted text-muted-foreground",
-};
-
-function Pill({ tone, title, children }: { tone: DispatchTone; title?: string; children: React.ReactNode }) {
-  return (
-    <span title={title} className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap", TONE[tone])}>
-      {children}
-    </span>
-  );
-}
-
-/** "Who got this ride": search rounds and offers in time order, with how each offer ended. [log] null: it didn't load. */
+/** "Who got this ride": the search batches in time order, each with what it found and how its offers ended. [log] null: it didn't load. */
 export function DispatchLogCard({ log, status, className }: { log: DispatchLog | null; status: TripStatus; className?: string }) {
   const headline = log && dispatchHeadline(log, status);
-  const rows = log ? dispatchRows(log) : [];
+  const batches = log ? dispatchBatches(log) : [];
   return (
     <Card id="dispatch" className={cn("scroll-mt-20", className)}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 font-semibold">
           <RadarIcon className="size-4 text-coral-600" /> Who got this ride
         </CardTitle>
-        <CardDescription>Every search for a driver and every driver offered the trip, oldest first.</CardDescription>
+        <CardDescription>Each search for a driver and who it asked, oldest first. The radius is a straight line; km to the pickup are by road.</CardDescription>
         {headline && (
           <CardAction>
-            <Pill tone={headline.tone}>{headline.text}</Pill>
+            <TonePill tone={headline.tone}>{headline.text}</TonePill>
           </CardAction>
         )}
       </CardHeader>
       <CardContent>
         {!log ? (
           <p className="text-sm text-muted-foreground">The dispatch log couldn&apos;t be loaded. Refresh to try again.</p>
-        ) : rows.length === 0 ? (
+        ) : batches.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {status === "SCHEDULED"
               ? "Nothing yet: the search for a driver starts at the trip's time."
               : "Nothing logged: this trip was booked before the dispatch log started, or never searched for a driver."}
           </p>
         ) : (
-          <ol className="max-h-[28rem] divide-y overflow-y-auto pr-1">
-            {rows.map((r) =>
-              r.kind === "search" ? (
-                <li key={r.search.id} className="flex items-start gap-3 py-2 text-xs text-muted-foreground">
-                  <span className="w-[5.5rem] shrink-0 tabular-nums">{formatClock(r.at)}</span>
-                  <span className="flex items-center gap-1.5">
-                    <SearchIcon className="size-3.5 shrink-0" aria-hidden /> {searchLine(r.search)}
-                  </span>
-                </li>
-              ) : (
-                <OfferRow key={r.offer.id} offer={r.offer} />
-              ),
-            )}
-          </ol>
+          <div className="space-y-4">
+            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-4">
+              {dispatchFigures(log).map((f) => (
+                <div key={f.label} className="bg-card px-3 py-2.5">
+                  <dt className="text-xs text-muted-foreground">{f.label}</dt>
+                  <dd className="mt-0.5 text-base font-semibold text-navy-900 tabular-nums">{f.value}</dd>
+                  {f.note && <dd className="text-[11px] text-muted-foreground">{f.note}</dd>}
+                </div>
+              ))}
+            </dl>
+            <ol className="max-h-[36rem] space-y-3 overflow-y-auto pr-1">
+              {batches.map((b) => (
+                <BatchGroup key={b.search?.id ?? "early"} batch={b} number={b.search ? log.searches.indexOf(b.search) + 1 : null} log={log} />
+              ))}
+            </ol>
+          </div>
         )}
       </CardContent>
     </Card>
   );
 }
 
-function OfferRow({ offer: o }: { offer: DispatchOffer }) {
+/** One search batch: when, how far, what it found and who was left out, then the drivers it asked. */
+function BatchGroup({ batch: { search, offers }, number, log }: { batch: DispatchBatch; number: number | null; log: DispatchLog }) {
+  const since = search && sinceStart(log, search.at);
+  const details = search ? [foundLine(search), leftOutLine(search), repeatLine(search)].filter((x) => x !== null) : [];
+  return (
+    <li className="overflow-hidden rounded-lg border">
+      <div className="space-y-1 bg-muted/40 px-3 py-2.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+          <p className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium text-navy-900">
+            {search ? `Batch ${number} · within ${Number(search.radiusKm.toFixed(1))} km` : "Before the first logged search"}
+            {search && (
+              <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                {formatClock(search.at)}
+                {since && ` (${since})`}
+              </span>
+            )}
+          </p>
+          <span className="text-xs text-muted-foreground">{tallyLine(offers.map((o) => o.offer))}</span>
+        </div>
+        {details.map((line) => (
+          <p key={line} className="text-xs text-muted-foreground">
+            {line}
+          </p>
+        ))}
+      </div>
+      {offers.length > 0 && (
+        <ul className="divide-y border-t">
+          {offers.map((o) => (
+            <OfferRow key={o.offer.id} item={o} />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+function OfferRow({ item: { offer: o, attempt, takenBy } }: { item: BatchOffer }) {
   const outcome = offerOutcome(o);
   const skipped = isSkip(o);
-  const pickup = pickupLine(o);
+  const hint = takenBy ? `${takenBy} took it first` : outcome.hint;
+  const details = [
+    pickupLine(o),
+    `${skipped ? "Skipped" : "Asked"} at ${formatClock(o.offeredAt)}`,
+    attempt !== null && attempt > 1 && `Request ${attempt} to this driver`,
+  ].filter(Boolean);
   return (
-    <li className={cn("flex items-start gap-3 py-2.5", skipped && "opacity-70")}>
-      <span className="w-[5.5rem] shrink-0 pt-0.5 text-xs text-muted-foreground tabular-nums">{formatClock(o.offeredAt)}</span>
-      <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-3 gap-y-1">
-        <div className="min-w-0 space-y-1">
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-            <Link href={`/drivers/${o.driver.id}`} className={cn("font-medium hover:text-coral-600 hover:underline", skipped ? "text-navy-700" : "text-navy-900")}>
-              {o.driver.name ?? "Driver"}
-            </Link>
-            <PlateBadge plate={o.driver.plate} />
-            <span className="text-xs text-muted-foreground">{vehicleLabel(o.driver.vehicleKind)}</span>
-          </p>
-          {(pickup || o.byAdmin) && (
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-              {pickup}
-              {o.byAdmin && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-info-tint px-2 py-0.5 text-[11px] font-medium text-navy-700">
-                  <HandIcon className="size-3" aria-hidden /> Offered by hand by {o.byAdmin.name ?? "an admin"}
-                </span>
-              )}
-            </p>
-          )}
-          {skipped && outcome.hint && <p className="text-xs text-muted-foreground">{outcome.hint}</p>}
-        </div>
-        <Pill tone={outcome.tone} title={skipped ? undefined : (outcome.hint ?? undefined)}>
-          {outcome.label}
-        </Pill>
+    <li className={cn("flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5 px-3 py-2.5", skipped && "opacity-70", o.outcome === "ACCEPTED" && "bg-success-tint/40")}>
+      <div className="min-w-0 space-y-1">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+          <Link href={`/drivers/${o.driver.id}`} className={cn("font-medium hover:text-coral-600 hover:underline", skipped ? "text-navy-700" : "text-navy-900")}>
+            {o.driver.name ?? "Driver"}
+          </Link>
+          <PlateBadge plate={o.driver.plate} />
+          <span className="text-xs text-muted-foreground">{vehicleLabel(o.driver.vehicleKind)}</span>
+        </p>
+        <p className="text-xs text-muted-foreground tabular-nums">{details.join(" · ")}</p>
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+        {o.byAdmin && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-info-tint px-2 py-0.5 text-[11px] font-medium text-navy-700">
+            <HandIcon className="size-3" aria-hidden /> Offered by hand by {o.byAdmin.name ?? "an admin"}
+          </span>
+        )}
       </div>
+      <TonePill tone={outcome.tone}>{outcome.label}</TonePill>
     </li>
   );
 }
@@ -190,9 +214,9 @@ export function NearbyDriversCard({
                   </TableCell>
                   <TableCell className="text-right whitespace-nowrap tabular-nums">{d.distanceKm.toFixed(1)} km</TableCell>
                   <TableCell className="max-w-64 whitespace-normal">
-                    <Pill tone={state.tone} title={d.reason ?? undefined}>
+                    <TonePill tone={state.tone} title={d.reason ?? undefined}>
                       {state.label}
-                    </Pill>
+                    </TonePill>
                     {note && <span className="mt-1 block text-xs text-muted-foreground">{note}</span>}
                   </TableCell>
                   <TableCell className="pr-4">

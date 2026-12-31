@@ -56,11 +56,31 @@ export function dispatchHeadline(log: DispatchLog, status: TripStatus): { text: 
 
 const km = (n: number): string => `${Number(n.toFixed(1))} km`;
 
-/** "Searched 5 km: 3 in range, 2 eligible", with "(×7, to 9:41:31 pm)" when the same round repeated. */
-export function searchLine(s: DispatchSearch): string {
-  const found = s.inRange === 0 ? "nobody in range" : `${s.inRange} in range, ${s.eligible === 0 ? "none" : s.eligible} eligible`;
-  const repeated = s.repeats > 1 ? ` (×${s.repeats}, to ${formatClock(s.lastAt)})` : "";
-  return `Searched ${km(s.radiusKm)}: ${found}${repeated}`;
+/** What a batch found: "3 free drivers in range, 2 could take it" or "No free driver in range". */
+export function foundLine(s: Pick<DispatchSearch, "inRange" | "eligible">): string {
+  if (s.inRange === 0) return "No free driver in range";
+  return `${count(s.inRange, "free driver", "free drivers")} in range, ${s.eligible === 0 ? "none" : s.eligible} could take it`;
+}
+
+/**
+ * Why drivers in range were left out: "Left out: 1 said no, 2 by their booking preferences". Without the reasons
+ * (rounds logged before they were kept), only how many; null when nobody was.
+ */
+export function leftOutLine(s: DispatchSearch): string | null {
+  const left = s.inRange - s.eligible;
+  if (left <= 0) return null;
+  const reasons = [
+    s.saidNo && `${s.saidNo} said no or dropped this trip`,
+    s.paused && `${s.paused} paused`,
+    s.ownAccount && "the rider's own driver account",
+    s.prefsMismatch && `${s.prefsMismatch} by their booking preferences`,
+  ].filter(Boolean);
+  return `Left out: ${reasons.length ? reasons.join(", ") : count(left, "driver", "drivers")}`;
+}
+
+/** "Ran 7 times, last at 9:41:31 pm" for a batch that found the same again; null when it ran once. */
+export function repeatLine(s: Pick<DispatchSearch, "repeats" | "lastAt">): string | null {
+  return s.repeats > 1 ? `Ran ${s.repeats} times, last at ${formatClock(s.lastAt)}` : null;
 }
 
 /** "1.2 km · 4 min to the pickup"; null when the driver had no GPS fix (and for skips). */
@@ -94,15 +114,84 @@ export function offerOutcome(o: Pick<DispatchOffer, "outcome" | "answerSeconds">
 
 export const isSkip = (o: Pick<DispatchOffer, "outcome">): boolean => o.outcome === "SKIPPED_BUSY" || o.outcome === "SKIPPED_FULL";
 
-export type DispatchRow = { readonly kind: "search"; readonly at: string; readonly search: DispatchSearch } | { readonly kind: "offer"; readonly at: string; readonly offer: DispatchOffer };
+/** An offer in its batch. */
+export interface BatchOffer {
+  readonly offer: DispatchOffer;
+  /** Which request to this driver for this trip it is (2: asked again); null for skips. */
+  readonly attempt: number | null;
+  /** Who took the trip, when that is what closed this offer. */
+  readonly takenBy: string | null;
+}
 
-/** Search rounds and offers in one list, oldest first (a round before the offers it led to). */
-export function dispatchRows(log: Pick<DispatchLog, "searches" | "offers">): DispatchRow[] {
-  const rows: DispatchRow[] = [
-    ...log.searches.map((search) => ({ kind: "search" as const, at: search.at, search })),
-    ...log.offers.map((offer) => ({ kind: "offer" as const, at: offer.offeredAt, offer })),
+/** A search round and the offers sent from it. [search] null: offers logged before any round (its write failed). */
+export interface DispatchBatch {
+  readonly search: DispatchSearch | null;
+  readonly offers: BatchOffer[];
+}
+
+/** An accept closes the other open offers at once; allow for slow writes. */
+const CLOSED_BY_ACCEPT_MS = 5_000;
+
+/** The log as batches, oldest first: each search round with the offers made until the next one. */
+export function dispatchBatches(log: Pick<DispatchLog, "searches" | "offers">): DispatchBatch[] {
+  const searches = [...log.searches].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const batches: DispatchBatch[] = searches.map((search) => ({ search, offers: [] }));
+  const early: DispatchBatch = { search: null, offers: [] };
+  const attempts = new Map<string, number>();
+  const accepts = log.offers.filter((o) => o.outcome === "ACCEPTED" && o.answeredAt);
+  for (const offer of [...log.offers].sort((a, b) => Date.parse(a.offeredAt) - Date.parse(b.offeredAt))) {
+    let attempt: number | null = null;
+    if (!isSkip(offer)) {
+      attempt = (attempts.get(offer.driver.id) ?? 0) + 1;
+      attempts.set(offer.driver.id, attempt);
+    }
+    const closedAt = offer.outcome === "CLOSED" && offer.answeredAt ? Date.parse(offer.answeredAt) : null;
+    const taker = closedAt === null ? undefined : accepts.find((a) => Math.abs(closedAt - Date.parse(a.answeredAt!)) <= CLOSED_BY_ACCEPT_MS);
+    const batch = batches.findLast((b) => Date.parse(b.search!.at) <= Date.parse(offer.offeredAt)) ?? early;
+    batch.offers.push({ offer, attempt, takenBy: taker ? (taker.driver.name ?? "Another driver") : null });
+  }
+  return early.offers.length ? [early, ...batches] : batches;
+}
+
+const TALLY: readonly (readonly [DispatchOffer["outcome"], string])[] = [
+  ["ACCEPTED", "accepted"],
+  [null, "waiting"],
+  ["DECLINED", "declined"],
+  ["TIMED_OUT", "no answer"],
+  ["RELEASED", "passed on"],
+  ["CLOSED", "closed"],
+  ["SKIPPED_BUSY", "skipped, on a trip"],
+  ["SKIPPED_FULL", "skipped, requests full"],
+];
+
+/** How offers ended: "1 accepted · 1 closed"; "No request sent" without any. */
+export function tallyLine(offers: readonly Pick<DispatchOffer, "outcome">[]): string {
+  const parts = TALLY.flatMap(([outcome, label]) => {
+    const n = offers.filter((o) => o.outcome === outcome).length;
+    return n ? [`${n} ${label}`] : [];
+  });
+  return parts.length ? parts.join(" · ") : "No request sent";
+}
+
+/** The figures on top of the card. */
+export function dispatchFigures(log: DispatchLog): { label: string; value: string; note: string | null }[] {
+  const { summary: s } = log;
+  const sent = log.offers.filter((o) => !isSkip(o));
+  const radii = log.searches.map((x) => x.radiusKm);
+  const [from, to] = [Math.min(...radii), Math.max(...radii)];
+  return [
+    { label: s.acceptedAt ? "Time to accept" : "Time searched", value: s.waitSeconds !== null ? formatSeconds(s.waitSeconds) : "-", note: null },
+    { label: "Search batches", value: String(log.searches.length), note: s.searchRounds > log.searches.length ? `${s.searchRounds} searches in all` : null },
+    { label: "Search radius", value: radii.length ? km(to) : "-", note: radii.length && km(from) !== km(to) ? `Widened from ${km(from)}` : null },
+    { label: "Requests sent", value: String(sent.length), note: sent.length ? `To ${count(new Set(sent.map((o) => o.driver.id)).size, "driver", "drivers")}` : null },
   ];
-  return rows.sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || (a.kind === b.kind ? 0 : a.kind === "search" ? -1 : 1));
+}
+
+/** "+36 s": how long after the first search something happened; null at the start. */
+export function sinceStart(log: Pick<DispatchLog, "summary">, at: string): string | null {
+  const start = log.summary.firstSearchAt;
+  const s = start ? Math.round((Date.parse(at) - Date.parse(start)) / 1000) : 0;
+  return s > 0 ? `+${formatSeconds(s)}` : null;
 }
 
 /** The drivers-near-the-pickup list's state pill. */

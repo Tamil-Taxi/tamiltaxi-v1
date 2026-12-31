@@ -1,9 +1,10 @@
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 
 /// Labelled text field in the Tamil Taxi style (input-bg fill, 12px radius, coral focus ring).
 class TtTextField extends StatelessWidget {
@@ -83,8 +84,8 @@ class TtTextField extends StatelessWidget {
           textCapitalization: textCapitalization,
           style: t.body.copyWith(color: enabled ? TtColors.navy900 : TtColors.navy500),
           decoration: InputDecoration(
-            hintText: hint,
-            errorText: errorText,
+            hintText: hint == null ? null : context.tr(hint!),
+            errorText: errorText == null ? null : context.tr(errorText!),
             prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, color: TtColors.navy500),
             suffixIcon: suffix,
           ),

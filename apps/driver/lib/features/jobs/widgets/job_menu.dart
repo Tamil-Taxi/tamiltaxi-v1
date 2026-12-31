@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 /// The job screens' ⋮ menu (D-16, D-21): Help and Cancel. [cancelLabel]: "Cancel ride" / "Cancel delivery".
 class JobMoreMenu extends StatelessWidget {
@@ -21,7 +22,7 @@ class JobMoreMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.type;
     return PopupMenuButton<String>(
-      tooltip: 'More options',
+      tooltip: context.tr('More options'),
       icon: Container(
         width: 48,
         height: 48,

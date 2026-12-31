@@ -1,10 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 
 /// A 4- or 6-box OTP input. Boxes are drawn over one hidden text field, so paste and
 /// the system keyboard work normally. Increment [shakeTrigger] to play the error shake.

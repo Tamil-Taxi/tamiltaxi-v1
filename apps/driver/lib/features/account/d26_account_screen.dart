@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 import '../../common/flags.dart';
 import '../../common/showcase.dart';
 import '../../router/routes.dart';
+import '../../state/app_language.dart';
 import '../../state/booking_prefs.dart';
 import '../../state/car_owner.dart';
 import '../../state/driver_account.dart';
@@ -15,6 +17,7 @@ import '../../state/live_helpers.dart';
 import '../home/widgets/navy_header.dart';
 import 'account_providers.dart';
 import 'services_screen.dart';
+import 'widgets/language_sheet.dart';
 
 /// D-26 Driver account: profile header, Vehicle & documents, Car owner (only when one invited them), Services, Rate card, Booking preferences, UPI ID,
 /// Emergency contact, Help & support, Terms, Design gallery (dev builds) and Log out. No Delete account:
@@ -129,6 +132,12 @@ class _D26AccountScreenState extends ConsumerState<D26AccountScreen> {
                   title: 'Rate card',
                   subtitle: 'What each trip pays',
                   onTap: act(() => context.push(Routes.rateCard)),
+                ),
+                TtListTile(
+                  icon: Symbols.translate_rounded,
+                  title: 'Language / மொழி',
+                  subtitle: ref.watch(appLanguageProvider).label,
+                  onTap: act(() => showLanguageSheet(context)),
                 ),
                 TtListTile(
                   icon: Symbols.tune_rounded,

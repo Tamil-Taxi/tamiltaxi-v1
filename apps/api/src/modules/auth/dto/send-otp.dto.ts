@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { IsIn, IsOptional, Matches } from 'class-validator';
+import { IsIn, IsLatitude, IsLongitude, IsOptional, Matches } from 'class-validator';
 
 import { NormalizePhone } from '../../../core/validation/normalize-phone.js';
 import { LOGIN_APPS, type LoginApp } from './verify-otp.dto.js';
@@ -15,4 +15,13 @@ export class SendOtpDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.toLowerCase() : value))
   @IsIn(LOGIN_APPS, { message: 'app must be passenger, driver or operator' })
   app?: LoginApp;
+
+  /** Where the phone is (driver app from 0.1.9): no code goes to a new driver outside every service area. */
+  @IsOptional()
+  @IsLatitude()
+  lat?: number;
+
+  @IsOptional()
+  @IsLongitude()
+  lng?: number;
 }

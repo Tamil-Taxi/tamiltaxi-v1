@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 /// Small "Rate Priya" sheet after collecting payment. Pops with the star count, or 0 for Skip.
 class RateCustomerSheet extends StatefulWidget {

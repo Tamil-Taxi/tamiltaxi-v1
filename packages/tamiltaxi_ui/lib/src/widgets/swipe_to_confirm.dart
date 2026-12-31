@@ -1,10 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 
 /// Swipe-to-confirm button (driver app: "Swipe to start ride"). Releasing past 85%
 /// confirms; otherwise the knob springs back. Screen readers get a plain tap action.

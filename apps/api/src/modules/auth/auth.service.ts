@@ -10,7 +10,9 @@ import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { countHit, TooManyRequestsException } from '../../core/rate-limit/rate-limit.js';
 import { RedisService } from '../../core/redis/redis.service.js';
 import type { User } from '../../generated/prisma/client.js';
-import { AdminLevel, AppKind, Role } from '../../generated/prisma/enums.js';
+import { AdminLevel, AppKind, DriverStatus, Role } from '../../generated/prisma/enums.js';
+import { GeoService } from '../geo/geo.service.js';
+import { SettingsService } from '../settings/settings.service.js';
 import type { LoginApp } from './dto/verify-otp.dto.js';
 import { OtpService } from './otp.service.js';
 
@@ -57,10 +59,32 @@ export class AuthService {
     private readonly access: UserAccessService,
     private readonly redis: RedisService,
     @Inject(ENV) private readonly env: Env,
+    private readonly geo: GeoService,
+    private readonly settings: SettingsService,
   ) {}
 
   static normalise(phone: string): string {
     return `+91${phone.replace(/^\+91/, '')}`;
+  }
+
+  /** Sends the login code, unless the driver app asks from where we don't run ([assertServed]): codes cost money. */
+  async sendCode(params: { phone: string; app?: LoginApp; lat?: number; lng?: number }): Promise<{ expiresInSeconds: number }> {
+    const phone = AuthService.normalise(params.phone);
+    const { lat, lng } = params;
+    if (params.app === 'driver' && lat !== undefined && lng !== undefined) await this.assertServed(phone, { lat, lng });
+    return this.otp.send(phone, params.app);
+  }
+
+  /**
+   * 403 OUTSIDE_SERVICE_AREA when [point] is further from every service area than a driver may go online
+   * (DriversService.goOnline). Approved drivers pass (an outstation trip takes them away), and so do the Play review phones.
+   */
+  private async assertServed(phone: string, point: { lat: number; lng: number }): Promise<void> {
+    if (this.env.reviewPhones.includes(phone)) return;
+    const s = await this.settings.all();
+    if (await this.geo.isNearService(point, Math.max(s.searchRadiusKm, s.maxSearchRadiusKm))) return;
+    if (await this.prisma.driver.count({ where: { user: { phone }, status: DriverStatus.APPROVED } })) return;
+    throw new ForbiddenException({ message: "Tamil Taxi isn't running in your area yet", code: 'OUTSIDE_SERVICE_AREA' });
   }
 
   async verify(params: { phone: string; code: string; app?: LoginApp }): Promise<LoginResult> {

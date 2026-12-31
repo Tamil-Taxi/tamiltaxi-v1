@@ -1,9 +1,10 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 
 /// Circular countdown (D-15 / D-20). Runs by itself for [duration] and calls [onFinished].
 /// Shows a navy "9s" badge at the top and [child] in the centre.

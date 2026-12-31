@@ -1,12 +1,13 @@
 import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart' as perm;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../overlay/offer_alerts.dart';
 import 'driver_location.dart';
 
 /// Android permissions that ride requests depend on. D-03c asks for all of them before the driver gets past
-/// sign-in (live API); Home shows a banner for the first missing one (besides location, which has its own
+/// sign-in (live API), but only the [isRequired] ones must be allowed: some phones can't turn the others on; Home shows a banner for the first missing one (besides location, which has its own
 /// [LocationAccess] banner) until it's allowed.
 enum AppPermission {
   /// Precise location, "while using the app" (the online foreground service keeps it in the background).
@@ -22,7 +23,10 @@ enum AppPermission {
   fullScreen,
 
   /// No battery limits (battery optimisation off): the phone's battery saver doesn't pause requests and GPS.
-  battery,
+  battery;
+
+  /// No rides without it. The others only have to be tried once.
+  bool get isRequired => this == location || this == notifications;
 }
 
 /// Reads and asks for the [AppPermission]s (overridable in tests).
@@ -30,6 +34,9 @@ class AppPermissionChecker {
   const AppPermissionChecker();
 
   static const _locator = DriverLocator();
+
+  /// Whether this phone has the setting at all.
+  Future<bool> isAvailable(AppPermission p) async => p != AppPermission.overlay || await OfferAlerts.hasOverlaySetting();
 
   Future<bool> isGranted(AppPermission p) async {
     try {
@@ -50,8 +57,9 @@ class AppPermissionChecker {
     }
   }
 
-  /// Asks for [p]: the system prompt while Android still shows it, else the matching settings page.
-  Future<void> request(AppPermission p) async {
+  /// Asks for [p]: the system prompt while Android still shows it, else the matching settings page. [again]: it was
+  /// asked before and is still off.
+  Future<void> request(AppPermission p, {bool again = false}) async {
     try {
       switch (p) {
         case AppPermission.location:
@@ -69,7 +77,9 @@ class AppPermissionChecker {
         case AppPermission.fullScreen:
           await OfferAlerts.openFullScreenIntentSettings();
         case AppPermission.battery:
-          await perm.Permission.ignoreBatteryOptimizations.request();
+          final status = await perm.Permission.ignoreBatteryOptimizations.request();
+          // Some phones ignore Android's dialog: their own switch is on the app's settings page (Battery).
+          if (again && !status.isGranted) await perm.openAppSettings();
       }
     } catch (_) {
       // No settings screen on this platform.
@@ -82,23 +92,46 @@ final appPermissionCheckerProvider = Provider<AppPermissionChecker>((ref) => con
 /// The missing [AppPermission]s, most important first. Refreshed when Home or D-03c opens and whenever the driver
 /// comes back to the app (e.g. from a settings page), so the banner goes away and D-03c ticks once allowed.
 class MissingPermissionsController extends Notifier<List<AppPermission>> {
+  static const _triedKey = 'tamiltaxi.driver.triedPermissions';
+  final _tried = <String>{};
+
   @override
   List<AppPermission> build() => const [];
+
+  /// The missing ones that keep D-03c's Continue closed: required, or not tried yet.
+  List<AppPermission> get blocking => [for (final p in state) if (p.isRequired || !_tried.contains(p.name)) p];
 
   Future<void> refresh() async {
     final checker = ref.read(appPermissionCheckerProvider);
     final missing = [
       for (final p in AppPermission.values)
-        if (!await checker.isGranted(p)) p,
+        if (await checker.isAvailable(p) && !await checker.isGranted(p)) p,
     ];
+    try {
+      _tried.addAll((await SharedPreferences.getInstance()).getStringList(_triedKey) ?? const []);
+    } catch (_) {
+      // No preferences (widget tests): kept for this run only.
+    }
     if (ref.mounted) state = missing;
   }
 
   Future<void> fix(AppPermission p) async {
-    await ref.read(appPermissionCheckerProvider).request(p);
+    final again = !_tried.add(p.name);
+    try {
+      await (await SharedPreferences.getInstance()).setStringList(_triedKey, [..._tried]);
+    } catch (_) {
+      // As in [refresh].
+    }
+    await ref.read(appPermissionCheckerProvider).request(p, again: again);
     await refresh();
   }
 }
+
+/// The [AppPermission]s this phone has.
+final availablePermissionsProvider = FutureProvider<List<AppPermission>>((ref) async {
+  final checker = ref.watch(appPermissionCheckerProvider);
+  return [for (final p in AppPermission.values) if (await checker.isAvailable(p)) p];
+});
 
 final missingPermissionsProvider =
     NotifierProvider<MissingPermissionsController, List<AppPermission>>(MissingPermissionsController.new);

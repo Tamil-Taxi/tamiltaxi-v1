@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 import '../../common/showcase.dart';
 import '../../router/routes.dart';
@@ -87,7 +88,7 @@ class S10AccountOnHoldScreen extends StatelessWidget {
                         left: TtSpacing.xs,
                         top: TtSpacing.s,
                         child: IconButton(
-                          tooltip: 'Back',
+                          tooltip: context.tr('Back'),
                           icon: const Icon(Symbols.arrow_back_rounded, color: Colors.white),
                           onPressed: () => context.pop(),
                         ),

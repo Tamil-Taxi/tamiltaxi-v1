@@ -1,16 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tamiltaxi_driver/state/app_permissions.dart';
 
 class FakeChecker extends AppPermissionChecker {
   final granted = <AppPermission>{};
   final requested = <AppPermission>[];
+  final unavailable = <AppPermission>{};
+
+  @override
+  Future<bool> isAvailable(AppPermission p) async => !unavailable.contains(p);
 
   @override
   Future<bool> isGranted(AppPermission p) async => granted.contains(p);
 
   @override
-  Future<void> request(AppPermission p) async => requested.add(p);
+  Future<void> request(AppPermission p, {bool again = false}) async => requested.add(p);
 }
 
 void main() {
@@ -18,6 +23,7 @@ void main() {
   late ProviderContainer container;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     checker = FakeChecker();
     container = ProviderContainer(overrides: [appPermissionCheckerProvider.overrideWithValue(checker)]);
     container.listen(missingPermissionsProvider, (_, _) {});

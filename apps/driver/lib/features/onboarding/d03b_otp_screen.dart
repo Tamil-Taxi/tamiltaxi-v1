@@ -1,10 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 import 'package:tamiltaxi_sms_otp/tamiltaxi_sms_otp.dart';
 import 'package:tamiltaxi_whatsapp_otp/tamiltaxi_whatsapp_otp.dart';
 
@@ -97,7 +98,7 @@ class _D03bOtpScreenState extends ConsumerState<D03bOtpScreen> {
       await WhatsAppOtp.expectCode();
       await SmsOtp.expectCode();
       await ref.read(driverRepositoryProvider).sendOtp(_apiPhone);
-      if (mounted) showTtSnack(context, 'OTP resent on WhatsApp');
+      if (mounted) showTtSnack(context, 'OTP resent');
     } catch (e) {
       if (mounted) {
         showTtSnack(
@@ -177,7 +178,7 @@ class _D03bOtpScreenState extends ConsumerState<D03bOtpScreen> {
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('We sent a 6-digit OTP on WhatsApp to', style: t.body.copyWith(color: TtColors.navy300)),
+                Text('We sent a 6-digit OTP to', style: t.body.copyWith(color: TtColors.navy300)),
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [

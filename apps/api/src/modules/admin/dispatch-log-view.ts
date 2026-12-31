@@ -21,7 +21,7 @@ export interface DispatchOfferView {
   readonly answerSeconds: number | null;
 }
 
-export type DispatchSearchView = Pick<TripSearch, 'id' | 'at' | 'lastAt' | 'repeats' | 'radiusKm' | 'inRange' | 'eligible'>;
+export type DispatchSearchView = Omit<TripSearch, 'tripId'>;
 
 export interface DispatchSummary {
   readonly firstSearchAt: Date | null;
@@ -64,7 +64,19 @@ export function dispatchLogView(input: {
   const admins = new Map(input.admins.map((a) => [a.id, a]));
   const searches = [...input.searches]
     .sort((a, b) => a.at.getTime() - b.at.getTime())
-    .map(({ id, at, lastAt, repeats, radiusKm, inRange, eligible }) => ({ id, at, lastAt, repeats, radiusKm, inRange, eligible }));
+    .map(({ id, at, lastAt, repeats, radiusKm, inRange, eligible, saidNo, paused, ownAccount, prefsMismatch }) => ({
+      id,
+      at,
+      lastAt,
+      repeats,
+      radiusKm,
+      inRange,
+      eligible,
+      saidNo,
+      paused,
+      ownAccount,
+      prefsMismatch,
+    }));
   const offers = [...input.offers]
     .sort((a, b) => a.offeredAt.getTime() - b.offeredAt.getTime())
     .map(

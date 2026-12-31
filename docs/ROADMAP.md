@@ -46,7 +46,7 @@ The next driver upload. What goes in it is listed under **Tamil Taxi Driver › 
 - [x] Build the bundle: `cd apps/driver && ../../scripts/flutter.sh build appbundle` (upload key)
 - [x] Upload it to Production (India) with the release notes in RELEASES.md, in review 2 Nov 2026 (new
   `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` permission: our reason is in play-store/driver.md, "Other permissions")
-- [ ] Try D-03c on a Play install: every row asks, ticks once allowed, Continue opens only when all five are
+- [ ] Try D-03c on a Play install: every row asks, ticks once allowed, Continue opens once location and notifications are on and the rest tried
 - [x] In RELEASES.md, turn "Next release" into the 0.1.1 entry with its `Release:` line
 
 ---
@@ -310,6 +310,45 @@ the cab the rider booked. The driver sees which cab was booked and takes it or n
 
 > The Tamil Taxi Driver upload after 0.1.7
 
+### Ship Tamil Taxi Driver 0.1.8 to Google Play
+
+Labels: driver, release
+
+What goes in it is listed under **Tamil Taxi Driver › 0.1.8** in [RELEASES.md](RELEASES.md): the photo upload fix.
+
+- [x] Raise `version:` in `apps/driver/pubspec.yaml` to `0.1.8+10` (and `kDriverAppVersion`)
+- [x] Build the bundle (upload key), 28 Dec 2026
+- [x] Upload it to Production (India) with the release notes in RELEASES.md (sent for review 28 Dec 2026)
+- [x] Once approved: Publish in Play Console › Publishing overview (28 Dec 2026)
+- [x] Once live: Latest version `0.1.8` in admin Settings › Apps; minimum stays `0.1.7` (28 Dec 2026)
+
+---
+
+## Driver 0.1.9
+
+> The Tamil Taxi Driver upload after 0.1.8
+
+### Ship Tamil Taxi Driver 0.1.9 to Google Play
+
+Labels: driver, release
+
+What goes in it is listed under **Tamil Taxi Driver › 0.1.9** in [RELEASES.md](RELEASES.md). The owner names the date.
+
+- [x] Fix: Home stuck on "under review" after an admin approved the driver (`d17d160`, 28 Dec 2026)
+- [ ] On a phone: approve a waiting driver with Home open, and with the app in the background; Go online unlocks within
+  30 s, without closing the app
+- [x] Raise `version:` in `apps/driver/pubspec.yaml` to `0.1.9+11` (and `kDriverAppVersion`)
+- [x] Build the bundle (upload key), 31 Dec 2026
+- [x] Deploy the API at `ef18b41` or later to staging first (sign-in from 0.1.9 fails on an older API), 31 Dec 2026
+- [ ] Upload it to Production (India) with the release notes in RELEASES.md
+- [ ] Once live: Latest version `0.1.9` in admin Settings › Apps
+
+---
+
+## Driver 0.1.10
+
+> The Tamil Taxi Driver upload after 0.1.9
+
 ### Flutter 3.50.4: crash on return to the app
 
 Labels: driver, rider, plan
@@ -318,7 +357,7 @@ Google Play shows one crash in driver 0.1.6 (Android 15, 1 driver, 23 Dec 2026):
 (`BlitCopyBufferToTextureCommandGLES::Encode` under `AndroidSurfaceGLImpeller::CreateSnapshotSurface`). It is
 [flutter/197137](https://github.com/flutter/flutter/issues/197137): Impeller on OpenGL ES can crash when an image is drawn
 while the app goes to or comes back from the background. Fixed in Flutter 3.50.3; both apps are built with 3.47.4 and
-use OpenGL ES, so driver 0.1.7 and rider 0.1.6 can still hit it.
+use OpenGL ES, so driver 0.1.9 and rider 0.1.6 can still hit it.
 
 - [ ] Upgrade Flutter from 3.47.4 to 3.50.4 (all four apps and the packages): analyze, tests, maps, the bubble and the
   request card on a phone
@@ -408,6 +447,9 @@ and one check per install, and a sign-in lasts a year), but these limits could t
 Issue: #6 · Labels: launch, rider, driver
 
 - [ ] Camera: KYC document photos, delivery and ticket photos
+- [ ] Profile and document photos after Android closes the app behind the camera (driver 0.1.8): test with Developer
+  options › "Don't keep activities", and by closing the app's process while the camera is open
+- [ ] The same recovery for delivery photos and help ticket photos (both apps): they are still lost if the app is closed
 - [ ] Push notifications on both apps (open, in the background, closed)
 - [ ] Photo uploads reach storage and open in the admin
 

@@ -9,6 +9,8 @@ import { TooManyRequestsException } from '../../core/rate-limit/rate-limit.js';
 import type { RedisService } from '../../core/redis/redis.service.js';
 import { AdminLevel, AppKind, Role } from '../../generated/prisma/enums.js';
 import { ADMIN_MAX_FAILURES, ADMIN_TOKEN_TTL, AuthService, loginRole, signInApp } from './auth.service.js';
+import type { GeoService } from '../geo/geo.service.js';
+import type { SettingsService } from '../settings/settings.service.js';
 import type { OtpService } from './otp.service.js';
 
 describe('loginRole', () => {
@@ -82,7 +84,7 @@ describe('AuthService.adminLogin', () => {
     } as unknown as PrismaService;
     const jwt = { signAsync: vi.fn(async (p: object) => JSON.stringify(p)) } as unknown as JwtService;
     const access = { invalidate: vi.fn(async () => undefined) } as unknown as UserAccessService;
-    const auth = new AuthService({} as OtpService, prisma, jwt, access, fakeRedis(), { adminPhones: [OWNER_PHONE] } as unknown as Env);
+    const auth = new AuthService({} as OtpService, prisma, jwt, access, fakeRedis(), { adminPhones: [OWNER_PHONE] } as unknown as Env, {} as GeoService, {} as SettingsService);
     return { auth, update, jwt };
   }
 
@@ -125,5 +127,47 @@ describe('AuthService.adminLogin', () => {
     const res = await auth.adminLogin({ email: 'boss@example.com', password: 'right password' });
     expect(JSON.parse(res.accessToken).role).toBe(Role.ADMIN);
     expect(update.mock.calls[0]![0].data).toMatchObject({ role: Role.ADMIN, adminLevel: AdminLevel.OWNER });
+  });
+});
+
+describe('AuthService.sendCode', () => {
+  const FAR = { lat: 13.08, lng: 80.27 };
+
+  function setup(p: { near: boolean; approved?: boolean }) {
+    const send = vi.fn(async () => ({ expiresInSeconds: 300 }));
+    const isNearService = vi.fn(async () => p.near);
+    const auth = new AuthService(
+      { send } as unknown as OtpService,
+      { driver: { count: async () => (p.approved ? 1 : 0) } } as unknown as PrismaService,
+      {} as JwtService,
+      {} as UserAccessService,
+      {} as RedisService,
+      { reviewPhones: ['+919000000099'] } as unknown as Env,
+      { isNearService } as unknown as GeoService,
+      { all: async () => ({ searchRadiusKm: 5, maxSearchRadiusKm: 15 }) } as unknown as SettingsService,
+    );
+    return { auth, send, isNearService };
+  }
+
+  it('sends no code to a new driver outside every service area', async () => {
+    const { auth, send, isNearService } = setup({ near: false });
+    await expect(auth.sendCode({ phone: '9876543210', app: 'driver', ...FAR })).rejects.toMatchObject({ response: { code: 'OUTSIDE_SERVICE_AREA' } });
+    expect(isNearService).toHaveBeenCalledWith(FAR, 15);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('sends it inside the area, to approved drivers and to review phones anywhere', async () => {
+    for (const [p, phone] of [[{ near: true }, '9876543210'], [{ near: false, approved: true }, '9876543210'], [{ near: false }, '9000000099']] as const) {
+      const { auth, send } = setup(p);
+      await auth.sendCode({ phone, app: 'driver', ...FAR });
+      expect(send).toHaveBeenCalledWith(`+91${phone}`, 'driver');
+    }
+  });
+
+  it('riders, and driver apps that send no position (up to 0.1.8), are not checked', async () => {
+    const { auth, send } = setup({ near: false });
+    await auth.sendCode({ phone: '9876543210', app: 'passenger', ...FAR });
+    await auth.sendCode({ phone: '9876543210', app: 'driver' });
+    expect(send).toHaveBeenCalledTimes(2);
   });
 });

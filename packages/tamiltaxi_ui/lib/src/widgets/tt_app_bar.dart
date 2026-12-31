@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 import 'tt_wordmark.dart';
 
 /// Top app bar. Passenger style: white, 64px, back arrow + H2 title.
@@ -58,7 +59,7 @@ class TtAppBar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: showBack ? 0 : 16,
       leading: showBack
           ? IconButton(
-              tooltip: 'Back',
+              tooltip: context.tr('Back'),
               icon: Icon(backIcon, color: fg),
               onPressed: onBack ?? () => Navigator.of(context).maybePop(),
             )

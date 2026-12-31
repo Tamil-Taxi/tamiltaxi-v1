@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../format.dart';
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 
 /// Badge style on a vehicle card: "Lowest" / "Best value" = coral, "Comfort" / "Fastest" = navy.
 enum VehicleBadgeTone { coral, navy }
@@ -165,7 +166,7 @@ class VehicleOptionCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   if (selected && info != null && !_disabled)
                     IconButton(
-                      tooltip: 'Fare details',
+                      tooltip: context.tr('Fare details'),
                       onPressed: info,
                       icon: const Icon(Symbols.info_rounded, size: 18, color: TtColors.navy500),
                       visualDensity: VisualDensity.compact,

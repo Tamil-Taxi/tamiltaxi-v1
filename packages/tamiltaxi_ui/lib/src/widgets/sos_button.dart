@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 
 /// SOS button: a filled #DC2626 circle with a white icon and the label "SOS" (trip screens). [quiet] is the Home
 /// form before a trip: a white map button with the red icon, like the other map buttons, so it is there without

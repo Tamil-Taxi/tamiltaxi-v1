@@ -231,9 +231,55 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ## Tamil Taxi Driver · `com.tamiltaxi.driver`
 
-### Next release: 0.1.8 (code 10)
+### Next release: 0.1.10 (code 12)
+
+Nothing yet.
+
+### 0.1.9 (code 11) · 31 Dec 2026
+
+Release: `driver-v0.1.9+11` at `46526d2`
+
+- **Track:** Production (India). **Status:** bundle built 31 Dec 2026, not uploaded yet
+  (`dist/tamiltaxi-driver-0.1.9-11.aab`, upload key, 66.0 MB). No new permissions.
+- **Built from** `46526d2` (`kDriverAppVersion` 0.1.9). All driver app tests pass. Not checked on a phone yet. It needs the API
+  at `ef18b41` or later (on staging since 31 Dec 2026): an older API refuses the position sent with the phone number,
+  so sign-in fails.
+- **Release notes:** (English) "The whole app is now in Tamil too: choose தமிழ் on the welcome screen or in Account › Language. You stay online while you use other apps, and go back online by yourself if you reopen the app within 30 minutes. Fixed: the Permissions page getting stuck on some phones, and Home showing “under review” after approval. New sign-ups check your location before the OTP." (Tamil) "முழு ஆப்பும் இப்போது தமிழில்: முதல் திரையில் அல்லது Account › Language-இல் தமிழ் தேர்ந்தெடுங்கள். வேறு ஆப் பயன்படுத்தும்போதும் ஆன்லைனில் இருப்பீர்கள்; 30 நிமிடத்துக்குள் மீண்டும் திறந்தால் தானாக ஆன்லைன் ஆகும். சில போன்களில் அனுமதிகள் பக்கம் நின்றுவிடும் பிரச்சனையும், ஒப்புதல் கிடைத்த பிறகும் “under review” காட்டிய பிரச்சனையும் சரிசெய்யப்பட்டன."
+
+- **Tamil language:** the whole app in Tamil: screens, request card over other apps, notifications, error messages and the
+  voice that reads requests. English until the driver picks தமிழ் on the welcome screen or in Account › Language. Terms
+  and Privacy stay in English.
+- **No sign-up outside our cities:** the phone number page checks the location before the OTP. Further than 15 km from every
+  service area, no OTP is sent and the app says which cities we run in. Approved drivers can log in from anywhere.
+- **Sign-in says only "OTP":** the phone number and OTP pages no longer say the code comes on WhatsApp.
+- **Fix · Stuck on "under review" after approval:** Home kept the old status until Android closed the app completely, even after
+  Check status said "You're approved!". Now the app asks again when the driver comes back to it, every 30 s while Home is
+  open and they wait, on a review notification, and after logging in again.
+- **Fix · Stuck on the Permissions page:** some phones can't turn on "Display over other apps" (low-memory Android Go phones
+  don't have it) or "No battery limits", so Continue never opened. Now only location and notifications are required;
+  the others are asked once and the driver can go on. Android Go phones aren't asked for Display over other apps.
+- **Fix · Stays online in the background:** with other apps in front, a phone that gave no GPS for 10 minutes took the driver
+  offline. Now the app keeps telling the server it is running, with the last position, while Location is on.
+- **Fix · Back online after the phone closes the app:** opened again within 30 minutes, the app goes back online by itself
+  ("You're back online"). After Go offline, or later than that, it opens offline as before.
+
+### 0.1.8 (code 10) · 28 Dec 2026
+
+Release: `driver-v0.1.8+10` at `56c523a`
+
+- **Track:** Production (India). **Status:** live on Google Play 28 Dec 2026 (Play Console: "Last published on December 28, 2026"), full
+  rollout; not a required update, the minimum stays 0.1.7 (`dist/tamiltaxi-driver-0.1.8-10.aab`, upload key, 65.7 MB). No new permissions or plugins.
+- **Built from** `56c523a` (`kDriverAppVersion` 0.1.8). All driver app tests pass. Not checked on a phone: a photo taken when
+  Android closes the app behind the camera. It works with the API on staging now (`3169c3c`): it shows the flat Bike and Scooty rate until the rates by
+  distance are deployed (Staging › Next deploy), then those, with no app update.
+- **Release notes:** "Profile photo and document uploads are fixed: if your phone closes the app while the camera is open, you
+  come back to the same page with your photo ready to send. The Rate card and Meter are also ready for Bike and Scooty
+  rates by distance."
+
 
 - **Privacy policy:** says approved drivers get a welcome message on WhatsApp.
+- **Fix · Profile photo and document uploads:** phones low on memory close the app while the camera is open, so it started again
+  at Home and the photo was lost; now it opens the same page again with the photo taken, ready to send.
 - **Bike and Scooty rates by distance:** the Rate card and the Meter show and charge ₹11, ₹7, ₹8 and ₹10 a km by distance, with the
   night fare (11 pm to 6 am).
 
@@ -533,13 +579,9 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `3169c3c` (API) and `54ee622` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
+Staging runs `ef18b41` (API) and `f3b2f76` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
 
-- **Bike and Scooty fares by distance (API, admin):** ₹1 + ₹11 a km to 2 km, ₹7 to 7 km, ₹8 to 15 km, then ₹10; 1.4× at night
-  (11 pm to 6 am); waiting at most ₹20. City › Fares edits each stretch, Settings › Pricing & surge the night fare.
-  With this deploy, delete the Bike and Scooty city rates set on 27 Dec (City › Fares › Reset, every city), or they hide
-  the new ones.
 - **Settings overview and section menu (admin):** Settings opens on an overview of your account and every section with
   its current values, and a grouped menu on the left moves between sections. Fares & fees is now at `/settings/fares`.
 - **Fix · Document review stays open (admin):** clicking outside the driver document review no longer closes it; use the
@@ -561,6 +603,43 @@ in; HTTPS by nginx).
   trips, fares and active riders and drivers; click a city for its chart and table by the day (one day: by the hour).
   Deploy the API before the admin.
 - **Fix · Cancelled trips in Analytics (API):** cancels without a recorded cancel time were left out of the count.
+
+### 31 Dec 2026 (second) · API at `ef18b41`, no login codes for new drivers outside our cities
+
+Release: `staging-2026-12-31.2` at `ef18b41`
+
+- **No login codes for new drivers outside our cities (API):** `POST /auth/otp` takes the driver app's position (from 0.1.9)
+  and refuses it further than 15 km from every service area. Older apps send no position and work as before.
+
+### 31 Dec 2026 · API at `c5a1c46`, drivers come back online by themselves
+
+Release: `staging-2026-12-31` at `c5a1c46`
+
+- **Fix · Drivers come back online by themselves (API):** a driver with no GPS for 10 minutes is taken offline, and the app was
+  told so, which stopped its GPS for good. Now the app isn't told: when GPS or signal returns, the driver is online again
+  without a tap, in every app version. An app closed by the phone still opens offline.
+
+### 28 Dec 2026 (second) · API and admin at `f3b2f76`, ride requests on the driver page
+
+Release: `staging-2026-12-28.2` at `f3b2f76`
+
+- **Ride requests on the driver page (API, admin):** Drivers › a driver › Trips counts the requests they were sent, accepted,
+  completed, cancelled, declined, ignored, closed, passed on and skipped, for today, 7 days, 30 days or all time (kept since
+  11 Dec); each figure filters the list under it.
+
+### 28 Dec 2026 · API and admin at `972761c`, Bike and Scooty fares by distance, who got this ride by batch
+
+Release: `staging-2026-12-28` at `972761c`
+
+- **Bike and Scooty fares by distance (API, admin):** ₹1 + ₹11 a km to 2 km, ₹7 to 7 km, ₹8 to 15 km, then ₹10; 1.4× at night
+  (11 pm to 6 am); waiting at most ₹20. City › Fares edits each stretch, Settings › Pricing & surge the night fare.
+  The Bike and Scooty city rates set on 27 Dec were deleted in all 5 cities, so every city charges these.
+- **Replaced driver photos and documents are deleted (API):** the old profile photo once the new one is approved, a rejected
+  or re-taken photo at once, and an old document when a new one is uploaded or the plate changes. Files replaced before
+  this deploy stay in storage.
+- **Who got this ride, batch by batch (API, admin):** the trip page groups the drivers asked under each search batch, with its
+  radius, how many drivers were free, why some were left out, how its requests ended, who was asked again and who took it
+  first. Trips searched before this deploy show how many were left out, not why. Migration `20261228120000_search_left_out`.
 
 ### 27 Dec 2026 (fifth) · admin at `54ee622`, a map on every trip page
 

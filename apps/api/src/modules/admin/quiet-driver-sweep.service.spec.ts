@@ -1,9 +1,10 @@
+import type { DriverStateCache } from '../../core/driver-state/driver-state.cache.js';
 import type { JobsService } from '../../core/jobs/jobs.service.js';
 import type { PrismaService } from '../../core/prisma/prisma.service.js';
 import type { RedisService } from '../../core/redis/redis.service.js';
 import { encodeLastLocation } from '../drivers/last-location.js';
+import type { DriversService } from '../drivers/drivers.service.js';
 import { QUIET_AFTER_MS, quietMarkKey } from '../drivers/quiet-drivers.js';
-import type { DriverStatusSync } from './driver-status-sync.service.js';
 import { QuietDriverSweep } from './quiet-driver-sweep.service.js';
 
 describe('QuietDriverSweep', () => {
@@ -24,8 +25,9 @@ describe('QuietDriverSweep', () => {
       mget: async (...keys: string[]) => keys.map((k) => online[k.slice(k.lastIndexOf(':') + 1)] ?? null),
       set: async (key: string) => void steps.push(`mark ${key}`),
     } as unknown as RedisService;
-    const statusSync = { changed: async (id: string) => void steps.push(`offline ${id}`) } as unknown as DriverStatusSync;
-    return { sweep: new QuietDriverSweep(prisma, redis, {} as JobsService, statusSync), steps };
+    const drivers = { goOffline: async (id: string) => void steps.push(`offline ${id}`) } as unknown as DriversService;
+    const state = { invalidate: async () => undefined } as unknown as DriverStateCache;
+    return { sweep: new QuietDriverSweep(prisma, redis, {} as JobsService, drivers, state), steps };
   }
 
   it('takes offline the drivers with no GPS for a while and no trip, then marks them', async () => {

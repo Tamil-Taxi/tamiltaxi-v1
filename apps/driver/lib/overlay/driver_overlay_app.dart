@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 import '../features/jobs/widgets/request_stack_view.dart';
+import '../state/app_language.dart';
 import 'overlay_protocol.dart';
 
 /// The floating overlay drawn over other apps (its own engine and isolate, started by
@@ -35,6 +37,7 @@ class _DriverOverlayAppState extends State<DriverOverlayApp> {
   String? _error;
   DateTime? _errorAt;
   bool _answered = false;
+  AppLanguage _language = AppLanguage.english;
   Size _screen = const Size(390, 844);
   OverlayPosition? _bubblePos;
   Timer? _collapseTimer;
@@ -77,6 +80,8 @@ class _DriverOverlayAppState extends State<DriverOverlayApp> {
 
   void _onMessage(dynamic raw) {
     if (raw is! Map) return;
+    final language = AppLanguage.values.asNameMap()[raw[OverlayMsg.language]];
+    if (language != null && language != _language) setState(() => _language = language);
     // The overlay's own engine sees the physical display: trust it first. The app's value is only a fallback (a
     // minimised app's detached view reported a 1×1 "screen", which parked the bubble off screen).
     final own = _displaySize();
@@ -217,21 +222,24 @@ class _DriverOverlayAppState extends State<DriverOverlayApp> {
   @override
   Widget build(BuildContext context) {
     final offer = _offer;
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      color: Colors.transparent,
-      theme: TtTheme.light(),
-      home: offer == null
-          ? Material(type: MaterialType.transparency, child: _Bubble(onTap: () => _send(OverlayMsg.open)))
-          : _StackCard(
-              offers: [offer, ..._others],
-              acceptingId: _accepting ? _acceptingId : null,
-              error: _error,
-              onAccept: (id) => _answer(OverlayMsg.accept, id),
-              onDecline: (id) => _answer(OverlayMsg.decline, id),
-              onTimeout: (id) => _answer(OverlayMsg.timeout, id),
-              onClose: _close,
-            ),
+    return TrScope(
+      book: _language.book,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        color: Colors.transparent,
+        theme: TtTheme.light(),
+        home: offer == null
+            ? Material(type: MaterialType.transparency, child: _Bubble(onTap: () => _send(OverlayMsg.open)))
+            : _StackCard(
+                offers: [offer, ..._others],
+                acceptingId: _accepting ? _acceptingId : null,
+                error: _error,
+                onAccept: (id) => _answer(OverlayMsg.accept, id),
+                onDecline: (id) => _answer(OverlayMsg.decline, id),
+                onTimeout: (id) => _answer(OverlayMsg.timeout, id),
+                onClose: _close,
+              ),
+      ),
     );
   }
 }

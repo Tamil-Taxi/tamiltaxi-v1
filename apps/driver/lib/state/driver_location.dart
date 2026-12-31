@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart' as geo;
 import 'package:permission_handler/permission_handler.dart' as perm;
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
+import 'package:tamiltaxi_ui/tr.dart' show trNow;
 
 /// Why the driver can't share a location yet. [message] is shown as is.
 class LocationProblem implements Exception {
@@ -204,11 +205,11 @@ class DriverLocator {
       return geo.AndroidSettings(
         accuracy: geo.LocationAccuracy.high,
         intervalDuration: const Duration(seconds: 3),
-        foregroundNotificationConfig: const geo.ForegroundNotificationConfig(
-          notificationTitle: 'Meter running',
-          notificationText: 'Tamil Taxi Driver is measuring this trip. Open the app to see the fare.',
+        foregroundNotificationConfig: geo.ForegroundNotificationConfig(
+          notificationTitle: trNow('Meter running'),
+          notificationText: trNow('Tamil Taxi Driver is measuring this trip. Open the app to see the fare.'),
           notificationChannelName: 'Meter',
-          notificationIcon: geo.AndroidResource(name: 'ic_notification', defType: 'drawable'),
+          notificationIcon: const geo.AndroidResource(name: 'ic_notification', defType: 'drawable'),
           enableWakeLock: true,
           setOngoing: true,
         ),
@@ -237,11 +238,11 @@ class DriverLocator {
       return geo.AndroidSettings(
         accuracy: geo.LocationAccuracy.high,
         intervalDuration: const Duration(seconds: 5),
-        foregroundNotificationConfig: const geo.ForegroundNotificationConfig(
-          notificationTitle: "You're online on Tamil Taxi Driver",
-          notificationText: 'Sharing your location for ride requests and live tracking',
+        foregroundNotificationConfig: geo.ForegroundNotificationConfig(
+          notificationTitle: trNow("You're online on Tamil Taxi Driver"),
+          notificationText: trNow('Sharing your location for ride requests and live tracking'),
           notificationChannelName: 'Online status',
-          notificationIcon: geo.AndroidResource(name: 'ic_notification', defType: 'drawable'),
+          notificationIcon: const geo.AndroidResource(name: 'ic_notification', defType: 'drawable'),
           enableWakeLock: true,
           setOngoing: true,
         ),

@@ -250,7 +250,8 @@ class FakeLocator extends DriverLocator {
     return meterFixes.stream;
   }
   @override
-  Future<bool> isReadyWithoutPrompt() async => true;
+  Future<bool> isReadyWithoutPrompt() async => readyWithoutPrompt;
+  bool readyWithoutPrompt = true;
 }
 
 LiveOffer liveOffer(String id, {int seconds = 15, int? fare}) => LiveOffer(

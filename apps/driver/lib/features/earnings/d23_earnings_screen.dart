@@ -1,8 +1,9 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 import '../../state/driver_session.dart';
 import '../states/s15_empty_earnings_view.dart';
@@ -184,7 +185,7 @@ class _StatTile extends StatelessWidget {
             const Icon(Symbols.star_rounded, fill: 1, color: TtColors.warning, size: 22),
           ],
         ]),
-        Text(label, style: t.bodySmall.copyWith(color: TtColors.navy500)),
+        FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: t.bodySmall.copyWith(color: TtColors.navy500))),
       ]),
     );
   }

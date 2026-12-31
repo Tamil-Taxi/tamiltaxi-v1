@@ -5,6 +5,7 @@ import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
 import '../../common/driver_logo.dart';
 import '../../common/showcase.dart';
 import '../../router/routes.dart';
+import '../account/widgets/language_sheet.dart';
 
 /// D-02 Welcome: one screen like Ola's: the auto driver picture, "Drive and keep 100% of every fare" and
 /// "Continue with phone number". New and registered drivers take the same path; the OTP step tells them apart.
@@ -16,7 +17,10 @@ class D02WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TtWelcomeView(
-        brand: const DriverLogo(height: 72),
+        brand: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          const DriverLogo(height: 72),
+          LanguageButton(onTap: unlessShowcase(context, showcase, () => showLanguageSheet(context))),
+        ]),
         image: const AssetImage('assets/onboarding/keep_fare.webp'),
         semanticLabel: 'A smiling auto driver showing a payment received on his phone',
         title: 'Drive and keep 100% of every fare',

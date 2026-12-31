@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 
 /// Read-only OTP box: "Ride OTP  4 8 2 9" on coral-50 with big tabular digits.
 class OtpDisplay extends StatelessWidget {

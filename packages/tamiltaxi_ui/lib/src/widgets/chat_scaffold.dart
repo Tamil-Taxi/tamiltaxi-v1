@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 
 import '../format.dart';
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 import 'tt_avatar.dart';
 
 /// In-trip chat (P-14; the driver app uses the same screen): masked-number header,
@@ -82,7 +83,7 @@ class _ChatScaffoldState extends State<ChatScaffold> {
         backgroundColor: TtColors.surface,
         titleSpacing: 0,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: context.tr('Back'),
           icon: const Icon(Symbols.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
@@ -109,7 +110,7 @@ class _ChatScaffoldState extends State<ChatScaffold> {
         actions: [
           if (widget.onCall != null)
             IconButton(
-              tooltip: 'Call ${widget.peerName}',
+              tooltip: context.tr('Call ${widget.peerName}'),
               onPressed: widget.onCall,
               icon: const Icon(Symbols.call_rounded, fill: 1, color: TtColors.coral600),
             ),
@@ -176,8 +177,8 @@ class _ChatScaffoldState extends State<ChatScaffold> {
                     controller: _controller,
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _send(),
-                    decoration: const InputDecoration(
-                      hintText: 'Type a message',
+                    decoration: InputDecoration(
+                      hintText: context.tr('Type a message'),
                       border: OutlineInputBorder(borderRadius: TtRadii.pillRadius, borderSide: BorderSide.none),
                       enabledBorder: OutlineInputBorder(borderRadius: TtRadii.pillRadius, borderSide: BorderSide.none),
                       focusedBorder: OutlineInputBorder(
@@ -192,7 +193,7 @@ class _ChatScaffoldState extends State<ChatScaffold> {
                   color: TtColors.coral600,
                   shape: const CircleBorder(),
                   child: IconButton(
-                    tooltip: 'Send',
+                    tooltip: context.tr('Send'),
                     onPressed: _send,
                     icon: const Icon(Symbols.send_rounded, fill: 1, color: Colors.white),
                     constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
@@ -228,7 +229,7 @@ class _Bubble extends StatelessWidget {
                 color: me ? TtColors.coral600 : TtColors.surface,
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: Text(message.text, style: t.body.copyWith(color: me ? Colors.white : TtColors.navy900)),
+              child: RawText(message.text, style: t.body.copyWith(color: me ? Colors.white : TtColors.navy900)),
             ),
           ),
           const SizedBox(height: 4),

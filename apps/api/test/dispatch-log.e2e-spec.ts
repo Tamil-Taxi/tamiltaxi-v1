@@ -156,7 +156,7 @@ describe('Tamil Taxi dispatch log and hand offers (e2e)', () => {
     expect(byDriver.get(a.id)!.pickupKm).toBeLessThan(1);
     expect(byDriver.get(b.id)!.answerSeconds).toBeGreaterThanOrEqual(0);
     // The radius starts at 5 km and widens from the booking on.
-    expect(log.searches[0]).toMatchObject({ inRange: 3, eligible: 3, repeats: 1 });
+    expect(log.searches[0]).toMatchObject({ inRange: 3, eligible: 3, repeats: 1, saidNo: 0, paused: 0, ownAccount: 0, prefsMismatch: 0 });
     expect(log.searches[0].radiusKm).toBeGreaterThanOrEqual(5);
     expect(log.searches[0].radiusKm).toBeLessThan(6);
     expect(log.summary).toMatchObject({ offersSent: 3, searchRounds: 1, byOutcome: { ACCEPTED: 1, DECLINED: 1, CLOSED: 1, OPEN: 0 } });
@@ -165,7 +165,23 @@ describe('Tamil Taxi dispatch log and hand offers (e2e)', () => {
     // The search is over: its fold marker is gone.
     expect(await redis.exists(`dispatch:${trip.id}:searchlog`)).toBe(0);
 
+    // The driver page's requests: each driver's own result.
+    const requestsOf = async (driverId: string, query = '') => {
+      const auth = await adminAuth();
+      return (await http.get(`/v1/admin/drivers/${driverId}/requests${query}`).set(auth).expect(200)).body;
+    };
+    expect((await requestsOf(a.id)).counts).toMatchObject({ all: 1, declined: 1, accepted: 0 });
+    expect(await requestsOf(c.id, '?show=closed&period=today')).toMatchObject({ total: 1, items: [{ outcome: 'CLOSED', trip: { id: trip.id, isWithOther: true } }] });
+
     await http.post(`/v1/trips/${trip.id}/cancel`).set(pax).send({}).expect(200);
+    const taken = await requestsOf(b.id, '?show=cancelled');
+    expect(taken.counts).toMatchObject({ all: 1, accepted: 1, cancelled: 1, completed: 0, skipped: 0 });
+    expect(taken.items[0]).toMatchObject({ outcome: 'ACCEPTED', cancelled: { by: 'PASSENGER' } });
+    await prisma.tripCancellation.deleteMany({ where: { tripId: trip.id } });
+    await prisma.trip.update({ where: { id: trip.id }, data: { status: 'COMPLETED' } });
+    expect((await requestsOf(b.id)).counts).toMatchObject({ accepted: 1, cancelled: 0, completed: 1 });
+    const adminHeader = await adminAuth();
+    await http.get(`/v1/admin/drivers/${b.id}/requests?show=nope`).set(adminHeader).expect(400);
     for (const d of [a, b, c]) await http.post('/v1/drivers/me/offline').set(d.auth).expect(200);
   }, 30_000);
 
