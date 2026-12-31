@@ -104,6 +104,12 @@ class MainActivity : FlutterActivity() {
                     }
                     result.success(null)
                 }
+                // Android 10+ has no "Display over other apps" on low-memory (Go) phones: its page says "Feature not
+                // available".
+                "hasOverlaySetting" -> {
+                    val isLowRam = getSystemService(ActivityManager::class.java)?.isLowRamDevice ?: false
+                    result.success(Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !isLowRam)
+                }
                 "canUseFullScreenIntent" -> {
                     if (Build.VERSION.SDK_INT >= 34) {
                         val nm = getSystemService(NotificationManager::class.java)

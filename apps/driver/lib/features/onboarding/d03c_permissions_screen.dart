@@ -9,7 +9,8 @@ import '../../state/app_permissions.dart';
 import 'widgets/signup_widgets.dart';
 
 /// D-03c Permissions: after the OTP, and at start-up whenever one was turned off later (live API), every
-/// [AppPermission] ride requests need. Each row is ticked once allowed; "Continue" ([next]) opens only when all are.
+/// [AppPermission] ride requests need. Each row is ticked once allowed; "Continue" ([next]) opens when the required
+/// ones are and the others have been tried (some phones can't turn them on).
 class D03cPermissionsScreen extends ConsumerStatefulWidget {
   const D03cPermissionsScreen({super.key, this.next = Routes.home, this.showcase = false});
 
@@ -75,7 +76,10 @@ class _D03cPermissionsScreenState extends ConsumerState<D03cPermissionsScreen> {
   Widget build(BuildContext context) {
     final t = context.type;
     final missing = widget.showcase ? _showcaseMissing : ref.watch(missingPermissionsProvider);
-    const all = AppPermission.values;
+    final blocking = widget.showcase ? missing : ref.read(missingPermissionsProvider.notifier).blocking;
+    final all = widget.showcase
+        ? AppPermission.values
+        : ref.watch(availablePermissionsProvider).value ?? AppPermission.values;
     final allowed = all.length - missing.length;
     return Scaffold(
       backgroundColor: TtColors.background,
@@ -118,7 +122,9 @@ class _D03cPermissionsScreenState extends ConsumerState<D03cPermissionsScreen> {
             children: [
               if (missing.isNotEmpty) ...[
                 Text(
-                  'Allow all ${all.length} to continue',
+                  blocking.isNotEmpty
+                      ? 'Allow all ${all.length} to continue'
+                      : "Some phones can't turn all of these on. You can continue.",
                   textAlign: TextAlign.center,
                   style: t.bodySmall.copyWith(color: TtColors.navy500),
                 ),
@@ -126,7 +132,7 @@ class _D03cPermissionsScreenState extends ConsumerState<D03cPermissionsScreen> {
               ],
               TtButton(
                 label: 'Continue',
-                onPressed: missing.isEmpty
+                onPressed: blocking.isEmpty
                     ? unlessShowcase(context, widget.showcase, () => context.go(widget.next))
                     : null,
               ),

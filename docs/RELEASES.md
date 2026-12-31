@@ -236,6 +236,9 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 - **Fix · Stuck on "under review" after approval:** Home kept the old status until Android closed the app completely, even after
   Check status said "You're approved!". Now the app asks again when the driver comes back to it, every 30 s while Home is
   open and they wait, on a review notification, and after logging in again.
+- **Fix · Stuck on the Permissions page:** some phones can't turn on "Display over other apps" (low-memory Android Go phones
+  don't have it) or "No battery limits", so Continue never opened. Now only location and notifications are required;
+  the others are asked once and the driver can go on. Android Go phones aren't asked for Display over other apps.
 - **Fix · Stays online in the background:** with other apps in front, a phone that gave no GPS for 10 minutes took the driver
   offline. Now the app keeps telling the server it is running, with the last position, while Location is on.
 - **Fix · Back online after the phone closes the app:** opened again within 30 minutes, the app goes back online by itself

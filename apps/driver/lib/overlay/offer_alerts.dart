@@ -124,6 +124,16 @@ abstract final class OfferAlerts {
     }
   }
 
+  /// False on low-memory (Android Go) phones, which have no "Display over other apps": requests come as a full-screen
+  /// notification there.
+  static Future<bool> hasOverlaySetting() async {
+    try {
+      return await _native.invokeMethod<bool>('hasOverlaySetting') ?? true;
+    } catch (_) {
+      return true;
+    }
+  }
+
   static Future<void> openFullScreenIntentSettings() async {
     try {
       await _native.invokeMethod<void>('openFullScreenIntentSettings');
