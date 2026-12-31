@@ -257,15 +257,47 @@ void main() {
       rateCardProvider.overrideWith((ref) async => card),
     ]);
     await tester.pump(const Duration(milliseconds: 300));
+    await tester.scrollUntilVisible(find.text('Night fare'), 100);
     expect(find.text('Night fare'), findsOneWidget);
     expect(find.text('1.5×'), findsOneWidget);
     expect(find.text('Booked 10 pm to 5 am: the whole fare, instead of peak'), findsOneWidget);
     expect(find.text('Time'), findsNothing, reason: 'the government auto fare has no time charge');
   });
 
-  testWidgets('Rate card: a bike sees its rates by distance, its night fare and the lower waiting cap', (tester) async {
+  testWidgets('Rate card: a bike sees its day and night rates and whole fares by km', (tester) async {
     final card = RateCard(
       rules: RateCard.demo.rules,
+      bikeNight: const NightFare(multiplier: 4 / 3, startHour: 22, endHour: 6),
+    );
+    await pumpRoute(tester, '/account/rate-card', overrides: [
+      driverProfileProvider.overrideWith(_BikeDriver.new),
+      rateCardProvider.overrideWith((ref) async => card),
+    ]);
+    await tester.pump(const Duration(milliseconds: 300));
+    for (final text in ['₹15', '₹20', 'Minimum fare at night', 'After 3 min, up to ₹20']) {
+      expect(find.text(text), findsOneWidget);
+    }
+    expect(find.text('Base fare'), findsNothing, reason: 'there is none');
+    await tester.scrollUntilVisible(find.text('20 km'), 100);
+    for (final fare in ['₹75', '₹100', '₹150', '₹200', '₹225', '₹400']) {
+      expect(find.text(fare), findsOneWidget);
+    }
+    await tester.scrollUntilVisible(find.text('Peak time'), 100);
+    expect(find.text('Night fare'), findsNothing, reason: 'its night rate is already shown');
+  });
+
+  testWidgets('Rate card: a bike in a city with rates by distance sees them, its night fare and the lower waiting cap', (tester) async {
+    final card = RateCard(
+      rules: {
+        VehicleKind.bike: const FareRule(
+          base: 1,
+          perKm: 8,
+          kmSlabs: [(fromKm: 0, perKm: 11), (fromKm: 2, perKm: 7), (fromKm: 7, perKm: 8), (fromKm: 15, perKm: 10)],
+          perMin: 0,
+          minFare: 25,
+          waitMaxCharge: 20,
+        ),
+      },
       autoNight: const NightFare(multiplier: 1.5, startHour: 22, endHour: 5),
       bikeNight: const NightFare(multiplier: 1.4, startHour: 23, endHour: 6),
     );
@@ -278,10 +310,10 @@ void main() {
       expect(find.text(stretch), findsOneWidget);
       expect(find.text(rate), findsOneWidget);
     }
+    expect(find.text('After 3 min, up to ₹20'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Night fare'), 100);
     expect(find.text('1.4×'), findsOneWidget);
     expect(find.text('Booked 11 pm to 6 am: the whole fare, instead of peak'), findsOneWidget);
-    expect(find.text('Free for 3 min, then per minute, up to ₹20'), findsOneWidget);
   });
 
   testWidgets('add an area, turn Go To on, then Stay In there within 8 km (Go To goes off)', (tester) async {
