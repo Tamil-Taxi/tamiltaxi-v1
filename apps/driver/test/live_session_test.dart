@@ -863,7 +863,7 @@ void main() {
     });
   });
 
-  test('opening the app never goes online by itself: a stale online state on the API is turned off', () async {
+  test('opening the app after going offline never goes online by itself: a stale online state on the API is turned off', () async {
     SharedPreferences.setMockInitialValues({'tamiltaxi.accessToken': 'token', 'tamiltaxi.driverId': 'd1'});
     final api = ApiClient(
       baseUrl: 'http://api.test/v1',
@@ -889,6 +889,82 @@ void main() {
     expect(c.read(driverSessionProvider).online, isFalse);
     expect(fakeJobs.calls, contains('offline'));
     expect(fakeJobs.calls, isNot(contains('online')));
+  });
+
+  group('the app closed while online', () {
+    const key = 'tamiltaxi.driver.onlineAt.d1';
+
+    /// Opens the app; it last ran online [ago] (null: went offline before closing).
+    Future<(LiveRig, ProviderContainer)> open(Duration? ago, {bool gpsReady = true, Object? refusal}) async {
+      final rig = await LiveRig.create(
+        prefs: {
+          'tamiltaxi.accessToken': 'token',
+          'tamiltaxi.driverId': 'd1',
+          if (ago != null) key: DateTime.now().subtract(ago).millisecondsSinceEpoch,
+        },
+        client: MockClient((req) async => req.url.path.endsWith('/drivers/me')
+            ? http.Response('{"id":"d1","isOnline":true,"status":"APPROVED"}', 200)
+            : http.Response('{"total":0,"rides":0,"bars":[],"trips":[]}', 200)),
+      );
+      rig.locator.readyWithoutPrompt = gpsReady;
+      rig.jobs.onlineError = refusal;
+      final c = ProviderContainer(overrides: rig.overrides);
+      addTearDown(c.dispose);
+      c.listen(driverSessionProvider, (_, _) {});
+      await c.read(driverSessionProvider.notifier).attach();
+      await pumpEventQueue();
+      return (rig, c);
+    }
+
+    test('opened again within 30 minutes: back online', () async {
+      final (rig, c) = await open(const Duration(minutes: 25));
+      expect(c.read(driverSessionProvider).online, isTrue);
+      expect(c.read(driverSessionProvider).notice?.message, "You're back online");
+      expect(rig.jobs.calls, ['online']);
+    });
+
+    test('later, without GPS access or refused by the API: offline', () async {
+      for (final (rig, c) in [
+        await open(const Duration(minutes: 31)),
+        await open(const Duration(minutes: 5), gpsReady: false),
+        await open(const Duration(minutes: 5), refusal: const ApiException(403, 'Account is on_hold')),
+      ]) {
+        expect(c.read(driverSessionProvider).online, isFalse);
+        expect(rig.jobs.calls.last, 'offline');
+      }
+    });
+
+    test('going offline by hand is remembered, online too', () async {
+      final (_, c) = await open(null);
+      final prefs = await SharedPreferences.getInstance();
+      expect(c.read(driverSessionProvider).online, isFalse);
+      await c.read(driverSessionProvider.notifier).goOnline();
+      await pumpEventQueue();
+      expect(prefs.getInt(key), isNotNull);
+      await c.read(driverSessionProvider.notifier).goOffline();
+      await pumpEventQueue();
+      expect(prefs.getInt(key), isNull);
+    });
+  });
+
+  test('connected but no GPS (another app in front): the last position again every 30 s, not with Location off', () async {
+    await session().goOnline();
+    final t = DateTime.now();
+    session().tickAt(t.add(const Duration(seconds: 10)));
+    await pumpEventQueue();
+    expect(jobs.calls, isNot(contains('heartbeat')));
+
+    locator.problem = const LocationProblem('no fix');
+    session().tickAt(t.add(const Duration(seconds: 40)));
+    session().tickAt(t.add(const Duration(seconds: 50)));
+    await pumpEventQueue();
+    expect(jobs.calls.where((c) => c == 'heartbeat'), hasLength(1));
+    expect(state().online, isTrue);
+
+    locator.readyWithoutPrompt = false;
+    session().tickAt(t.add(const Duration(seconds: 80)));
+    await pumpEventQueue();
+    expect(jobs.calls.where((c) => c == 'heartbeat'), hasLength(1));
   });
 
   test('offline, the car shows the real position (last known, then the preview stream) and nothing is uploaded', () async {

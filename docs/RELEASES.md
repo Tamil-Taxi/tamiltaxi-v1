@@ -236,6 +236,10 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 - **Fix · Stuck on "under review" after approval:** Home kept the old status until Android closed the app completely, even after
   Check status said "You're approved!". Now the app asks again when the driver comes back to it, every 30 s while Home is
   open and they wait, on a review notification, and after logging in again.
+- **Fix · Stays online in the background:** with other apps in front, a phone that gave no GPS for 10 minutes took the driver
+  offline. Now the app keeps telling the server it is running, with the last position, while Location is on.
+- **Fix · Back online after the phone closes the app:** opened again within 30 minutes, the app goes back online by itself
+  ("You're back online"). After Go offline, or later than that, it opens offline as before.
 
 ### 0.1.8 (code 10) · 28 Dec 2026
 
