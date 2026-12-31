@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_map/flutter_map.dart' show Marker;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 import '../../common/launch.dart';
 import '../../common/measure_size.dart';
@@ -229,7 +230,7 @@ class _D14cDemandAreasScreenState extends ConsumerState<D14cDemandAreasScreen> {
                 padding: const EdgeInsets.only(top: TtSpacing.s),
                 child: MapCircleButton(
                   icon: Symbols.arrow_back_rounded,
-                  tooltip: 'Back',
+                  tooltip: context.tr('Back'),
                   onPressed: unlessShowcase(context, widget.showcase, () => context.pop())!,
                 ),
               ),
@@ -340,7 +341,7 @@ class _AreaRow extends StatelessWidget {
                       style: t.caption.copyWith(color: TtColors.navy700, fontWeight: FontWeight.w600),
                     ),
                   IconButton(
-                    tooltip: 'Directions',
+                    tooltip: context.tr('Directions'),
                     onPressed: onDirections,
                     icon: const Icon(Symbols.turn_right_rounded, color: TtColors.navy900, size: 22),
                   ),

@@ -6,7 +6,9 @@ import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_offer_ring/tamiltaxi_offer_ring.dart';
+import 'package:tamiltaxi_ui/tr.dart' show trNow;
 
+import '../state/app_language.dart';
 import '../state/driver_session.dart';
 import '../state/live_helpers.dart';
 import 'offer_alerts.dart';
@@ -237,8 +239,8 @@ class BackgroundOffers {
         alignment: OverlayAlignment.topLeft,
         enableDrag: true,
         positionGravity: PositionGravity.auto,
-        overlayTitle: 'Tamil Taxi bubble is on',
-        overlayContent: 'Tap the bubble to return to Tamil Taxi',
+        overlayTitle: trNow('Tamil Taxi bubble is on'),
+        overlayContent: trNow('Tap the bubble to return to Tamil Taxi'),
         visibility: NotificationVisibility.visibilitySecret,
       ).timeout(_callTimeout);
     } catch (e) {
@@ -293,7 +295,7 @@ class BackgroundOffers {
 
   Future<void> _send(Map<String, Object?> msg) async {
     try {
-      await FlutterOverlayWindow.shareData(msg).timeout(_callTimeout);
+      await FlutterOverlayWindow.shareData({...msg, OverlayMsg.language: AppLanguage.current.name}).timeout(_callTimeout);
     } catch (e) {
       debugPrint('Overlay message failed: $e');
     }

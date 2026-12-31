@@ -1,11 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 
 /// Formats 10 digits as "98765 43210".
 class _IndianPhoneFormatter extends TextInputFormatter {
@@ -62,7 +63,7 @@ class PhoneInput extends StatelessWidget {
           style: TtTextStyles.tabular(t.bodyMedium.copyWith(fontSize: 18, letterSpacing: 0.5)),
           decoration: InputDecoration(
             hintText: '98765 43210',
-            errorText: errorText,
+            errorText: errorText == null ? null : context.tr(errorText!),
             prefixIcon: Padding(
               padding: const EdgeInsets.only(left: 16, right: 12),
               child: Row(

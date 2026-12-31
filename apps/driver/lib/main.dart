@@ -8,6 +8,7 @@ import 'app_version.dart';
 import 'app.dart';
 import 'overlay/driver_overlay_app.dart';
 import 'overlay/offer_alerts.dart';
+import 'state/app_language.dart';
 
 /// Entry point of the floating overlay (flutter_overlay_window runs it in its own engine): the Tamil Taxi bubble
 /// and the full-screen request card shown over other apps while online.
@@ -19,6 +20,7 @@ void overlayMain() {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppLanguage.load();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   if (!kUseLiveApi) {
     // Seed data + trip simulator (--dart-define=TT_LIVE_API=false). Road-following routes for the demo

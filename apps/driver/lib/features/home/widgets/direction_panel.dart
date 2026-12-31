@@ -1,10 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart' show Distance, LengthUnit;
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 import '../../../state/booking_prefs.dart';
 import '../../../state/driver_session.dart';
@@ -149,7 +150,7 @@ class _DirectionStrip extends StatelessWidget {
         ),
         TextButton(onPressed: onChange, child: const Text('Change')),
         IconButton(
-          tooltip: 'Turn ${direction.label} off',
+          tooltip: context.tr('Turn ${direction.label} off'),
           onPressed: onOff,
           icon: Icon(Symbols.close_rounded, color: fg),
         ),
@@ -464,7 +465,7 @@ class _AreaTile extends StatelessWidget {
                 ),
                 if (onRemove != null)
                   IconButton(
-                    tooltip: 'Remove ${area.name}',
+                    tooltip: context.tr('Remove ${area.name}'),
                     onPressed: onRemove,
                     icon: const Icon(Symbols.delete_rounded, color: TtColors.navy500, size: 20),
                   )

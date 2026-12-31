@@ -8,6 +8,8 @@ import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_offer_ring/tamiltaxi_offer_ring.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'app_language.dart';
+
 /// Language the request is read out in. The phone's own text-to-speech voice is used (Google TTS ships Tamil).
 enum VoiceLanguage {
   english('en-IN', 'English'),
@@ -18,7 +20,7 @@ enum VoiceLanguage {
   final String label;
 }
 
-/// Read-aloud settings for new requests: on by default, English by default. Saved on the phone.
+/// Read-aloud settings for new requests: on by default, in the app's language until the driver picks another. Saved on the phone.
 @immutable
 class RequestVoiceSettings {
   const RequestVoiceSettings({this.enabled = true, this.language = VoiceLanguage.english});
@@ -36,7 +38,7 @@ class RequestVoiceController extends Notifier<RequestVoiceSettings> {
   @override
   RequestVoiceSettings build() {
     unawaited(_load());
-    return const RequestVoiceSettings();
+    return RequestVoiceSettings(language: AppLanguage.current.voice);
   }
 
   Future<void> _load() async {
@@ -44,7 +46,7 @@ class RequestVoiceController extends Notifier<RequestVoiceSettings> {
       final prefs = await SharedPreferences.getInstance();
       final lang = VoiceLanguage.values.where((l) => l.name == prefs.getString(_languageKey)).firstOrNull;
       if (!ref.mounted) return;
-      state = RequestVoiceSettings(enabled: prefs.getBool(_enabledKey) ?? true, language: lang ?? VoiceLanguage.english);
+      state = RequestVoiceSettings(enabled: prefs.getBool(_enabledKey) ?? true, language: lang ?? AppLanguage.current.voice);
     } catch (e) {
       debugPrint('Voice settings unavailable: $e');
     }

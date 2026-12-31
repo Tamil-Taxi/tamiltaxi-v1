@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 import '../../common/launch.dart';
 import '../../common/load_error.dart';
@@ -137,7 +138,7 @@ class _OwnerCard extends StatelessWidget {
               ]),
             ),
             IconButton.filledTonal(
-              tooltip: 'Call ${owner.name}',
+              tooltip: context.tr('Call ${owner.name}'),
               style: IconButton.styleFrom(backgroundColor: TtColors.coral50, foregroundColor: TtColors.coral600),
               onPressed: () => dialNumber(context, owner.phone, name: owner.name),
               icon: const Icon(Symbols.call_rounded, fill: 1),

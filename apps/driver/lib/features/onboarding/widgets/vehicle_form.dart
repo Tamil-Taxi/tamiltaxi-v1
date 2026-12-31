@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 /// What the vehicle form holds (D-06b at sign-up, Account › Vehicle): make and model from the lists for the vehicle
 /// type (or typed under Other), model year, fuel as on the RC, colour and the number plate, spaced as it's typed.

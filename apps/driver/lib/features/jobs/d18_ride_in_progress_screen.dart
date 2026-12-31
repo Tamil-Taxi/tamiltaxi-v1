@@ -1,10 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 import '../../common/showcase.dart';
 import '../../common/launch.dart';
@@ -267,7 +268,7 @@ class _D18RideInProgressScreenState extends ConsumerState<D18RideInProgressScree
                       shadowColor: TtColors.shadow,
                       child: RoundIconButton(
                         icon: Symbols.chat_rounded,
-                        tooltip: 'Chat with ${_job.customerName}',
+                        tooltip: context.tr('Chat with ${_job.customerName}'),
                         onPressed: unlessShowcase(
                           context,
                           widget.showcase,

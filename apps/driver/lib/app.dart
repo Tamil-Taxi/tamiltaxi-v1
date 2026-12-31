@@ -5,12 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart' show TrScope;
 
 import 'common/job_routes.dart';
 import 'features/states/s18_update_required_screen.dart';
 import 'overlay/background_offers.dart';
 import 'router/app_router.dart';
 import 'router/routes.dart';
+import 'state/app_language.dart';
 import 'state/car_owner.dart';
 import 'state/driver_account.dart';
 import 'state/driver_session.dart';
@@ -170,14 +172,17 @@ class _TtDriverAppState extends ConsumerState<TtDriverApp> with WidgetsBindingOb
       });
     }
     final update = ref.watch(requiredUpdateProvider);
-    return MaterialApp.router(
-      title: 'Tamil Taxi Driver',
-      debugShowCheckedModeBanner: false,
-      theme: TtTheme.light(),
-      themeMode: ThemeMode.light,
-      routerConfig: _router,
-      // Older than the minimum version (admin Settings › Apps): S-18 instead of every screen, until it is updated.
-      builder: (context, child) => update == null ? child ?? const SizedBox.shrink() : S18UpdateRequiredScreen(release: update),
+    return TrScope(
+      book: ref.watch(appLanguageProvider).book,
+      child: MaterialApp.router(
+        title: 'Tamil Taxi Driver',
+        debugShowCheckedModeBanner: false,
+        theme: TtTheme.light(),
+        themeMode: ThemeMode.light,
+        routerConfig: _router,
+        // Older than the minimum version (admin Settings › Apps): S-18 instead of every screen, until it is updated.
+        builder: (context, child) => update == null ? child ?? const SizedBox.shrink() : S18UpdateRequiredScreen(release: update),
+      ),
     );
   }
 }

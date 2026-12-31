@@ -104,6 +104,8 @@ Examples: `feat(driver): show H3 demand hexes on home map`, `fix(api): await Pri
 - **Event-driven API:** a side effect in another module (WhatsApp, pushes, reminders) listens to a domain event
   (`apps/api/src/core/events/domain-events.ts`, `@OnEvent(name, { async: true })`) instead of being called from the
   module where it happens. New events go in that file.
+- **Driver app texts are in English and Tamil:** in `apps/driver` import Flutter with `hide Text` and
+  `package:tamiltaxi_ui/tr.dart`, and add each new text's Tamil to `apps/driver/lib/l10n/tamil.dart` in the same commit.
 - **No built-in city:** Tamil Taxi scales city by city. Never hard-code a city name, centre or bounds in runtime code:
   read the `City` rows (API `GeoService`, apps `serviceCitiesProvider` / `CityDefaults`, admin `cityView`). Seed and
   demo data may name Coimbatore.
@@ -331,3 +333,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 26 Dec 2026 | Repo map, `operator` scope, commands: car owners' app `apps/operator` |
 | 26 Dec 2026 | Repo map: `packages/tamiltaxi_offer_ring` (loud ring for new requests in the driver app) |
 | 27 Dec 2026 | Key facts: Bike and Scooty fares by distance slabs; demo quotes updated |
+| 31 Dec 2026 | Rule 1.4: driver app texts in English and Tamil |

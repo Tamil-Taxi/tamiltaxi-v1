@@ -1,9 +1,10 @@
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 
 /// Search field with a coral location icon and an optional mic. In [readOnly] mode the
 /// whole field is a button that calls [onTap] (P-07 "Where are you going?").
@@ -53,13 +54,13 @@ class SearchField extends StatelessWidget {
         focusNode: focusNode,
         style: style,
         decoration: InputDecoration(
-          hintText: hint,
+          hintText: context.tr(hint),
           hintStyle: style.copyWith(color: large ? TtColors.navy900 : TtColors.navy500),
           contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: large ? 14 : 12),
           prefixIcon: Icon(leadingIcon, color: leadingColor, fill: 1, size: large ? 22 : 24),
           suffixIcon: showMic
               ? IconButton(
-                  tooltip: 'Voice search',
+                  tooltip: context.tr('Voice search'),
                   onPressed: () => ScaffoldMessenger.maybeOf(context)
                     ?..hideCurrentSnackBar()
                     ..showSnackBar(const SnackBar(content: Text('Listening… say a place name'))),

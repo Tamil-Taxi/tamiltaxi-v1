@@ -1,9 +1,10 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 /// Navy sign-up app bar: back arrow, title, "Step n of 4" and a coral progress line from the left edge.
 class SignupAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -38,7 +39,7 @@ class SignupAppBar extends StatelessWidget implements PreferredSizeWidget {
                   children: [
                     if (showBack)
                       IconButton(
-                        tooltip: 'Back',
+                        tooltip: context.tr('Back'),
                         icon: const Icon(Symbols.arrow_back_rounded, color: Colors.white),
                         onPressed: onBack ?? () => Navigator.of(context).maybePop(),
                       )
@@ -275,7 +276,7 @@ class DocsHeader extends StatelessWidget {
                   children: [
                     if (showBack)
                       IconButton(
-                        tooltip: 'Back',
+                        tooltip: context.tr('Back'),
                         icon: const Icon(Symbols.arrow_back_rounded, color: Colors.white),
                         onPressed: onBack ?? () => Navigator.of(context).maybePop(),
                       )
@@ -386,7 +387,7 @@ class AuthHeader extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   IconButton(
-                    tooltip: 'Back',
+                    tooltip: context.tr('Back'),
                     icon: const Icon(Symbols.arrow_back_rounded, color: Colors.white),
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),

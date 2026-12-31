@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 
 /// Status stepper: "Driver assigned ● → At pickup ○ → Picked up ○ → Delivered ○".
 /// Steps before [currentIndex] are done (green check), the current one is coral.

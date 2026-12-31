@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 import 'tt_button.dart';
 
 /// Floating navy snackbar (replaces the current one).
@@ -23,7 +24,7 @@ void showTtSnack(BuildContext context, String message, {String? actionLabel, Voi
             Expanded(child: Text(message)),
           ],
         ),
-        action: actionLabel == null ? null : SnackBarAction(label: actionLabel, onPressed: onAction ?? () {}),
+        action: actionLabel == null ? null : SnackBarAction(label: context.tr(actionLabel), onPressed: onAction ?? () {}),
       ),
     );
 }

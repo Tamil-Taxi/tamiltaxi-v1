@@ -1,9 +1,10 @@
 import 'dart:typed_data';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import '../theme/tt_tokens.dart';
 import '../theme/tt_colors.dart';
+import '../tr.dart';
 import 'tt_card.dart';
 import 'tt_dialogs.dart';
 
@@ -103,7 +104,7 @@ class _PhotoAttachmentTileState extends ConsumerState<PhotoAttachmentTile> {
         ),
         if (widget.photo != null)
           IconButton(
-            tooltip: 'Remove photo',
+            tooltip: context.tr('Remove photo'),
             icon: const Icon(Icons.close),
             onPressed: () => widget.onChanged(null),
           ),

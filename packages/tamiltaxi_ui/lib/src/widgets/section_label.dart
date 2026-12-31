@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 
 /// Upper-case section label ("RECENT TRIP", "PAYMENT HISTORY") with an optional trailing action.
 class SectionLabel extends StatelessWidget {

@@ -233,6 +233,10 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ### Next release: 0.1.9 (code 11)
 
+- **Tamil language:** the whole app in Tamil: screens, request card over other apps, notifications, error messages and the
+  voice that reads requests. English until the driver picks தமிழ் on the welcome screen or in Account › Language. Terms
+  and Privacy stay in English.
+- **Sign-in says only "OTP":** the phone number and OTP pages no longer say the code comes on WhatsApp.
 - **Fix · Stuck on "under review" after approval:** Home kept the old status until Android closed the app completely, even after
   Check status said "You're approved!". Now the app asks again when the driver comes back to it, every 30 s while Home is
   open and they wait, on a review notification, and after logging in again.

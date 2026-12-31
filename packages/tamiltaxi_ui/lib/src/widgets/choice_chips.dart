@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 
 /// A single Tamil Taxi chip. Choice chips fill coral-600 when [solid] and selected;
 /// filter chips use a coral-50 fill with a check.

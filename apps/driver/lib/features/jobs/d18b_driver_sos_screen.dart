@@ -1,10 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart';
 
 import '../../common/showcase.dart';
 import '../../common/launch.dart';
@@ -162,7 +163,7 @@ class _D18bDriverSosScreenState extends ConsumerState<D18bDriverSosScreen> {
                   padding: const EdgeInsets.fromLTRB(TtSpacing.xs, 0, TtSpacing.gutter, TtSpacing.xl),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     IconButton(
-                      tooltip: 'Close',
+                      tooltip: context.tr('Close'),
                       onPressed: () => popOrHome(context),
                       icon: const Icon(Symbols.close_rounded, color: Colors.white),
                     ),
@@ -229,7 +230,7 @@ class _D18bDriverSosScreenState extends ConsumerState<D18bDriverSosScreen> {
                             ? Row(children: [
                                 const Icon(Symbols.check_circle_rounded, color: TtColors.success, fill: 1, size: 18),
                                 const SizedBox(width: 6),
-                                Text('Live location sent', style: t.bodySmallMedium.copyWith(color: TtColors.successText)),
+                                Flexible(child: Text('Live location sent', style: t.bodySmallMedium.copyWith(color: TtColors.successText))),
                               ])
                             : Text('Sending live location…', style: t.bodySmall.copyWith(color: TtColors.navy500)),
                       ),
@@ -237,7 +238,7 @@ class _D18bDriverSosScreenState extends ConsumerState<D18bDriverSosScreen> {
                   ),
                   RoundIconButton(
                     icon: Symbols.call_rounded,
-                    tooltip: 'Call ${contact?.name ?? 'emergency contact'}',
+                    tooltip: context.tr('Call ${contact?.name ?? 'emergency contact'}'),
                     background: TtColors.inputBg,
                     foreground: TtColors.navy900,
                     size: 48,

@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 
 import '../format.dart';
 import '../theme/tt_colors.dart';
 import '../theme/tt_tokens.dart';
+import '../tr.dart';
 import 'choice_chips.dart';
 import 'tt_button.dart';
 import 'tt_card.dart';
@@ -89,9 +90,9 @@ class _SupportHomeViewState extends State<SupportHomeView> {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: TextField(
             onChanged: (v) => setState(() => _query = v),
-            decoration: const InputDecoration(
-              hintText: 'Search help topics',
-              prefixIcon: Icon(Symbols.search_rounded, color: TtColors.navy700),
+            decoration: InputDecoration(
+              hintText: context.tr('Search help topics'),
+              prefixIcon: const Icon(Symbols.search_rounded, color: TtColors.navy700),
             ),
           ),
         ),
@@ -462,8 +463,8 @@ class _NewTicketViewState extends State<NewTicketView> {
                 maxLines: 4,
                 maxLength: 500,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  hintText: 'Tell us what went wrong',
+                decoration: InputDecoration(
+                  hintText: context.tr('Tell us what went wrong'),
                 ),
               ),
               const SizedBox(height: 8),

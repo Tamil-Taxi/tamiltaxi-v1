@@ -1,4 +1,6 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Text;
+
+import '../tr.dart';
 
 /// Text that wraps into even lines, like CSS `text-wrap: balance`: laid out at the narrowest width that keeps the
 /// same number of lines, so no line ends with one lonely word at any screen width or text size.
@@ -30,6 +32,7 @@ class _BalancedTextState extends State<BalancedText> {
 
   @override
   Widget build(BuildContext context) {
+    final text = context.tr(widget.text);
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     // Measure with the style Text will draw with (it merges the inherited default style).
@@ -38,7 +41,7 @@ class _BalancedTextState extends State<BalancedText> {
       builder: (context, c) {
         int lines(double width) {
           final painter = TextPainter(
-            text: TextSpan(text: widget.text, style: drawn),
+            text: TextSpan(text: text, style: drawn),
             textDirection: direction,
             textScaler: scaler,
           )..layout(maxWidth: width);
@@ -60,7 +63,7 @@ class _BalancedTextState extends State<BalancedText> {
             }
           }
         }
-        return SizedBox(width: (width + 1).clamp(0, c.maxWidth), child: Text(widget.text, style: drawn, textAlign: widget.textAlign));
+        return SizedBox(width: (width + 1).clamp(0, c.maxWidth), child: RawText(text, style: drawn, textAlign: widget.textAlign));
       },
     );
   }
