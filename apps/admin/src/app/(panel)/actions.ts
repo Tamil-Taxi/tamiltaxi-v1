@@ -93,7 +93,7 @@ export async function setAutoApprove(isOn: boolean): Promise<ActionResult> {
     await run(
       () => adminApi.updateSettings({ driverAutoApprove: isOn }),
       isOn ? "Auto-approval on: drivers are approved once every check passes" : "Manual approval on: ready drivers wait for you",
-      ["/drivers/approvals", "/settings/drivers"],
+      ["/drivers/approvals", "/settings", "/settings/drivers"],
     ),
   );
 }
@@ -581,7 +581,7 @@ export async function saveSettings(input: SettingsInput): Promise<ActionResult> 
   const errors = validateSettings(input);
   const first = Object.values(errors)[0];
   if (first) return { ok: false, error: first };
-  const res = await run(() => adminApi.updateSettings(input), "Settings saved", [...SETTINGS_TABS.map((t) => t.href), "/live"]);
+  const res = await run(() => adminApi.updateSettings(input), "Settings saved", ["/settings", ...SETTINGS_TABS.map((t) => t.href), "/live"]);
   return plain(res);
 }
 
@@ -594,7 +594,7 @@ export async function saveAppSettings(input: SettingsInput): Promise<ActionResul
   const saved = readAppReleases(await adminApi.settings()).values;
   const first = Object.values(validateSettings({ ...saved, ...input }))[0];
   if (first) return { ok: false, error: first };
-  return plain(await run(() => adminApi.updateSettings(input), "App settings saved", ["/settings/apps"]));
+  return plain(await run(() => adminApi.updateSettings(input), "App settings saved", ["/settings", "/settings/apps"]));
 }
 
 // Automations (reminders) and campaigns ------------------------------------------------------------------------------

@@ -13,9 +13,9 @@ export interface PageTab {
  * Related pages as tabs (plain links, so every tab keeps its own URL). Underlined, unlike the pill-shaped filter
  * tabs inside a page; scrolls sideways on phones.
  */
-export function PageTabs({ tabs, active, label }: { tabs: readonly PageTab[]; active: string; label: string }) {
+export function PageTabs({ tabs, active, label, className }: { tabs: readonly PageTab[]; active: string; label: string; className?: string }) {
   return (
-    <nav aria-label={label} className="mb-6 border-b">
+    <nav aria-label={label} className={cn("mb-6 border-b", className)}>
       <ul className="-mb-px flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map((t) => {
           const isActive = t.href === active;

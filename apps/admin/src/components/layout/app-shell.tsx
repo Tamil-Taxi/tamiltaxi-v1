@@ -154,7 +154,8 @@ export function AppShell({
   const { item: section, isExact } = activePage(pathname);
   // Map pages use the whole window (a city's service area, zones and drivers; the Live map and Heatmap), and so do
   // the Settings tabs (each section's explanation beside its fields).
-  const isWide = /^\/cities\/[^/]+/.test(pathname) || pathname === "/live" || pathname === "/heatmap" || /^\/settings(\/|$)/.test(pathname);
+  const isSettings = section.label === "Settings";
+  const isWide = /^\/cities\/[^/]+/.test(pathname) || pathname === "/live" || pathname === "/heatmap" || isSettings;
   // Related pages show as tabs on each of them (not on detail pages like /drivers/abc).
   const visibleTabs = section.pages.filter((p) => visibleNavGroups(access).some((g) => g.items.some((i) => i.pages.some((v) => v.href === p.href))));
   const tabs = hasTabs(section) && isExact && visibleTabs.length > 1 ? visibleTabs.map((p) => ({ href: p.href, label: p.label, badge: tabBadges?.[p.href] })) : null;
@@ -192,7 +193,8 @@ export function AppShell({
           <div className="ml-auto">{userMenu}</div>
         </header>
         <main className={cn("mx-auto w-full flex-1 px-4 py-6 sm:px-6 lg:py-8", isWide ? "max-w-none" : "max-w-7xl")}>
-          {tabs && <PageTabs tabs={tabs} active={pathname} label={section.label} />}
+          {/* From xl up, Settings has its own menu on the left instead (settings-nav.tsx). */}
+          {tabs && <PageTabs tabs={tabs} active={pathname} label={section.label} className={isSettings ? "xl:hidden" : undefined} />}
           {children}
         </main>
       </div>

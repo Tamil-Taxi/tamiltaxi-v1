@@ -1,5 +1,5 @@
-// Settings tabs, by use case: each tab a page (/settings, /settings/dispatch, …) with its sections. Settings › Apps is
-// its own page (app-releases.ts); reminder keys live on Engage › Automations. Pure data shared by the pages, the form
+// Settings tabs, by use case: each tab a page (/settings/fares, /settings/dispatch, …) with its sections. /settings is
+// the overview (settings-menu.ts), Settings › Apps its own page (app-releases.ts); reminder keys live on Engage › Automations. Pure data shared by the pages, the form
 // and the tests.
 
 import {
@@ -31,7 +31,7 @@ export interface SettingsSection {
 }
 
 export interface SettingsTab {
-  /** Path segment after /settings ("" for the first tab, /settings itself). */
+  /** Path segment after /settings. */
   readonly slug: string;
   readonly href: string;
   readonly label: string;
@@ -41,8 +41,8 @@ export interface SettingsTab {
 }
 
 const FARES: SettingsTab = {
-  slug: "",
-  href: "/settings",
+  slug: "fares",
+  href: "/settings/fares",
   label: "Fares & fees",
   summary: "What riders pay on top of each city's fares: surge, peak and night fares, waiting and cancellation.",
   sections: [
@@ -257,7 +257,7 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [FARES, DISPATCH, TRIPS, DR
 /** Shown on the last tab: keys a newer API added that no section knows yet, so they never go missing. */
 export const OTHER_ICON: LucideIcon = PuzzleIcon;
 
-/** The tab at /settings/[slug] ("" = /settings), if any. */
+/** The tab at /settings/[slug], if any. */
 export function tabOf(slug: string): SettingsTab | undefined {
   return SETTINGS_TABS.find((t) => t.slug === slug);
 }
@@ -270,9 +270,9 @@ export const KNOWN_KEYS: ReadonlySet<string> = new Set(SETTINGS_TABS.flatMap((t)
  * Dispatch, "trip-timeouts" → Trips.
  */
 const OLD_SECTIONS: Record<string, string> = {
-  "pricing-surge": "",
-  "waiting-charge": "",
-  "cancellation-fee": "",
+  "pricing-surge": "fares",
+  "waiting-charge": "fares",
+  "cancellation-fee": "fares",
   "dispatch-eta": "dispatch",
   "driver-ranking": "dispatch",
   "trip-timeouts": "trips",

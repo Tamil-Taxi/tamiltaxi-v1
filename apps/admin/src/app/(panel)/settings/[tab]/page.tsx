@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: PageProps<"/settings/[tab]">)
   return { title: tab ? `${tab.label} · Settings` : "Settings" };
 }
 
-/** Settings › Dispatch, Trips, Drivers, Safety & support (lib/settings-sections.ts); Apps has its own page. */
+/** Settings › Fares & fees, Dispatch, Trips, Drivers, Safety & support (lib/settings-sections.ts); Apps has its own page. */
 export default async function SettingsTabPage({ params }: PageProps<"/settings/[tab]">) {
   const { tab } = await params;
   if (!tab || !tabOf(tab)) notFound();

@@ -25,17 +25,17 @@ describe("settings tabs", () => {
     expect(new Set(placed).size).toBe(placed.length);
   });
 
-  it("are the Settings tabs in the sidebar, Apps last", () => {
+  it("are the Settings tabs in the sidebar, the overview first and Apps last", () => {
     const settings = NAV.find((i) => i.label === "Settings");
-    expect(settings?.pages.map((p) => p.href)).toEqual([...SETTINGS_TABS.map((t) => t.href), "/settings/apps"]);
-    expect(settings?.pages.map((p) => p.label).slice(0, -1)).toEqual(SETTINGS_TABS.map((t) => t.label));
-    expect(tabOf("")?.href).toBe("/settings");
+    expect(settings?.pages.map((p) => p.href)).toEqual(["/settings", ...SETTINGS_TABS.map((t) => t.href), "/settings/apps"]);
+    expect(settings?.pages.map((p) => p.label).slice(1, -1)).toEqual(SETTINGS_TABS.map((t) => t.label));
+    expect(tabOf("fares")?.href).toBe("/settings/fares");
     expect(tabOf("dispatch")?.href).toBe("/settings/dispatch");
     expect(tabOf("apps")).toBeUndefined();
   });
 
   it("send old ?section= links to the tab that has the section now", () => {
-    expect(hrefForOldSection("pricing-surge")).toBe("/settings");
+    expect(hrefForOldSection("pricing-surge")).toBe("/settings/fares");
     expect(hrefForOldSection("dispatch-eta")).toBe("/settings/dispatch");
     expect(hrefForOldSection("trip-timeouts")).toBe("/settings/trips");
     expect(hrefForOldSection("driver-cancellations")).toBe("/settings/drivers");

@@ -540,6 +540,8 @@ in; HTTPS by nginx).
   (11 pm to 6 am); waiting at most ₹20. City › Fares edits each stretch, Settings › Pricing & surge the night fare.
   With this deploy, delete the Bike and Scooty city rates set on 27 Dec (City › Fares › Reset, every city), or they hide
   the new ones.
+- **Settings overview and section menu (admin):** Settings opens on an overview of your account and every section with
+  its current values, and a grouped menu on the left moves between sections. Fares & fees is now at `/settings/fares`.
 
 ### 27 Dec 2026 (fifth) · admin at `54ee622`, a map on every trip page
 
