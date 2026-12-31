@@ -110,7 +110,7 @@ function SidebarNav({
                         aria-current={isActive ? "page" : undefined}
                         className={cn(
                           "flex items-center gap-3 rounded-lg border border-transparent px-3 py-1.5 text-sm font-medium text-navy-700 transition-colors hover:bg-muted hover:text-navy-900",
-                          isActive && "brand-active font-semibold text-navy-900 [&>svg]:text-coral-600",
+                          isActive && "brand-active font-semibold text-navy-900 [&>svg]:text-coral-600 dark:[&>svg]:text-coral-700",
                         )}
                       >
                         <Icon className="size-4.5" aria-hidden />
@@ -187,7 +187,7 @@ export function AppShell({
               aria-current={isSettings ? "page" : undefined}
               className={cn(
                 "flex items-center gap-3 rounded-lg border border-transparent px-3 py-1.5 text-sm font-medium text-navy-700 transition-colors hover:bg-muted hover:text-navy-900",
-                isSettings && "brand-active font-semibold text-navy-900 [&>svg]:text-coral-600",
+                isSettings && "brand-active font-semibold text-navy-900 [&>svg]:text-coral-600 dark:[&>svg]:text-coral-700",
               )}
             >
               <SettingsIcon className="size-4.5" aria-hidden /> Settings

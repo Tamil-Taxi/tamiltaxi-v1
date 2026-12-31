@@ -94,7 +94,8 @@
   --error-tint: #fee2e2;
   --info-tint: #e2e8f0;
   --brand-from: #ffc400;
-  --brand-to: #1e293b;
+  --brand-to: #27457d;
+  --brand-end: color-mix(in oklab, var(--coral-500) 70%, black);
   --background: #f8fafc;
   --foreground: #1e293b;
   --card: #ffffff;
@@ -154,7 +155,39 @@
   --coral-600: #7437e6;
   --coral-700: #5423ad;
 }
+[data-accent="mix-sunset"] {
+  --coral-500: #f4511e;
+  --coral-600: #cf3d12;
+  --coral-700: #9c2a0c;
+}
+[data-accent="mix-ocean"] {
+  --coral-500: #2f7bf0;
+  --coral-600: #1f63d6;
+  --coral-700: #1a489b;
+}
+[data-accent="mix-aurora"] {
+  --coral-500: #12a594;
+  --coral-600: #0d7f72;
+  --coral-700: #0a5b52;
+}
+[data-accent="mix-berry"] {
+  --coral-500: #d9338a;
+  --coral-600: #bd2474;
+  --coral-700: #8a1953;
+}
+[data-accent="mix-forest"] {
+  --coral-500: #2a9d4a;
+  --coral-600: #1f7f3a;
+  --coral-700: #175c2b;
+}
+[data-accent="mix-twilight"] {
+  --coral-500: #8f55e8;
+  --coral-600: #7440cf;
+  --coral-700: #53299e;
+}
 [data-accent]:not([data-accent="taxi"]) {
+  --brand-end: color-mix(in oklab, var(--coral-500) 70%, black);
+  --brand-to: var(--coral-700);
   --coral-50: color-mix(in oklab, var(--coral-500) 9%, white);
   --coral-100: color-mix(in oklab, var(--coral-500) 22%, white);
   --brand-from: color-mix(in oklab, var(--coral-500) 60%, white);
@@ -178,7 +211,6 @@
   --error: #ef4444;
   --error-tint: #43191c;
   --info-tint: #2a3648;
-  --brand-to: #94a3b8;
   --background: #0f1622;
   --foreground: #f1f5f9;
   --card: #17202e;
@@ -199,12 +231,56 @@
 .dark:not([data-accent="taxi"], [data-accent="blue"], [data-accent="violet"]) {
   --coral-600: color-mix(in oklab, var(--coral-500) 85%, black);
 }
+.dark[data-accent="taxi"] {
+  --brand-to: #94a3b8;
+}
 .dark[data-accent="blue"],
 .dark[data-accent="violet"] {
   --coral-600: var(--coral-500);
 }
 .dark[data-accent="taxi"] {
   --coral-600: #ea5426;
+}
+
+/* Shaded themes (keys start with "mix-"); last, so their ends win in dark mode too. */
+[data-accent="mix-sunset"][data-accent] {
+  --brand-from: #ffb52e;
+  --brand-to: #d61f69;
+  --brand-end: #d61f69;
+}
+[data-accent="mix-ocean"][data-accent] {
+  --brand-from: #22d3ee;
+  --brand-to: #4f46e5;
+  --brand-end: #4f46e5;
+}
+[data-accent="mix-aurora"][data-accent] {
+  --brand-from: #4ade80;
+  --brand-to: #7c3aed;
+  --brand-end: #7c3aed;
+}
+[data-accent="mix-berry"][data-accent] {
+  --brand-from: #fb7ba8;
+  --brand-to: #7e22ce;
+  --brand-end: #7e22ce;
+}
+[data-accent="mix-forest"][data-accent] {
+  --brand-from: #a3d92f;
+  --brand-to: #0f6b6b;
+  --brand-end: #0f6b6b;
+}
+[data-accent="mix-twilight"][data-accent] {
+  --brand-from: #ffa07a;
+  --brand-to: #2743a6;
+  --brand-end: #2743a6;
+}
+[data-accent^="mix-"] [data-slot="button"][data-variant="default"] {
+  background-image: linear-gradient(100deg, var(--coral-600), color-mix(in oklab, var(--brand-to) 88%, black));
+}
+[data-accent^="mix-"] body {
+  background-image:
+    radial-gradient(60rem 40rem at 100% 0%, color-mix(in oklab, var(--brand-from) 14%, transparent), transparent 70%),
+    radial-gradient(60rem 40rem at 60% 100%, color-mix(in oklab, var(--brand-to) 11%, transparent), transparent 70%);
+  background-attachment: fixed;
 }
 
 @layer base {
@@ -243,7 +319,7 @@
 }
 @utility brand-tile {
   color: #ffffff;
-  background: linear-gradient(135deg, color-mix(in oklab, var(--brand-from) 75%, var(--coral-500)), var(--coral-500) 50%, color-mix(in oklab, var(--coral-500) 70%, black));
+  background: linear-gradient(135deg, color-mix(in oklab, var(--brand-from) 75%, var(--coral-500)), var(--coral-500) 50%, var(--brand-end));
 }
 /* A soft wash of the same shades, for a header. */
 @utility brand-wash {

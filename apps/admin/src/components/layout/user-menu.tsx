@@ -61,7 +61,7 @@ export function UserMenu({
             aria-label="Account menu"
           >
             <Avatar className={isSidebar ? "size-9" : "size-8"}>
-              <AvatarFallback className="bg-coral-50 text-xs font-semibold text-coral-600">
+              <AvatarFallback className="bg-coral-50 text-xs font-semibold text-coral-600 dark:text-coral-700">
                 {name ? initials(name) : "A"}
               </AvatarFallback>
             </Avatar>

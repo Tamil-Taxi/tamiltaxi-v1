@@ -1,12 +1,12 @@
 "use client";
 
-import { CheckIcon, MonitorIcon, MoonIcon, PaletteIcon, RotateCcwIcon, SunIcon, type LucideIcon } from "lucide-react";
+import { CheckIcon, MonitorIcon, MoonIcon, PaletteIcon, RotateCcwIcon, SparklesIcon, SunIcon, type LucideIcon } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/common/page";
 import { Button } from "@/components/ui/button";
-import { ACCENTS, APPEARANCE_EVENT, APPEARANCE_KEY, DEFAULT_APPEARANCE, readAppearance, type Appearance, type Mode } from "@/lib/appearance";
+import { ACCENTS, APPEARANCE_EVENT, APPEARANCE_KEY, DEFAULT_APPEARANCE, SHADES, readAppearance, type Appearance, type Mode } from "@/lib/appearance";
 import { cn } from "@/lib/utils";
 
 const MODE_CARDS: readonly { key: Mode; label: string; hint: string; icon: LucideIcon }[] = [
@@ -94,7 +94,7 @@ export function AppearanceForm() {
           ))}
         </div>
       </section>
-      <section>
+      <section className="mb-8">
         <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-navy-900">
           <PaletteIcon className="size-4 text-muted-foreground" aria-hidden /> Accent colour
         </h2>
@@ -110,6 +110,23 @@ export function AppearanceForm() {
               </span>
             </Choice>
           ))}
+        </div>
+      </section>
+      <section>
+        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-navy-900">
+          <SparklesIcon className="size-4 text-muted-foreground" aria-hidden /> Shaded colours
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {SHADES.map((a) => {
+            const gradient = `linear-gradient(110deg, ${a.colors.join(", ")})`;
+            return (
+              <Choice key={a.key} isActive={current.accent === a.key} onPick={() => save({ ...current, accent: a.key })} className="overflow-hidden pt-24">
+                <span className="absolute inset-x-0 top-0 h-20" style={{ background: gradient }} aria-hidden />
+                <span className="block text-sm font-semibold text-navy-900">{a.label}</span>
+                <span className="block text-xs text-muted-foreground">{a.description}</span>
+              </Choice>
+            );
+          })}
         </div>
       </section>
     </div>
