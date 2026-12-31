@@ -337,9 +337,17 @@ What goes in it is listed under **Tamil Taxi Driver › 0.1.9** in [RELEASES.md]
 - [x] Fix: Home stuck on "under review" after an admin approved the driver (`d17d160`, 28 Dec 2026)
 - [ ] On a phone: approve a waiting driver with Home open, and with the app in the background; Go online unlocks within
   30 s, without closing the app
-- [ ] Raise `version:` in `apps/driver/pubspec.yaml` to `0.1.9+11` (and `kDriverAppVersion`)
-- [ ] Build the bundle (upload key) and upload it to Production (India) with the release notes in RELEASES.md
+- [x] Raise `version:` in `apps/driver/pubspec.yaml` to `0.1.9+11` (and `kDriverAppVersion`)
+- [x] Build the bundle (upload key), 31 Dec 2026
+- [ ] Deploy the API at `ef18b41` or later to staging first (sign-in from 0.1.9 fails on an older API)
+- [ ] Upload it to Production (India) with the release notes in RELEASES.md
 - [ ] Once live: Latest version `0.1.9` in admin Settings › Apps
+
+---
+
+## Driver 0.1.10
+
+> The Tamil Taxi Driver upload after 0.1.9
 
 ### Flutter 3.50.4: crash on return to the app
 
@@ -349,7 +357,7 @@ Google Play shows one crash in driver 0.1.6 (Android 15, 1 driver, 23 Dec 2026):
 (`BlitCopyBufferToTextureCommandGLES::Encode` under `AndroidSurfaceGLImpeller::CreateSnapshotSurface`). It is
 [flutter/197137](https://github.com/flutter/flutter/issues/197137): Impeller on OpenGL ES can crash when an image is drawn
 while the app goes to or comes back from the background. Fixed in Flutter 3.50.3; both apps are built with 3.47.4 and
-use OpenGL ES, so driver 0.1.8 and rider 0.1.6 can still hit it.
+use OpenGL ES, so driver 0.1.9 and rider 0.1.6 can still hit it.
 
 - [ ] Upgrade Flutter from 3.47.4 to 3.50.4 (all four apps and the packages): analyze, tests, maps, the bubble and the
   request card on a phone

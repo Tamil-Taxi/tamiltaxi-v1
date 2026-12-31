@@ -231,7 +231,20 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ## Tamil Taxi Driver · `com.tamiltaxi.driver`
 
-### Next release: 0.1.9 (code 11)
+### Next release: 0.1.10 (code 12)
+
+Nothing yet.
+
+### 0.1.9 (code 11) · 31 Dec 2026
+
+Release: `driver-v0.1.9+11` at `46526d2`
+
+- **Track:** Production (India). **Status:** bundle built 31 Dec 2026, not uploaded yet
+  (`dist/tamiltaxi-driver-0.1.9-11.aab`, upload key, 66.0 MB). No new permissions.
+- **Built from** `46526d2` (`kDriverAppVersion` 0.1.9). All driver app tests pass. Not checked on a phone yet. It needs the API
+  at `ef18b41` or later (Staging › Next deploy) before it goes out: an older API refuses the position sent with the
+  phone number, so sign-in fails.
+- **Release notes:** (English) "The whole app is now in Tamil too: choose தமிழ் on the welcome screen or in Account › Language. You stay online while you use other apps, and go back online by yourself if you reopen the app within 30 minutes. Fixed: the Permissions page getting stuck on some phones, and Home showing “under review” after approval. New sign-ups check your location before the OTP." (Tamil) "முழு ஆப்பும் இப்போது தமிழில்: முதல் திரையில் அல்லது Account › Language-இல் தமிழ் தேர்ந்தெடுங்கள். வேறு ஆப் பயன்படுத்தும்போதும் ஆன்லைனில் இருப்பீர்கள்; 30 நிமிடத்துக்குள் மீண்டும் திறந்தால் தானாக ஆன்லைன் ஆகும். சில போன்களில் அனுமதிகள் பக்கம் நின்றுவிடும் பிரச்சனையும், ஒப்புதல் கிடைத்த பிறகும் “under review” காட்டிய பிரச்சனையும் சரிசெய்யப்பட்டன."
 
 - **Tamil language:** the whole app in Tamil: screens, request card over other apps, notifications, error messages and the
   voice that reads requests. English until the driver picks தமிழ் on the welcome screen or in Account › Language. Terms
