@@ -79,7 +79,7 @@ shared). Data types:
 
 | Category › type | Required? | What | Purposes |
 |---|---|---|---|
-| Location › Approximate and Precise | Required | Location while online or on a job, also in the background (with a notification) | App functionality; Fraud prevention, security and compliance |
+| Location › Approximate and Precise | Required | Location when signing in (area check before the login code, from 0.1.9, not saved) and while online or on a job, also in the background (with a notification) | App functionality; Fraud prevention, security and compliance |
 | Personal info › Name | Required | | App functionality; Account management |
 | Personal info › Phone number | Required | | App functionality; Account management; Fraud prevention, security and compliance |
 | Personal info › User IDs | Required | | App functionality; Account management |

@@ -251,6 +251,7 @@ Release: `driver-v0.1.9+11` at `46526d2`
   and Privacy stay in English.
 - **No sign-up outside our cities:** the phone number page checks the location before the OTP. Further than 15 km from every
   service area, no OTP is sent and the app says which cities we run in. Approved drivers can log in from anywhere.
+- **Privacy policy:** says the location is also checked at sign-in, before the OTP, and that this check is not saved.
 - **Sign-in says only "OTP":** the phone number and OTP pages no longer say the code comes on WhatsApp.
 - **Fix · Stuck on "under review" after approval:** Home kept the old status until Android closed the app completely, even after
   Check status said "You're approved!". Now the app asks again when the driver comes back to it, every 30 s while Home is
@@ -542,6 +543,8 @@ so it has no versions: changes wait here until the next push.
 
 ### Next push
 
+- Privacy policy dated 31 December 2026: the driver app also checks the location at sign-in, before the code is sent, and
+  does not save it.
 - Links page (`/links/`) for the Instagram bio: the logo and slogan, then Book a ride and Drive with us (each app
   on Google Play), Visit our website, Contribute and Chat on WhatsApp (with the WhatsApp logo), without the site
   header and footer.

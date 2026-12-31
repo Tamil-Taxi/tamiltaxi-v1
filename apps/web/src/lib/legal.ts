@@ -16,7 +16,7 @@ export type LegalSection = {
 export type LegalDoc = { title: string; updated: string; intro: string; sections: readonly LegalSection[] };
 
 /** The date on both documents and on the apps' legal screens. */
-export const legalUpdated = "27 December 2026";
+export const legalUpdated = "31 December 2026";
 
 export const privacy: LegalDoc = {
   title: "Privacy policy",
@@ -48,7 +48,7 @@ export const privacy: LegalDoc = {
         "Photos of your vehicle RC and insurance.",
         "Photos of your driving licence and Aadhaar, for your identity check.",
         "Your profile photo.",
-        "Your location while you are online or on a job, and the route of each trip.",
+        "Your location when you sign in and while you are online or on a job, and the route of each trip.",
         "Your trips, ratings, cancellations, booking preferences and, if you add them, emergency contacts.",
       ],
     },
@@ -98,7 +98,8 @@ export const privacy: LegalDoc = {
         "The rider app uses your location only while the app is open or a trip is in progress. You can turn it off " +
           "in your phone settings and type your pickup instead.",
         "The driver app shares your location while you are online or on a job, including when the app is in the " +
-          "background: a notification shows while it is on. Going offline stops it.",
+          "background: a notification shows while it is on. Going offline stops it. When you sign in, it also checks " +
+          "your location before we send the code, to see if we run in your area; that check is not saved.",
       ],
     },
     {

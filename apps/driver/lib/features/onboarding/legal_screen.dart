@@ -54,7 +54,7 @@ class LegalScreen extends StatelessWidget {
       'What we collect',
       'Your name, phone number, gender, vehicle details, UPI ID and, if you add them, emergency contacts; photos of '
           'your RC, insurance, driving licence and Aadhaar; your profile photo; your trips and ratings; and your '
-          'location while you are online or on a job.',
+          'location when you sign in and while you are online or on a job.',
     ),
     (
       'Identity check',
@@ -70,7 +70,8 @@ class LegalScreen extends StatelessWidget {
     (
       'Location',
       'We use your location while you are online or on a job, including when the app is in the background: a '
-          'notification shows while it is on. Going offline stops location sharing.',
+          'notification shows while it is on. Going offline stops location sharing. When you sign in, we also check your '
+          'location before sending the code, to see if we run in your area; that check is not saved.',
     ),
     (
       'Sharing',
@@ -104,7 +105,7 @@ class LegalScreen extends StatelessWidget {
           children: [
             Text(privacy ? 'Tamil Taxi Driver Privacy Policy' : 'Tamil Taxi Driver Terms of Service', style: t.h1),
             const SizedBox(height: TtSpacing.xs),
-            Text('Last updated 27 December 2026', style: t.caption.copyWith(color: TtColors.navy500)),
+            Text('Last updated 31 December 2026', style: t.caption.copyWith(color: TtColors.navy500)),
             for (final (title, body) in sections) ...[
               const SizedBox(height: TtSpacing.xl),
               Text(title, style: t.h2),
