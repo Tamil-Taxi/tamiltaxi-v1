@@ -553,8 +553,12 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `f3b2f76` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs in; HTTPS by
-nginx).
+Staging runs `c5a1c46` (API) and `f3b2f76` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
+in; HTTPS by nginx).
+
+### 31 Dec 2026 · API at `c5a1c46`, drivers come back online by themselves
+
+Release: `staging-2026-12-31` at `c5a1c46`
 
 - **Fix · Drivers come back online by themselves (API):** a driver with no GPS for 10 minutes is taken offline, and the app was
   told so, which stopped its GPS for good. Now the app isn't told: when GPS or signal returns, the driver is online again
