@@ -52,8 +52,9 @@ void main() {
     expect(find.text('14 min at 18 km/h'), findsOneWidget);
   });
 
-  testWidgets('a bike pays by distance slabs: the distance shows no single rate', (tester) async {
-    await pump(tester, FareEngine.quoteRule(Seed.bike, Seed.bike.fareRule, route));
+  testWidgets('rates by distance: the distance shows no single rate', (tester) async {
+    const slabs = FareRule(base: 1, perKm: 8, kmSlabs: [(fromKm: 0, perKm: 11), (fromKm: 2, perKm: 7)], perMin: 0, minFare: 25);
+    await pump(tester, FareEngine.quote(Seed.bike.copyWith(fareRule: slabs), route));
     expect(find.textContaining('4.2 km'), findsOneWidget);
     expect(find.textContaining('×'), findsNothing);
   });

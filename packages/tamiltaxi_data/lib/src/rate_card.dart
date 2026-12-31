@@ -31,13 +31,13 @@ class RateCard {
   /// The autos' government night fare (null while off, and from older servers).
   final NightFare? autoNight;
 
-  /// Bike and Scooty rides' night fare (null while off, and from older servers).
+  /// The night fare of rides and parcels on a Bike or Scooty (null while off, and from older servers).
   final NightFare? bikeNight;
 
   /// The night fare [kind] pays, if any (the API's `NIGHT_FARE_KINDS` and `BIKE_NIGHT_KINDS`).
   NightFare? nightFor(VehicleKind kind) => switch (kind) {
         VehicleKind.auto || VehicleKind.autoParcel => autoNight,
-        VehicleKind.bike || VehicleKind.scooty => bikeNight,
+        VehicleKind.bike || VehicleKind.scooty || VehicleKind.goodsBike || VehicleKind.scootyParcel => bikeNight,
         _ => null,
       };
 
@@ -64,6 +64,7 @@ class RateCard {
         waitMaxCharge: r['waitMaxCharge'] is num ? (r['waitMaxCharge'] as num).round() : null,
         perMin: n(r['perMin'], b.perMin).toDouble(),
         minFare: n(r['minFare'], b.minFare).round(),
+        nightMinFare: r['nightMinFare'] is num ? (r['nightMinFare'] as num).round() : null,
         waitPerMin: n(r['waitPerMin'], b.waitPerMin).round(),
       );
     }

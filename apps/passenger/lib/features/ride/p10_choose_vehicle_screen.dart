@@ -19,7 +19,7 @@ import 'widgets/outstation_offer_sheet.dart';
 /// P-10 Choose vehicle, like Namma Yatri's: the pickup over the drop in a pill at the top, the route on the map with a
 /// pin at each end, then the sheet: "Choose a ride" with the distance and time under it and "For me", Pink Taxi for women riders (a woman driver,
 /// first or only; the list turns pink), one 60 dp row per tier ("3 min away · Drop 9:24 PM", Fastest; only the
-/// selected one outlined, its ⓘ opens fare details), then "Cash / UPI" and "Book Bike · ₹38" pinned at the bottom.
+/// selected one outlined, its ⓘ opens fare details), then "Cash / UPI" and "Book Bike · ₹63" pinned at the bottom.
 /// The map fills the screen; the sheet opens high showing every ride, with the route fitted in the map above it, and
 /// drags down for more map. Wherever the sheet settles, the route re-fits in the map left above it (like Namma Yatri's).
 class P10ChooseVehicleScreen extends ConsumerStatefulWidget {

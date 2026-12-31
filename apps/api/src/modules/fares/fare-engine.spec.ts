@@ -51,14 +51,14 @@ describe('fare engine', () => {
   it('adds no peak markup by default', () => {
     const route = estimateRoute(gandhipuram, brookefields);
     const quotes = (['BIKE', 'AUTO', 'CAB'] as const).map((k) => quoteFare({ vehicleKind: k, route }));
-    expect(quotes.map((q) => q.total)).toEqual([38, 110, 109]);
+    expect(quotes.map((q) => q.total)).toEqual([63, 110, 109]);
     expect(quotes.every((q) => q.multiplier === 1 && q.peakCharge === 0)).toBe(true);
   });
 
   it('matches the ride fares in the designs (peak 1.1x)', () => {
     const route = estimateRoute(gandhipuram, brookefields);
     const totals = (['BIKE', 'AUTO', 'CAB'] as const).map((k) => quoteFare({ vehicleKind: k, route, multiplier: 1.1 }).total);
-    expect(totals).toEqual([41, 121, 119]);
+    expect(totals).toEqual([69, 121, 119]);
   });
 
   it('matches the goods fares in the designs (peak 1.1x)', () => {
@@ -66,7 +66,7 @@ describe('fare engine', () => {
     const totals = (['GOODS_BIKE', 'THREE_WHEELER', 'MINI_TRUCK'] as const).map(
       (k) => quoteFare({ vehicleKind: k, route, multiplier: 1.1 }).total,
     );
-    expect(totals).toEqual([49, 180, 420]);
+    expect(totals).toEqual([112, 180, 420]);
   });
 
   it('adds up exactly and caps the multiplier at 1.5x', () => {
@@ -84,12 +84,12 @@ describe('fare engine', () => {
   });
 
   it('applies the multiplier before the minimum fare, never to the top-up', () => {
-    // Bike 0.5 km: 1 + 5 = 6, × 1.5 = 9, topped up to the ₹25 minimum (not 25 × 1.5).
+    // Bike 0.5 km: 7 × 1.5 = 10, topped up to the ₹50 minimum (not 50 × 1.5).
     const q = quoteFare({ vehicleKind: 'BIKE', route: { distanceKm: 0.5, durationMin: 1 }, multiplier: 1.5 });
-    expect(q).toMatchObject({ subtotal: 22, minFareTopUp: 16, peakCharge: 3, total: 25 });
-    // Surge that already clears the minimum needs no top-up: 1 + 22 = 23 × 1.5 = 34.
-    const big = quoteFare({ vehicleKind: 'BIKE', route: { distanceKm: 2, durationMin: 1 }, multiplier: 1.5 });
-    expect(big).toMatchObject({ minFareTopUp: 0, subtotal: 23, peakCharge: 11, total: 34 });
+    expect(q).toMatchObject({ subtotal: 47, minFareTopUp: 40, peakCharge: 3, total: 50 });
+    // Surge that already clears the minimum needs no top-up: 60 × 1.5 = 90.
+    const big = quoteFare({ vehicleKind: 'BIKE', route: { distanceKm: 4, durationMin: 1 }, multiplier: 1.5 });
+    expect(big).toMatchObject({ minFareTopUp: 0, subtotal: 60, peakCharge: 30, total: 90 });
   });
 
   it('has the shared fixture cases', () => expect(FARE_CASES.length).toBeGreaterThanOrEqual(10));
@@ -137,7 +137,7 @@ describe('fare engine', () => {
 
   it('replaces an earlier waiting line instead of adding it twice', () => {
     const q = withWaitingCharge(quoteFare({ vehicleKind: 'BIKE', route: { distanceKm: 4.2, durationMin: 14 } }), 5);
-    expect(withWaitingCharge(q, 7)).toMatchObject({ waitingCharge: 7, total: 38 + 7 });
+    expect(withWaitingCharge(q, 7)).toMatchObject({ waitingCharge: 7, total: 63 + 7 });
   });
 
   it('reads the terms of a stored fare, with a fallback for fares from before waiting charges', () => {

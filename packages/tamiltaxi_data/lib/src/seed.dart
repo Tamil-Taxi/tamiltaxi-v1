@@ -179,17 +179,16 @@ abstract final class Seed {
   static const double serviceRadiusKm = 18;
 
   // ------------------------------------------------------------- vehicles
-  /// Bike and Scooty rides by distance (same as the API's `fare-rules.ts`).
-  static const List<KmSlab> twoWheelerSlabs = [
-    (fromKm: 0, perKm: 11),
-    (fromKm: 2, perKm: 7),
-    (fromKm: 7, perKm: 8),
-    (fromKm: 15, perKm: 10),
-  ];
+  /// Bike and Scooty rides: ₹15 a km, at least ₹50; at night ₹20 a km, at least ₹60 (same as the API's `fare-rules.ts`).
+  static const _twoWheelerFare =
+      FareRule(base: 0, perKm: 15, perMin: 0, minFare: 50, nightMinFare: 60, waitPerMin: 1, waitMaxCharge: 20);
+
+  /// Parcels on them: the same rates, with the usual cap on the waiting charge.
+  static const _twoWheelerParcelFare = FareRule(base: 0, perKm: 15, perMin: 0, minFare: 50, nightMinFare: 60, waitPerMin: 1);
   static const bike = VehicleType(
     kind: VehicleKind.bike,
     name: 'Bike',
-    fareRule: FareRule(base: 1, perKm: 8, kmSlabs: twoWheelerSlabs, perMin: 0, minFare: 25, waitPerMin: 1, waitMaxCharge: 20),
+    fareRule: _twoWheelerFare,
     etaMin: 2,
     seats: 1,
     badge: 'Lowest',
@@ -197,7 +196,7 @@ abstract final class Seed {
   static const scooty = VehicleType(
     kind: VehicleKind.scooty,
     name: 'Scooty',
-    fareRule: FareRule(base: 1, perKm: 8, kmSlabs: twoWheelerSlabs, perMin: 0, minFare: 28, waitPerMin: 1, waitMaxCharge: 20),
+    fareRule: _twoWheelerFare,
     etaMin: 3,
     seats: 1,
   );
@@ -237,7 +236,7 @@ abstract final class Seed {
   static const goodsBike = VehicleType(
     kind: VehicleKind.goodsBike,
     name: 'Bike',
-    fareRule: FareRule(base: 10, perKm: 5, perMin: 0.05, minFare: 30, waitPerMin: 1),
+    fareRule: _twoWheelerParcelFare,
     etaMin: 3,
     capacityKg: 10,
   );
@@ -245,7 +244,7 @@ abstract final class Seed {
   static const scootyParcel = VehicleType(
     kind: VehicleKind.scootyParcel,
     name: 'Scooty',
-    fareRule: FareRule(base: 12, perKm: 5.5, perMin: 0.1, minFare: 32, waitPerMin: 1),
+    fareRule: _twoWheelerParcelFare,
     etaMin: 3,
     capacityKg: 20,
   );

@@ -47,10 +47,12 @@ void main() {
     expect(rc.ruleFor(VehicleKind.bike).distanceFare(10), 78);
     expect(rc.ruleFor(VehicleKind.bike).waitMaxCharge, 20);
     expect(rc.ruleFor(VehicleKind.scooty).distanceFare(10), 90);
+    expect(rc.ruleFor(VehicleKind.bike).nightMinFare, isNull, reason: 'the built-in night minimum is not a city rate');
     expect(rc.nightFor(VehicleKind.bike)?.multiplier, 1.4);
     expect(rc.nightFor(VehicleKind.auto)?.multiplier, 1.5);
     expect(rc.nightFor(VehicleKind.cab), isNull);
-    expect(rc.nightFor(VehicleKind.goodsBike), isNull);
+    expect(rc.nightFor(VehicleKind.goodsBike)?.multiplier, 1.4);
+    expect(rc.nightFor(VehicleKind.threeWheeler), isNull);
   });
 
   test('Parcel on Auto: up to 100 kg, served by autos and goods 3-wheelers, never a registered vehicle', () {

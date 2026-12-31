@@ -42,7 +42,7 @@ pre-releases on GitHub.
   route is fetched once the rider picks a drop.
 - **Fix · Fewer address lookups:** the phone's address is looked up again only after it moves over 50 m, and a map pin's after
   it has stopped for 0.6 s.
-- **Bike and Scooty fares by distance:** the fare details no longer show one ₹ a km rate next to the distance.
+- **Bike and Scooty rates:** the fare details show ₹15 a km next to the distance; the server already charges it.
 
 ### 0.1.6 (code 7) · 14 Dec 2026
 
@@ -251,6 +251,10 @@ Release: `driver-v0.1.9+11` at `46526d2`
   and Privacy stay in English.
 - **No sign-up outside our cities:** the phone number page checks the location before the OTP. Further than 15 km from every
   service area, no OTP is sent and the app says which cities we run in. Approved drivers can log in from anywhere.
+- **Bike and Scooty rates:** rides and parcels at ₹15 a km (at least ₹50), and ₹20 a km (at least ₹60) from 10 pm to 6 am, on the Rate card and
+  in the Meter.
+- **Clearer Rate card:** the rate per km for the day and the night, one under the other, then what a 3, 5, 7, 10, 15 and
+  20 km trip pays, for every vehicle.
 - **Privacy policy:** says the location is also checked at sign-in, before the OTP, and that this check is not saved.
 - **Sign-in says only "OTP":** the phone number and OTP pages no longer say the code comes on WhatsApp.
 - **Fix · Stuck on "under review" after approval:** Home kept the old status until Android closed the app completely, even after
@@ -585,7 +589,10 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 Staging runs `ef18b41` (API) and `f3b2f76` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
 
-Nothing yet.
+- **Bike and Scooty fares (API):** rides and parcels ₹15 a km, at least ₹50; from 10 pm to 6 am ₹20 a km, at least ₹60, in every city (the
+  bike taxi drivers' own rate card). Before: ₹11, ₹7, ₹8 and ₹10 a km by distance, × 1.4 from 11 pm;
+  parcels about ₹5 a km from ₹30.
+- **Bike night fare in Settings (admin):** 1.33 can be typed, and the hint says what it does.
 
 ### 31 Dec 2026 (second) · API at `ef18b41`, no login codes for new drivers outside our cities
 

@@ -91,7 +91,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(P11FareDetailsSheet), findsOneWidget);
     // A bike is charged by the km only: 11.4 km whatever the minutes, and nothing about a time charge.
-    expect(find.text('11.4 km'), findsOneWidget);
+    expect(find.text('11.4 km × ₹15'), findsOneWidget);
     expect(find.textContaining('at 18 km/h'), findsNothing);
   });
 

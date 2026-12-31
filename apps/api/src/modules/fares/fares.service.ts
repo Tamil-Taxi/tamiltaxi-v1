@@ -67,6 +67,8 @@ export interface RateCardRule {
   kmSlabs: readonly KmSlab[] | null;
   perMin: number;
   minFare: number;
+  /** The night minimum, when it isn't [minFare] × the night multiplier (null). */
+  nightMinFare: number | null;
   waitPerMin: number;
   /** The most the waiting charge can be for this vehicle. */
   waitMaxCharge: number;
@@ -92,7 +94,7 @@ export interface RateCard {
   cancellationFee: number | null;
   /** The autos' night fare (null while off): × multiplier from startHour to endHour IST. */
   autoNight: RateCardNight | null;
-  /** Bike and Scooty rides' night fare (null while off). */
+  /** The night fare of rides and parcels on a Bike or Scooty (null while off). */
   bikeNight: RateCardNight | null;
   pricing: ModePricing;
 }
@@ -113,9 +115,13 @@ type NightSettings = Pick<
   'autoNightMultiplier' | 'autoNightStartHour' | 'autoNightEndHour' | 'bikeNightMultiplier' | 'bikeNightStartHour' | 'bikeNightEndHour'
 >;
 
-/** A night fare from the settings (multiplier kept to 1.0–2.0); null while off. */
+/**
+ * A night fare from the settings (multiplier kept to 1.0–2.0); null while off. 1.33 and 1.67 mean the exact thirds, so
+ * ₹15 a km at 1.33 is ₹20, not ₹19.95.
+ */
 function night(multiplier: number, startHour: number, endHour: number): RateCardNight | null {
-  const m = Math.min(2, Math.max(1, multiplier));
+  const third = Math.round(multiplier * 3) / 3;
+  const m = Math.min(2, Math.max(1, Math.abs(third - multiplier) < 0.005 ? third : multiplier));
   return m > 1 ? { multiplier: m, startHour, endHour } : null;
 }
 const autoNight = (s: NightSettings): RateCardNight | null => night(s.autoNightMultiplier, s.autoNightStartHour, s.autoNightEndHour);
@@ -186,7 +192,7 @@ export class FaresService {
         // A city's own rates replace the built-in ones whole: without slabs of its own, it charges by its perKm.
         const { base, perKm, perMin, minFare } = r ?? b;
         const kmSlabs = (r ? r.kmSlabs : b.kmSlabs) ?? null;
-        return [k, { base, perKm, kmSlabs, perMin, minFare, waitPerMin: r?.waitPerMin ?? b.waitPerMin, waitMaxCharge: waitCap(k, s.waitMaxCharge) }];
+        return [k, { base, perKm, kmSlabs, perMin, minFare, nightMinFare: (r ? null : b.nightMinFare) ?? null, waitPerMin: r?.waitPerMin ?? b.waitPerMin, waitMaxCharge: waitCap(k, s.waitMaxCharge) }];
       }),
     ) as Record<VehicleKind, RateCardRule>;
     return {

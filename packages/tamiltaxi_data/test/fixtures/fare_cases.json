@@ -10,14 +10,14 @@
         "multiplier": 1.0
       },
       "expected": {
-        "base": 1,
-        "distanceCharge": 37,
+        "base": 0,
+        "distanceCharge": 63,
         "timeCharge": 0,
         "minFareTopUp": 0,
-        "subtotal": 38,
+        "subtotal": 63,
         "multiplier": 1,
         "peakCharge": 0,
-        "total": 38
+        "total": 63
       }
     },
     {
@@ -248,14 +248,14 @@
         "multiplier": 1.0
       },
       "expected": {
-        "base": 1,
-        "distanceCharge": 5,
+        "base": 0,
+        "distanceCharge": 7,
         "timeCharge": 0,
-        "minFareTopUp": 19,
-        "subtotal": 25,
+        "minFareTopUp": 43,
+        "subtotal": 50,
         "multiplier": 1,
         "peakCharge": 0,
-        "total": 25
+        "total": 50
       }
     },
     {
@@ -267,14 +267,14 @@
         "multiplier": 1.5
       },
       "expected": {
-        "base": 1,
-        "distanceCharge": 5,
+        "base": 0,
+        "distanceCharge": 7,
         "timeCharge": 0,
-        "minFareTopUp": 16,
-        "subtotal": 22,
+        "minFareTopUp": 40,
+        "subtotal": 47,
         "multiplier": 1.5,
         "peakCharge": 3,
-        "total": 25
+        "total": 50
       }
     },
     {
@@ -305,14 +305,14 @@
         "multiplier": 1.1
       },
       "expected": {
-        "base": 10,
-        "distanceCharge": 34,
-        "timeCharge": 1,
+        "base": 0,
+        "distanceCharge": 102,
+        "timeCharge": 0,
         "minFareTopUp": 0,
-        "subtotal": 45,
+        "subtotal": 102,
         "multiplier": 1.1,
-        "peakCharge": 4,
-        "total": 49
+        "peakCharge": 10,
+        "total": 112
       }
     },
     {
@@ -401,14 +401,14 @@
         "multiplier": 1
       },
       "expected": {
-        "base": 1,
-        "distanceCharge": 37,
+        "base": 0,
+        "distanceCharge": 63,
         "timeCharge": 0,
         "minFareTopUp": 0,
-        "subtotal": 38,
+        "subtotal": 63,
         "multiplier": 1,
         "peakCharge": 0,
-        "total": 38
+        "total": 63
       }
     },
     {
@@ -450,7 +450,7 @@
       }
     },
     {
-      "name": "Bike 2 km: the first slab alone, topped up to the minimum",
+      "name": "Bike 2 km: topped up to the ₹50 minimum",
       "input": {
         "vehicleKind": "BIKE",
         "distanceKm": 2,
@@ -458,18 +458,18 @@
         "multiplier": 1
       },
       "expected": {
-        "base": 1,
-        "distanceCharge": 22,
+        "base": 0,
+        "distanceCharge": 30,
         "timeCharge": 0,
-        "minFareTopUp": 2,
-        "subtotal": 25,
+        "minFareTopUp": 20,
+        "subtotal": 50,
         "multiplier": 1,
         "peakCharge": 0,
-        "total": 25
+        "total": 50
       }
     },
     {
-      "name": "Bike 7 km: ₹11 × 2 + ₹7 × 5",
+      "name": "Bike 7 km: ₹15 a km",
       "input": {
         "vehicleKind": "BIKE",
         "distanceKm": 7,
@@ -477,18 +477,18 @@
         "multiplier": 1
       },
       "expected": {
-        "base": 1,
-        "distanceCharge": 57,
+        "base": 0,
+        "distanceCharge": 105,
         "timeCharge": 0,
         "minFareTopUp": 0,
-        "subtotal": 58,
+        "subtotal": 105,
         "multiplier": 1,
         "peakCharge": 0,
-        "total": 58
+        "total": 105
       }
     },
     {
-      "name": "Bike 15 km: ₹8 a km from 7 km",
+      "name": "Bike 15 km: ₹15 a km",
       "input": {
         "vehicleKind": "BIKE",
         "distanceKm": 15,
@@ -496,18 +496,18 @@
         "multiplier": 1
       },
       "expected": {
-        "base": 1,
-        "distanceCharge": 121,
+        "base": 0,
+        "distanceCharge": 225,
         "timeCharge": 0,
         "minFareTopUp": 0,
-        "subtotal": 122,
+        "subtotal": 225,
         "multiplier": 1,
         "peakCharge": 0,
-        "total": 122
+        "total": 225
       }
     },
     {
-      "name": "Bike 20 km: ₹10 a km from 15 km",
+      "name": "Bike 20 km: ₹15 a km",
       "input": {
         "vehicleKind": "BIKE",
         "distanceKm": 20,
@@ -515,35 +515,77 @@
         "multiplier": 1
       },
       "expected": {
-        "base": 1,
-        "distanceCharge": 171,
+        "base": 0,
+        "distanceCharge": 300,
         "timeCharge": 0,
         "minFareTopUp": 0,
-        "subtotal": 172,
+        "subtotal": 300,
         "multiplier": 1,
         "peakCharge": 0,
-        "total": 172
+        "total": 300
       }
     },
     {
-      "name": "Bike at night: 1.4× the whole fare",
+      "name": "Bike 10 km at night: ₹20 a km",
       "input": {
         "vehicleKind": "BIKE",
         "distanceKm": 10,
         "durationMin": 33,
         "multiplier": 1,
-        "night": 1.4
+        "night": 1.3333333333333333
       },
       "expected": {
-        "base": 1,
-        "distanceCharge": 81,
+        "base": 0,
+        "distanceCharge": 150,
         "timeCharge": 0,
         "minFareTopUp": 0,
-        "subtotal": 82,
-        "multiplier": 1.4,
-        "peakCharge": 32,
+        "subtotal": 150,
+        "multiplier": 1.3333333333333333,
+        "peakCharge": 50,
         "night": true,
-        "total": 114
+        "total": 200
+      }
+    },
+    {
+      "name": "Bike 2 km at night: the ₹60 night minimum",
+      "input": {
+        "vehicleKind": "BIKE",
+        "distanceKm": 2,
+        "durationMin": 7,
+        "multiplier": 1,
+        "night": 1.3333333333333333
+      },
+      "expected": {
+        "base": 0,
+        "distanceCharge": 30,
+        "timeCharge": 0,
+        "minFareTopUp": 20,
+        "subtotal": 50,
+        "multiplier": 1.3333333333333333,
+        "peakCharge": 10,
+        "night": true,
+        "total": 60
+      }
+    },
+    {
+      "name": "Bike 3.2 km at night: past the minimum, ₹20 a km (not the ₹50 minimum × 1.33)",
+      "input": {
+        "vehicleKind": "BIKE",
+        "distanceKm": 3.2,
+        "durationMin": 11,
+        "multiplier": 1,
+        "night": 1.3333333333333333
+      },
+      "expected": {
+        "base": 0,
+        "distanceCharge": 48,
+        "timeCharge": 0,
+        "minFareTopUp": 2,
+        "subtotal": 50,
+        "multiplier": 1.3333333333333333,
+        "peakCharge": 14,
+        "night": true,
+        "total": 64
       }
     }
   ],
@@ -676,7 +718,7 @@
       "expected": {
         "waitPerMin": 1,
         "waitingCharge": 2,
-        "total": 27
+        "total": 52
       }
     }
   ]

@@ -109,7 +109,8 @@ export function estimateRoute(from: GeoPoint, to: GeoPoint): RouteEstimate {
  * perKm·km, or by [kmSlabs] ([distanceFare]).
  * The multiplier applies to the ride (base + distance + time) only, never to the minimum-fare top-up.
  * [night] (autos at night, as the Tamil Nadu government fare has it, and two-wheelers) multiplies the whole fare, the minimum included:
- * floor(max(minFare, base + distance + time) × night). It replaces the peak price when it is higher; they never stack.
+ * floor(max(minFare, base + distance + time) × night); with a [nightMinFare] only the ride:
+ * max(nightMinFare, floor(ride × night)). It replaces the peak price when it is higher; they never stack.
  */
 export function quoteFare(params: {
   vehicleKind: VehicleKind;
@@ -118,7 +119,7 @@ export function quoteFare(params: {
   /** Cap for [multiplier] (admin `maxMultiplier` setting); defaults to [MAX_MULTIPLIER]. */
   maxMultiplier?: number;
   /** Per-city rates (admin panel); defaults to the built-in [FARE_RULES]. A null / missing waitPerMin uses the built-in one. */
-  rule?: { base: number; perKm: number; kmSlabs?: readonly KmSlab[] | null; perMin: number; minFare: number; waitPerMin?: number | null };
+  rule?: { base: number; perKm: number; kmSlabs?: readonly KmSlab[] | null; perMin: number; minFare: number; nightMinFare?: number; waitPerMin?: number | null };
   /** Free waiting minutes and the waiting-charge cap (admin settings); defaults to [WAIT_DEFAULTS]. */
   waiting?: { freeMin: number; maxCharge: number };
   /** Night fare multiplier for this vehicle now (fares.service.ts `nightMultiplier`); missing or 1 = none. */
@@ -137,7 +138,8 @@ export function quoteFare(params: {
   const dayTotal = surged + dayTopUp;
   const night = Math.max(1, params.night ?? 1);
   const regular = Math.max(raw, rule.minFare);
-  const nightTotal = floorRupee(regular * night);
+  const nightMin = rule.nightMinFare;
+  const nightTotal = nightMin === undefined ? floorRupee(regular * night) : Math.max(nightMin, rule.minFare, floorRupee(raw * night));
   const isNight = night > 1 && nightTotal >= dayTotal;
   const minFareTopUp = isNight ? regular - raw : dayTopUp;
   const subtotal = raw + minFareTopUp;

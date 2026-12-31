@@ -69,6 +69,7 @@ class FareRule {
     required this.minFare,
     this.waitPerMin = 1,
     this.kmSlabs,
+    this.nightMinFare,
     this.waitMaxCharge,
   });
 
@@ -80,6 +81,9 @@ class FareRule {
   final List<KmSlab>? kmSlabs;
   final double perMin;
   final int minFare;
+
+  /// The minimum at night, when it isn't [minFare] × the night multiplier: the night fare then multiplies only the ride.
+  final int? nightMinFare;
 
   /// Waiting charge: rupees per started minute at the pickup after the free minutes.
   final int waitPerMin;
@@ -103,6 +107,9 @@ class FareRule {
   String get perKmNote =>
       kmSlabs != null ? '' : ' × ₹${perKm.toStringAsFixed(perKm == perKm.roundToDouble() ? 0 : 1)}';
 
+  /// The rate a km at night × [multiplier], for vehicles whose night fare is their own rate ([nightMinFare]); else null.
+  double? nightPerKm(double multiplier) => nightMinFare == null || kmSlabs != null ? null : perKm * multiplier;
+
   FareRule copyWith({int? base, double? perKm, double? perMin, int? minFare, int? waitPerMin}) => FareRule(
         base: base ?? this.base,
         perKm: perKm ?? this.perKm,
@@ -110,6 +117,7 @@ class FareRule {
         minFare: minFare ?? this.minFare,
         waitPerMin: waitPerMin ?? this.waitPerMin,
         kmSlabs: kmSlabs,
+        nightMinFare: nightMinFare,
         waitMaxCharge: waitMaxCharge,
       );
 }

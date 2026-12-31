@@ -3,7 +3,8 @@ import type { GeoService } from '../geo/geo.service.js';
 import type { MapsService } from '../maps/maps.service.js';
 import { SETTING_DEFAULTS } from '../settings/settings.defaults.js';
 import type { SettingsService } from '../settings/settings.service.js';
-import { FaresService } from './fares.service.js';
+import { quoteFare } from './fare-engine.js';
+import { FaresService, nightMultiplier } from './fares.service.js';
 
 const pickup = { lat: 10.98085, lng: 77.04175 };
 const drop = { lat: 10.98833, lng: 76.96269 };
@@ -98,5 +99,18 @@ describe('FaresService', () => {
     expect(await useRoad({})).toBe(false); // the default: no Google calls for a search
     expect(await useRoad({ useRoadEtaQuotes: true })).toBe(true);
     expect(await useRoad({ useRoadEta: false, useRoadEtaQuotes: true })).toBe(false); // Road ETA off stops it everywhere
+  });
+});
+
+describe('Bike and Scooty night fare (default settings)', () => {
+  const at = (hourIst: number): Date => new Date(Date.UTC(2026, 11, 31, hourIst - 6, 30)); // hh:00 IST
+  const fare = (km: number, hourIst: number): number =>
+    quoteFare({ vehicleKind: 'BIKE', route: { distanceKm: km, durationMin: 10 }, night: nightMultiplier('BIKE', SETTING_DEFAULTS, at(hourIst)) }).total;
+
+  it("matches the drivers' rate card: ₹15 a km (min ₹50) by day, ₹20 a km (min ₹60) from 10 pm to 6 am", () => {
+    const kms = [1, 3, 4, 5, 7, 10, 15, 20];
+    expect(kms.map((km) => fare(km, 21))).toEqual([50, 50, 60, 75, 105, 150, 225, 300]);
+    expect(kms.map((km) => fare(km, 22))).toEqual([60, 60, 80, 100, 140, 200, 300, 400]);
+    expect([fare(10, 29), fare(10, 30)]).toEqual([200, 150]); // 5 am, 6 am
   });
 });

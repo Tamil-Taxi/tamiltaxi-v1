@@ -32,7 +32,7 @@ class RouteEstimate {
 /// the distance is perKm × km, or by slabs ([FareRule.distanceFare]).
 /// The multiplier applies to the ride only, never to the minimum-fare top-up.
 /// A night multiplier (autos at night, the Tamil Nadu government fare, and two-wheelers) multiplies the whole fare, the minimum
-/// included, and replaces the peak price when higher; it shows on the peak line with [FareQuote.night].
+/// included (with a [FareRule.nightMinFare] only the ride, at least that), and replaces the peak price when higher; it shows on the peak line with [FareQuote.night].
 /// Every line is rounded DOWN to a whole rupee and the peak line is the difference,
 /// so the breakdown always adds up exactly to the total (same as apps/api fare-engine.ts).
 abstract final class FareEngine {
@@ -111,7 +111,9 @@ abstract final class FareEngine {
     final dayTotal = surged + dayTopUp;
     final n = math.max(1.0, night);
     final regular = math.max(raw, rule.minFare);
-    final nightTotal = _floor(regular * n);
+    final nightMin = rule.nightMinFare;
+    final nightTotal =
+        nightMin == null ? _floor(regular * n) : math.max(math.max(nightMin, rule.minFare), _floor(raw * n));
     final isNight = n > 1 && nightTotal >= dayTotal;
     final topUp = isNight ? regular - raw : dayTopUp;
     final subtotal = raw + topUp;

@@ -75,6 +75,7 @@ Map<String, Object?> _ruleToJson(FareRule r) =>
       if (r.kmSlabs case final slabs?) 'kmSlabs': [for (final s in slabs) {'fromKm': s.fromKm, 'perKm': s.perKm}],
       'perMin': r.perMin,
       'minFare': r.minFare,
+      'nightMinFare': ?r.nightMinFare,
       'waitPerMin': r.waitPerMin,
     };
 
@@ -84,6 +85,7 @@ FareRule _ruleFromJson(Map<dynamic, dynamic> j) => FareRule(
       kmSlabs: kmSlabsFromJson(j['kmSlabs']),
       perMin: (j['perMin'] as num).toDouble(),
       minFare: (j['minFare'] as num).round(),
+      nightMinFare: (j['nightMinFare'] as num?)?.round(),
       waitPerMin: (j['waitPerMin'] as num?)?.round() ?? 1,
     );
 

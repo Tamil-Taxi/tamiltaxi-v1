@@ -52,6 +52,9 @@ class _MeterApi extends ApiClient {
   }
 }
 
+/// A city's rates by distance (City › Fares).
+const _slabs = <KmSlab>[(fromKm: 0, perKm: 11), (fromKm: 2, perKm: 7), (fromKm: 7, perKm: 8), (fromKm: 15, perKm: 10)];
+
 void main() {
   group('Distance from GPS fixes', () {
     test('The first fix only sets the start point; drift while standing adds nothing', () {
@@ -129,10 +132,25 @@ void main() {
       expect(back.rule!.perKm, _auto.perKm);
     });
 
-    test('A bike keeps its distance slabs and night fare; an old saved autos\' night fare is not used for it', () {
+    test('A bike keeps its night rate and minimum: ₹20 a km, at least ₹60', () {
       final bike = MeterRates(
         vehicle: VehicleKind.bike,
         rule: Seed.bike.fareRule,
+        night: const NightFare(multiplier: 4 / 3, startHour: 22, endHour: 6),
+      );
+      final back = MeterRates.tryParse(jsonEncode(bike.toJson()))!;
+      int fare(double metres, double night) => MeterState(
+              status: MeterStatus.running, vehicle: VehicleKind.bike, rule: back.rule, startedAt: _t0, metres: metres, night: night)
+          .fare;
+      final night = back.night!.multiplier;
+      expect([fare(0, 1), fare(3000, 1), fare(4000, 1), fare(10000, 1)], [50, 50, 60, 150]);
+      expect([fare(0, night), fare(3000, night), fare(4000, night), fare(10000, night)], [60, 60, 80, 200]);
+    });
+
+    test('A bike keeps its distance slabs and night fare; an old saved autos\' night fare is not used for it', () {
+      final bike = MeterRates(
+        vehicle: VehicleKind.bike,
+        rule: const FareRule(base: 1, perKm: 8, kmSlabs: _slabs, perMin: 0, minFare: 25),
         night: const NightFare(multiplier: 1.4, startHour: 23, endHour: 6),
       );
       final back = MeterRates.tryParse(jsonEncode(bike.toJson()))!;

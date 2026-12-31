@@ -278,6 +278,7 @@ class _RatesCard extends StatelessWidget {
     // A fare by the km only (autos): the minimum fare covers its first stretch, then each km after.
     final minKm = r.kmSlabs == null && r.perMin == 0 && r.perKm > 0 && r.minFare > r.base ? (r.minFare - r.base) / r.perKm : null;
     final night = rates.night;
+    final nightPerKm = night == null ? null : r.nightPerKm(night.multiplier);
     final lines = <(String, String, String)>[
       if (minKm == null) ('Base fare', 'To start the trip', formatInr(r.base)),
       ('Minimum fare', minKm != null ? 'Up to ${minKm.toStringAsFixed(1)} km' : 'A short trip pays at least this', formatInr(r.minFare)),
@@ -289,8 +290,9 @@ class _RatesCard extends StatelessWidget {
       if (night != null)
         (
           'Night fare',
-          'Started ${_hour(night.startHour)} to ${_hour(night.endHour)}${rates.nightAt(now) > 1 ? ' · on now' : ''}',
-          _x(night.multiplier),
+          'Started ${_hour(night.startHour)} to ${_hour(night.endHour)}${nightPerKm != null ? ' · at least ${formatInr(r.nightMinFare!)}' : ''}'
+              '${rates.nightAt(now) > 1 ? ' · on now' : ''}',
+          nightPerKm != null ? '${_rs(nightPerKm)}/km' : _x(night.multiplier),
         ),
     ];
     return TtCard(
