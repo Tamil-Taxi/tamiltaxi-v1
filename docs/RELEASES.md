@@ -586,13 +586,18 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `ef18b41` (API) and `f3b2f76` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
+Staging runs `13f7f7f` (API) and `f3b2f76` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
+
+- **Bike night fare in Settings (admin):** 1.33 can be typed, and the hint says what it does.
+
+### 31 Dec 2026 (third) · API at `13f7f7f`, Bike and Scooty at ₹15 a km
+
+Release: `staging-2026-12-31.3` at `13f7f7f`
 
 - **Bike and Scooty fares (API):** rides and parcels ₹15 a km, at least ₹50; from 10 pm to 6 am ₹20 a km, at least ₹60, in every city (the
   bike taxi drivers' own rate card). Before: ₹11, ₹7, ₹8 and ₹10 a km by distance, × 1.4 from 11 pm;
   parcels about ₹5 a km from ₹30.
-- **Bike night fare in Settings (admin):** 1.33 can be typed, and the hint says what it does.
 
 ### 31 Dec 2026 (second) · API at `ef18b41`, no login codes for new drivers outside our cities
 
