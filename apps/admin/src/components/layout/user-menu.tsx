@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDownIcon, KeyRoundIcon, LogOutIcon, PaletteIcon, SettingsIcon, ShieldIcon } from "lucide-react";
+import { ChevronsUpDownIcon, KeyRoundIcon, LogOutIcon, PaletteIcon, SettingsIcon, ShieldIcon, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
@@ -18,6 +18,16 @@ import { logout } from "@/lib/auth-actions";
 import { formatPhone, initials } from "@/lib/format";
 
 import { MyLoginDialog } from "./my-login-dialog";
+
+const ROW = "group/row gap-3 rounded-xl px-2 py-1.5 text-sm font-medium";
+
+function RowIcon({ icon: Icon }: { icon: LucideIcon }) {
+  return (
+    <span className="flex size-8 items-center justify-center rounded-lg bg-muted text-navy-700 transition-colors group-focus/row:bg-card group-focus/row:text-coral-600">
+      <Icon className="size-4 text-current" aria-hidden />
+    </span>
+  );
+}
 
 /**
  * The account menu, in the top bar or ([variant] "sidebar") as the card at the bottom of the sidebar. [email]: their panel sign-in email (null: none yet); undefined while the API can't say (no Change password item).
@@ -65,44 +75,57 @@ export function UserMenu({
             {isSidebar && <ChevronsUpDownIcon className="text-muted-foreground" aria-hidden />}
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent side={isSidebar ? "right" : "bottom"} align="end" sideOffset={isSidebar ? 12 : 4} className="w-60">
-          <DropdownMenuLabel className="font-normal">
-            <span className="block text-sm font-medium text-navy-900">{label}</span>
-            <span className="block text-xs text-muted-foreground">{formatPhone(phone)}</span>
-            {email && <span className="block truncate text-xs text-muted-foreground">{email}</span>}
-            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-warning-tint px-2 py-0.5 text-[11px] font-semibold text-warning-text">
-              <ShieldIcon className="size-3" aria-hidden /> {role}
+        <DropdownMenuContent side={isSidebar ? "right" : "bottom"} align="end" sideOffset={isSidebar ? 14 : 8} className="w-72 rounded-2xl p-0 shadow-xl">
+          <DropdownMenuLabel className="brand-wash flex items-center gap-3 p-4 font-normal">
+            <span className="brand-tile flex size-11 shrink-0 items-center justify-center rounded-full text-base font-semibold shadow-sm" aria-hidden>
+              {name ? initials(name) : "A"}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-2">
+                <span className="truncate text-[15px] font-semibold text-navy-900">{label}</span>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-card px-2 py-0.5 text-[11px] font-semibold text-coral-700 shadow-xs">
+                  <ShieldIcon className="size-3" aria-hidden /> {role}
+                </span>
+              </span>
+              <span className="mt-0.5 block truncate text-xs text-navy-700">{email || formatPhone(phone)}</span>
             </span>
           </DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          {hasSettings && (
-            <DropdownMenuItem asChild>
-              <Link href="/settings">
-                <SettingsIcon /> Settings
+          <div className="grid gap-0.5 p-2">
+            {hasSettings && (
+              <DropdownMenuItem asChild className={ROW}>
+                <Link href="/settings">
+                  <RowIcon icon={SettingsIcon} /> Settings
+                </Link>
+              </DropdownMenuItem>
+            )}
+            {email !== undefined && (
+              <DropdownMenuItem className={ROW} onSelect={() => setLoginOpen(true)}>
+                <RowIcon icon={KeyRoundIcon} /> Change password
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem asChild className={ROW}>
+              <Link href="/settings/appearance">
+                <RowIcon icon={PaletteIcon} /> Appearance
               </Link>
             </DropdownMenuItem>
-          )}
-          {email !== undefined && (
-            <DropdownMenuItem onSelect={() => setLoginOpen(true)}>
-              <KeyRoundIcon /> Change password
+          </div>
+          <DropdownMenuSeparator className="mx-0 my-0" />
+          <div className="p-2">
+            <DropdownMenuItem
+              variant="destructive"
+              className={ROW}
+              disabled={isPending}
+              onSelect={(e) => {
+                e.preventDefault();
+                startTransition(() => logout());
+              }}
+            >
+              <span className="flex size-8 items-center justify-center rounded-lg bg-error-tint text-error">
+                <LogOutIcon className="size-4" aria-hidden />
+              </span>
+              {isPending ? "Signing out…" : "Log out"}
             </DropdownMenuItem>
-          )}
-          <DropdownMenuItem asChild>
-            <Link href="/settings/appearance">
-              <PaletteIcon /> Appearance
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            variant="destructive"
-            disabled={isPending}
-            onSelect={(e) => {
-              e.preventDefault();
-              startTransition(() => logout());
-            }}
-          >
-            <LogOutIcon /> {isPending ? "Signing out…" : "Log out"}
-          </DropdownMenuItem>
+          </div>
         </DropdownMenuContent>
       </DropdownMenu>
       {isLoginOpen && email !== undefined && <MyLoginDialog email={email} onClose={() => setLoginOpen(false)} />}

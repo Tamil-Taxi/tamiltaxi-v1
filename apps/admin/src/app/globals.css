@@ -245,3 +245,12 @@
   color: #ffffff;
   background: linear-gradient(135deg, color-mix(in oklab, var(--brand-from) 75%, var(--coral-500)), var(--coral-500) 50%, color-mix(in oklab, var(--coral-500) 70%, black));
 }
+/* A soft wash of the same shades, for a header. */
+@utility brand-wash {
+  background: linear-gradient(
+    110deg,
+    color-mix(in oklab, var(--brand-from) 18%, var(--card)),
+    color-mix(in oklab, var(--coral-500) 16%, var(--card)) 55%,
+    color-mix(in oklab, var(--brand-to) 11%, var(--card))
+  );
+}
