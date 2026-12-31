@@ -3,7 +3,7 @@
 import { LockKeyholeIcon, SettingsIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 
-import { SECTION_ITEM, SectionAside, SectionLink } from "@/components/layout/section-nav";
+import { SECTION_ITEM, SectionAside, SectionItemBody, SectionLink, SlideIn } from "@/components/layout/section-nav";
 import type { AdminAccess } from "@/lib/access";
 import { SETTINGS_OVERVIEW, visibleSettingsMenu, type SettingsLink } from "@/lib/settings-menu";
 
@@ -20,20 +20,20 @@ export function SettingsNav({ access, email }: { access: AdminAccess | null; ema
   return (
     <SectionAside title="Settings" icon={SettingsIcon} className="-my-8 -ml-6 xl:block">
       <nav aria-label="Settings sections" className="grid gap-5">
-        {item(SETTINGS_OVERVIEW)}
+        <SlideIn index={0}>{item(SETTINGS_OVERVIEW)}</SlideIn>
         {email !== undefined && (
-          <div className="grid gap-0.5">
+          <SlideIn index={1} className="grid gap-1">
             <GroupLabel>Account</GroupLabel>
             <LoginButton email={email} className={SECTION_ITEM}>
-              <LockKeyholeIcon className="size-4 shrink-0" aria-hidden /> Login & security
+              <SectionItemBody icon={LockKeyholeIcon} label="Login & security" />
             </LoginButton>
-          </div>
+          </SlideIn>
         )}
-        {visibleSettingsMenu(access).map((g) => (
-          <div key={g.label} className="grid gap-0.5">
+        {visibleSettingsMenu(access).map((g, i) => (
+          <SlideIn key={g.label} index={i + 2} className="grid gap-1">
             <GroupLabel>{g.label}</GroupLabel>
             {g.links.map(item)}
-          </div>
+          </SlideIn>
         ))}
       </nav>
     </SectionAside>

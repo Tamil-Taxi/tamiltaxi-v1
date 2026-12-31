@@ -2,7 +2,6 @@
 import {
   BanknoteIcon,
   CarIcon,
-  HexagonIcon,
   KeyRoundIcon,
   LayoutGridIcon,
   RadarIcon,
@@ -31,7 +30,7 @@ export interface SettingsGroup {
 
 export const SETTINGS_OVERVIEW: SettingsLink = { href: "/settings", label: "Overview", icon: LayoutGridIcon, description: "" };
 
-/** Cities, staff and roles are pages of their own, linked here because people look for them under Settings. */
+/** Staff and roles are pages of their own, linked here because people look for them under Settings. */
 export const SETTINGS_MENU: readonly SettingsGroup[] = [
   {
     label: "Rides",
@@ -39,7 +38,6 @@ export const SETTINGS_MENU: readonly SettingsGroup[] = [
       { href: "/settings/fares", label: "Fares & fees", icon: BanknoteIcon, description: "Surge, night fares, waiting and cancellation" },
       { href: "/settings/dispatch", label: "Dispatch", icon: RadarIcon, description: "How a booking finds its driver" },
       { href: "/settings/trips", label: "Trips", icon: RouteIcon, description: "Arriving, waiting and trips that stall" },
-      { href: "/cities", label: "Cities & zones", icon: HexagonIcon, description: "Service areas, zones and city fares" },
     ],
   },
   {

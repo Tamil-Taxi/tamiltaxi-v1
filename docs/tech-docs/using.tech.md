@@ -1397,7 +1397,7 @@ loaded, or if it can't be made, it falls back to a Google Maps link to the vehic
 - **Settings (overview and section menu since 31 Dec 2026, full width):** `/settings` is the **Overview**: the signed-in
   admin with Edit sign-in, four cards (Fares & fees, Dispatch, Safety & support, Apps) and lists for the rest, each with
   what it is set to now. From 1280 px a grouped menu sits left of every Settings page (`src/lib/settings-menu.ts`; it
-  also links Cities & zones, Staff and Roles, only what the admin may open); narrower screens keep the tabs. The pages:
+  also links Staff and Roles, only what the admin may open); narrower screens keep the tabs. The pages:
   **Fares & fees** (`/settings/fares`: Surge, with the formula and a live example ratio 3 → 1 + 0.1 × 2 = 1.2×; Peak &
   night fares, Auto night fare included; Waiting charge; Cancellation fee), **Dispatch** (`/settings/dispatch`: Search
   & offers, with how far ahead a ride booked for later starts its search; Driver ETA; Driver ranking), **Trips**

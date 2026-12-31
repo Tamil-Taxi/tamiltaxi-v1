@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: repoRoot,
   turbopack: { root: repoRoot },
   poweredByHeader: false,
+  // Bottom left, the dev badge covers the account card.
+  devIndicators: { position: "bottom-right" },
   // Splash and banner pictures (up to 2 MB) go through a Server Action; the default limit is 1 MB.
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
   // The Engage hub (9 Nov 2026) replaced Automations, Announcements and Splash & banners: old links land on its tabs.

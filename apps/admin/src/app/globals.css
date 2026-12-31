@@ -126,3 +126,15 @@
     @apply font-heading;
   }
 }
+
+/* The logo's yellow, coral and navy, shaded: the open page in the menus, and icon tiles. */
+@utility brand-active {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(100deg, #fff6d6, #ffe6dc 50%, #e6ebf5) padding-box,
+    linear-gradient(100deg, #ffc400, #f4511e 55%, #1e293b) border-box;
+}
+@utility brand-tile {
+  color: #ffffff;
+  background: linear-gradient(135deg, #ffb300, #f4511e 50%, #a8330e);
+}

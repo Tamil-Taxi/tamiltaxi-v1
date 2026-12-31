@@ -61,14 +61,12 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   if (moved) redirect(moved);
 
   const me = await getAccess();
-  const [settings, cities, team] = await Promise.all([
+  const [settings, team] = await Promise.all([
     adminApi.settings(),
-    canOpen(me, "/cities") ? adminApi.cities().catch(() => null) : null,
     canOpen(me, "/team") ? adminApi.team().catch(() => null) : null,
   ]);
   const live: Record<string, string> = {
     ...settingsSummaries(settings),
-    ...(cities && { "/cities": `${count(cities.length, "city", "cities")} · ${cities.filter((c) => c.isActive).length} active` }),
     ...(team && { "/team": count(team.staff.length, "person", "people"), "/team/roles": count(team.roles.length, "role", "roles") }),
   };
   const textOf = (l: SettingsLink) => live[l.href] || l.description;

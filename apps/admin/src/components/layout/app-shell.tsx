@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { CommandPalette } from "./command-palette";
 import { activePage, groupOf, hasTabs, hrefOf, visibleNavGroups } from "./nav";
 import { PageTabs } from "./page-tabs";
-import { SectionAside, SectionLink } from "./section-nav";
+import { SectionAside, SectionLink, SlideIn } from "./section-nav";
 
 // Collapsed sidebar groups, per browser (a convenience: everything works without storage).
 const COLLAPSED_KEY = "tt-admin-nav-collapsed";
@@ -109,8 +109,8 @@ function SidebarNav({
                         onClick={onNavigate}
                         aria-current={isActive ? "page" : undefined}
                         className={cn(
-                          "flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-medium text-navy-700 transition-colors hover:bg-muted hover:text-navy-900",
-                          isActive && "bg-coral-50 text-coral-600 hover:bg-coral-50 hover:text-coral-600",
+                          "flex items-center gap-3 rounded-lg border border-transparent px-3 py-1.5 text-sm font-medium text-navy-700 transition-colors hover:bg-muted hover:text-navy-900",
+                          isActive && "brand-active font-semibold text-navy-900 [&>svg]:text-coral-600",
                         )}
                       >
                         <Icon className="size-4.5" aria-hidden />
@@ -186,8 +186,8 @@ export function AppShell({
               href="/settings"
               aria-current={isSettings ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-medium text-navy-700 transition-colors hover:bg-muted hover:text-navy-900",
-                isSettings && "bg-coral-50 text-coral-600 hover:bg-coral-50 hover:text-coral-600",
+                "flex items-center gap-3 rounded-lg border border-transparent px-3 py-1.5 text-sm font-medium text-navy-700 transition-colors hover:bg-muted hover:text-navy-900",
+                isSettings && "brand-active font-semibold text-navy-900 [&>svg]:text-coral-600",
               )}
             >
               <SettingsIcon className="size-4.5" aria-hidden /> Settings
@@ -220,10 +220,12 @@ export function AppShell({
         </header>
         <div className={cn("flex-1", hasMenu && "2xl:grid 2xl:grid-cols-[14.5rem_minmax(0,1fr)]")}>
           {hasMenu && (
-            <SectionAside title={section.label} icon={section.icon} className="2xl:block">
-              <nav aria-label={section.label} className="grid gap-0.5">
-                {tabs.map((t) => (
-                  <SectionLink key={t.href} {...t} isActive={t.href === pathname} />
+            <SectionAside key={section.label} title={section.label} icon={section.icon} className="2xl:block">
+              <nav aria-label={section.label} className="grid gap-1">
+                {tabs.map((t, i) => (
+                  <SlideIn key={t.href} index={i}>
+                    <SectionLink {...t} isActive={t.href === pathname} />
+                  </SlideIn>
                 ))}
               </nav>
             </SectionAside>

@@ -552,6 +552,9 @@ in; HTTPS by nginx).
   role's permissions as tags. A click outside no longer closes them.
 - **Account card in the sidebar (admin):** Settings and your account sit at the bottom of the sidebar; the card opens
   Settings, Change password and Log out.
+- **Livelier section menus and Roles page (admin):** the left menus have icon tiles and slide in, the
+  open page shaded in the logo's yellow, coral and navy; each role shows what it can
+  change, only see, and not open.
 
 ### 27 Dec 2026 (fifth) · admin at `54ee622`, a map on every trip page
 
