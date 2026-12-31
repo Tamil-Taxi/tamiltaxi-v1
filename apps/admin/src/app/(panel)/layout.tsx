@@ -3,14 +3,24 @@ import { Suspense, cache } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { UserMenu } from "@/components/layout/user-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { canOpen, isOwner } from "@/lib/access";
 import { getAccess } from "@/lib/access-server";
 import { adminApi } from "@/lib/api";
 import { getSessionUser } from "@/lib/session";
 
 /** Reads the session cookie inside its own Suspense boundary so page loading.tsx skeletons still stream. */
-async function SessionUserMenu() {
+async function SessionUserMenu({ variant }: { variant?: "sidebar" }) {
   const [user, me] = await Promise.all([getSessionUser(), getAccess()]);
-  return <UserMenu name={user?.name ?? null} phone={user?.phone ?? ""} email={me ? me.email : undefined} />;
+  return (
+    <UserMenu
+      name={user?.name ?? null}
+      phone={user?.phone ?? ""}
+      email={me ? me.email : undefined}
+      role={isOwner(me) ? "Owner" : (me?.role?.name ?? "Staff")}
+      hasSettings={canOpen(me, "/settings")}
+      variant={variant}
+    />
+  );
 }
 
 // One API read each per render: the sidebar's Drivers counter adds up the two tab counters below. Never break the layout.
@@ -78,6 +88,11 @@ export default async function PanelLayout({ children }: LayoutProps<"/">) {
       userMenu={
         <Suspense fallback={<Skeleton className="size-9 rounded-full" />}>
           <SessionUserMenu />
+        </Suspense>
+      }
+      accountCard={
+        <Suspense fallback={<Skeleton className="h-14 w-full rounded-xl" />}>
+          <SessionUserMenu variant="sidebar" />
         </Suspense>
       }
       badges={{

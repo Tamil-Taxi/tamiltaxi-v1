@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDownIcon, MenuIcon } from "lucide-react";
+import { ChevronDownIcon, MenuIcon, SettingsIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore } from "react";
@@ -8,7 +8,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { Wordmark } from "@/components/common/wordmark";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import type { AdminAccess } from "@/lib/access";
+import { canOpen, type AdminAccess } from "@/lib/access";
 import { cn } from "@/lib/utils";
 
 import { CommandPalette } from "./command-palette";
@@ -51,12 +51,15 @@ function SidebarNav({
   access,
   badges,
   tags,
+  hidden,
   onNavigate,
 }: {
   access: AdminAccess | null;
   pathname: string;
   badges?: Record<string, React.ReactNode>;
   tags?: Record<string, React.ReactNode>;
+  /** Items shown elsewhere (Settings sits at the bottom of the sidebar). */
+  hidden?: string;
   onNavigate?: () => void;
 }) {
   const current = activePage(pathname).item;
@@ -95,7 +98,7 @@ function SidebarNav({
             </button>
             {isOpen && (
               <ul id={listId} className="flex flex-col gap-0.5">
-                {group.items.map((item) => {
+                {group.items.filter((item) => item.label !== hidden).map((item) => {
                   const isActive = item.label === current.label;
                   const href = hrefOf(item);
                   const Icon = item.icon;
@@ -131,6 +134,7 @@ function SidebarNav({
 export function AppShell({
   access,
   userMenu,
+  accountCard,
   badges,
   tabBadges,
   tags,
@@ -139,6 +143,8 @@ export function AppShell({
   /** The signed-in admin's level and cities: support admins don't see owner-only pages. */
   access: AdminAccess | null;
   userMenu: React.ReactNode;
+  /** The account menu as a card, at the bottom of the sidebar. */
+  accountCard: React.ReactNode;
   /**
    * Server-rendered counters next to sidebar items, keyed by the item's link (its first page, e.g. "/drivers" for
    * approvals + documents together); shown on a collapsed group too.
@@ -166,13 +172,29 @@ export function AppShell({
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="sticky top-0 hidden h-screen flex-col overflow-y-auto border-r bg-sidebar px-4 py-6 lg:flex">
-        <Link href="/" className="mb-6 px-3" aria-label="Tamil Taxi admin home">
+      <aside className="sticky top-0 hidden h-screen flex-col border-r bg-sidebar pt-6 lg:flex">
+        <Link href="/" className="mb-6 px-7" aria-label="Tamil Taxi admin home">
           <Wordmark className="text-[28px]" />
           <span className="mt-1 block text-xs font-medium tracking-wide text-muted-foreground uppercase">Admin</span>
         </Link>
-        <SidebarNav pathname={pathname} access={access} badges={badges} tags={tags} />
-        <p className="mt-auto px-3 pt-6 text-xs text-muted-foreground">Zero-commission rides &amp; parcels</p>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+          <SidebarNav pathname={pathname} access={access} badges={badges} tags={tags} hidden="Settings" />
+        </div>
+        <div className="grid gap-2 border-t px-4 py-3">
+          {canOpen(access, "/settings") && (
+            <Link
+              href="/settings"
+              aria-current={isSettings ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-medium text-navy-700 transition-colors hover:bg-muted hover:text-navy-900",
+                isSettings && "bg-coral-50 text-coral-600 hover:bg-coral-50 hover:text-coral-600",
+              )}
+            >
+              <SettingsIcon className="size-4.5" aria-hidden /> Settings
+            </Link>
+          )}
+          {accountCard}
+        </div>
       </aside>
 
       <Sheet open={isMenuOpen} onOpenChange={setMenuOpen}>

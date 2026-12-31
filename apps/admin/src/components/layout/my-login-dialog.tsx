@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { emailError, newPasswordError, PASSWORD_MIN } from "@/lib/admin-login";
 
 /**
- * Account menu › Email & password: the signed-in admin changes their own sign-in. Their current password first, once
+ * Account menu › Change password: the signed-in admin changes their own sign-in. Their current password first, once
  * they have one ([email] null: signed in before email sign-in, so they set both now).
  */
 export function MyLoginDialog({ email: currentEmail, onClose }: { email: string | null; onClose: () => void }) {

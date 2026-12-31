@@ -550,6 +550,8 @@ in; HTTPS by nginx).
   in a menu like Settings on wide screens (1536 px and up), and as tabs on narrower ones.
 - **Wider staff form (admin):** Add staff and Access open in a wide popup, with the cities as a grid to pick from and the
   role's permissions as tags. A click outside no longer closes them.
+- **Account card in the sidebar (admin):** Settings and your account sit at the bottom of the sidebar; the card opens
+  Settings, Change password and Log out.
 
 ### 27 Dec 2026 (fifth) · admin at `54ee622`, a map on every trip page
 
