@@ -86,7 +86,6 @@ void main() {
     await _advance(tester);
     await tester.dragUntilVisible(find.text('Log out'), find.byType(ListView), const Offset(0, -200));
     expect(find.text('Delete account'), findsNothing);
-    expect(find.text('Refer a driver'), findsNothing);
     await closeApp(tester, container);
   });
 }

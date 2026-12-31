@@ -192,6 +192,11 @@ const driverTamil = <String, String>{
   'your UPI ID': 'உங்கள் UPI ID',
   "Couldn't load it. Tap to try again": 'லோட் ஆகவில்லை. மீண்டும் முயல தட்டுங்கள்',
   'Add someone to alert in an emergency': 'அவசரத்தில் தகவல் சொல்ல ஒருவரைச் சேருங்கள்',
+  'Refer a driver': 'டிரைவர்களுக்குச் சொல்லுங்கள்',
+  'Share the app link': 'ஆப் லிங்க்கை பகிருங்கள்',
+  'Drive with Tamil Taxi: 0% commission, no subscription. Get the driver app:':
+      'Tamil Taxi-ல் ஓட்டுங்கள்: 0% கமிஷன், சந்தா இல்லை. டிரைவர் ஆப் இங்கே:',
+  'Could not open share options': 'பகிரும் வசதி திறக்கவில்லை',
   'Help & support': 'உதவி',
   'Chat, call, tickets': 'சாட், போன், புகார்',
   'Terms': 'விதிமுறைகள்',

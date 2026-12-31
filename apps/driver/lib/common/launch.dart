@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:tamiltaxi_ui/tr.dart' show trNow;
 import 'package:url_launcher/url_launcher.dart';
 
 /// Opens the phone dialer with [phone] (a customer, the emergency contact or 112).
@@ -49,6 +51,19 @@ Future<bool> _launch(Uri uri) async {
 Future<void> openStoreListing(BuildContext context, String url) async {
   final opened = url.isNotEmpty && await _launch(Uri.parse(url));
   if (!opened && context.mounted) showTtSnack(context, 'Could not open Google Play. Update Tamil Taxi Driver there.');
+}
+
+/// The driver app on Google Play.
+const kDriverAppLink = 'https://play.google.com/store/apps/details?id=com.tamiltaxi.driver';
+
+/// Refer a driver: the phone's share sheet with the app's link (no code, no reward), in the app's language.
+Future<void> shareDriverApp(BuildContext context) async {
+  final invite = trNow('Drive with Tamil Taxi: 0% commission, no subscription. Get the driver app:');
+  try {
+    await SharePlus.instance.share(ShareParams(text: '$invite\n$kDriverAppLink'));
+  } catch (_) {
+    if (context.mounted) showTtSnack(context, 'Could not open share options');
+  }
 }
 
 /// A WhatsApp chat with [phone] (support), through wa.me so it also works from the browser.

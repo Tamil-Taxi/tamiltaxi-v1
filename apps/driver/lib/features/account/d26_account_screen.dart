@@ -6,6 +6,7 @@ import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
 import 'package:tamiltaxi_ui/tr.dart';
 
 import '../../common/flags.dart';
+import '../../common/launch.dart';
 import '../../common/showcase.dart';
 import '../../router/routes.dart';
 import '../../state/app_language.dart';
@@ -20,7 +21,7 @@ import 'services_screen.dart';
 import 'widgets/language_sheet.dart';
 
 /// D-26 Driver account: profile header, Vehicle & documents, Car owner (only when one invited them), Services, Rate card, Booking preferences, UPI ID,
-/// Emergency contact, Help & support, Terms, Design gallery (dev builds) and Log out. No Delete account:
+/// Emergency contact, Refer a driver (shares the app's link), Help & support, Terms, Design gallery (dev builds) and Log out. No Delete account:
 /// a driver's records are kept at least 6 months for police enquiries, so drivers ask support to close it.
 class D26AccountScreen extends ConsumerStatefulWidget {
   const D26AccountScreen({super.key, this.showcase = false});
@@ -163,6 +164,12 @@ class _D26AccountScreenState extends ConsumerState<D26AccountScreen> {
                     if (contactAsync.hasError) ref.invalidate(driverEmergencyContactProvider);
                     context.push(Routes.emergencyContact);
                   }),
+                ),
+                TtListTile(
+                  icon: Symbols.share_rounded,
+                  title: 'Refer a driver',
+                  subtitle: 'Share the app link',
+                  onTap: act(() => shareDriverApp(context)),
                 ),
                 TtListTile(
                   icon: Symbols.support_agent_rounded,

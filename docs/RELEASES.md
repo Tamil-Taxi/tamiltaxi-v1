@@ -244,7 +244,7 @@ Release: `driver-v0.1.9+11` at `4fbba49`
 - **Built from** `4fbba49` (`kDriverAppVersion` 0.1.9). All driver app tests pass. Not checked on a phone yet. It needs the API
   at `ef18b41` or later (on staging since 31 Dec 2026): an older API refuses the position sent with the phone number,
   so sign-in fails.
-- **Release notes:** (English) "The whole app is now in Tamil too: choose தமிழ் on the welcome screen or in Account › Language. New Bike and Scooty rates: ₹15 a km, ₹20 at night, with a clearer Rate card. You stay online while using other apps, and go back online if you reopen the app within 30 minutes. Fixed: the Permissions page getting stuck on some phones, and Home showing “under review” after approval. New sign-ups check your location before the OTP." (Tamil) "முழு ஆப்பும் இப்போது தமிழில்: முதல் திரையில் அல்லது Account › Language-இல் தமிழ் தேர்ந்தெடுங்கள். பைக், ஸ்கூட்டி புதிய கட்டணம்: கி.மீ-க்கு ₹15, இரவில் ₹20; தெளிவான கட்டண அட்டை. வேறு ஆப் பயன்படுத்தும்போதும் ஆன்லைனில் இருப்பீர்கள்; 30 நிமிடத்துக்குள் திறந்தால் தானாக ஆன்லைன் ஆகும். அனுமதிகள் பக்கம் நிற்பதும், ஒப்புதலுக்குப் பிறகும் “under review” காட்டுவதும் சரிசெய்யப்பட்டன."
+- **Release notes:** (English) "The whole app is now in Tamil too: choose தமிழ் on the welcome screen or in Account › Language. New Bike and Scooty rates: ₹15 a km, ₹20 at night, with a clearer Rate card. You stay online while using other apps, and go back online if you reopen the app within 30 minutes. Fixed: the Permissions page getting stuck on some phones, and Home showing “under review” after approval. New sign-ups check your location before the OTP. Share the app with other drivers from Account." (Tamil) "முழு ஆப்பும் இப்போது தமிழில்: முதல் திரையில் அல்லது Account › Language-இல் தமிழ் தேர்ந்தெடுங்கள். பைக், ஸ்கூட்டி புதிய கட்டணம்: கி.மீ-க்கு ₹15, இரவில் ₹20; தெளிவான கட்டண அட்டை. வேறு ஆப் பயன்படுத்தும்போதும் ஆன்லைனில் இருப்பீர்கள்; 30 நிமிடத்துக்குள் திறந்தால் தானாக ஆன்லைன் ஆகும். அனுமதிகள் பக்கம் நிற்பதும், ஒப்புதலுக்குப் பிறகும் “under review” காட்டுவதும் சரிசெய்யப்பட்டன. Account-இல் இருந்து ஆப்பை மற்ற டிரைவர்களுக்குப் பகிரலாம்."
 
 - **Tamil language:** the whole app in Tamil: screens, request card over other apps, notifications, error messages and the
   voice that reads requests. English until the driver picks தமிழ் on the welcome screen or in Account › Language. Terms
@@ -255,6 +255,8 @@ Release: `driver-v0.1.9+11` at `4fbba49`
   in the Meter.
 - **Clearer Rate card:** the rate per km for the day and the night, one under the other, then what a 3, 5, 7, 10, 15 and
   20 km trip pays, for every vehicle.
+- **Refer a driver:** Account › Refer a driver opens the phone's share sheet with a short message and the app's Google Play
+  link, in the app's language. No code, no reward.
 - **Privacy policy:** says the location is also checked at sign-in, before the OTP, and that this check is not saved.
 - **Sign-in says only "OTP":** the phone number and OTP pages no longer say the code comes on WhatsApp.
 - **Fix · Stuck on "under review" after approval:** Home kept the old status until Android closed the app completely, even after
