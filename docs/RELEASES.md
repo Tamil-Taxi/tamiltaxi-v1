@@ -571,6 +571,7 @@ in; HTTPS by nginx).
 
 - **No login codes for new drivers outside our cities (API):** `POST /auth/otp` takes the driver app's position (from 0.1.9)
   and refuses it further than 15 km from every service area. Older apps send no position and work as before.
+  Deploy it before driver 0.1.9 goes out.
 
 ### 31 Dec 2026 · API at `c5a1c46`, drivers come back online by themselves
 
