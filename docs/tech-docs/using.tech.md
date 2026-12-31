@@ -1395,7 +1395,7 @@ loaded, or if it can't be made, it falls back to a Google Maps link to the vehic
 - **Appearance (31 Dec 2026):** `/settings/appearance` (every admin) sets light / dark / system and an accent, kept in
   localStorage (`lib/appearance.ts`); a script in the root layout puts `dark` and `data-accent` on `<html>` before the
   first paint. The palette in `globals.css` is variables: `coral-*` is the accent, `navy-*` text turns light in dark mode;
-  use `bg-ink` for a surface that is always dark. Shaded themes are the accents named `mix-*`. Google maps stay light.
+  use `bg-ink` for a surface that is always dark. Google maps stay light.
 - **Photos and documents (31 Dec 2026):** always open in a popup (`components/common/file-viewer.tsx`), never a new tab.
   Neither it nor the document review closes on a click outside; use the close button or Esc.
 - **Settings (overview and section menu since 31 Dec 2026, full width):** `/settings` is the **Overview**: the signed-in

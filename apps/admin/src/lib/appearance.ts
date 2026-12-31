@@ -12,17 +12,7 @@ export const ACCENTS = [
   { key: "saffron", label: "Saffron", description: "Warm and energetic.", color: "#b86200", shade: "#854600" },
   { key: "violet", label: "Violet", description: "Confident, slightly playful.", color: "#7437e6", shade: "#5423ad" },
 ] as const;
-
-/** Shaded themes: three colours run through the open menu item, icon tiles and main buttons. */
-export const SHADES = [
-  { key: "mix-sunset", label: "Sunset", description: "Golden yellow into coral and pink.", colors: ["#ffb52e", "#f4511e", "#d61f69"] },
-  { key: "mix-ocean", label: "Deep Ocean", description: "Aqua into blue and indigo.", colors: ["#22d3ee", "#2f7bf0", "#4f46e5"] },
-  { key: "mix-aurora", label: "Aurora", description: "Green into teal and violet.", colors: ["#4ade80", "#12a594", "#7c3aed"] },
-  { key: "mix-berry", label: "Berry", description: "Pink into magenta and purple.", colors: ["#fb7ba8", "#d9338a", "#7e22ce"] },
-  { key: "mix-forest", label: "Forest", description: "Lime into green and deep teal.", colors: ["#a3d92f", "#2a9d4a", "#0f6b6b"] },
-  { key: "mix-twilight", label: "Twilight", description: "Peach into violet and midnight blue.", colors: ["#ffa07a", "#8f55e8", "#2743a6"] },
-] as const;
-export type Accent = (typeof ACCENTS)[number]["key"] | (typeof SHADES)[number]["key"];
+export type Accent = (typeof ACCENTS)[number]["key"];
 
 export interface Appearance {
   readonly mode: Mode;
@@ -43,7 +33,7 @@ export function readAppearance(raw: string | null): Appearance {
   }
   return {
     mode: MODES.find((m) => m === saved?.mode) ?? DEFAULT_APPEARANCE.mode,
-    accent: [...ACCENTS, ...SHADES].find((a) => a.key === saved?.accent)?.key ?? DEFAULT_APPEARANCE.accent,
+    accent: ACCENTS.find((a) => a.key === saved?.accent)?.key ?? DEFAULT_APPEARANCE.accent,
   };
 }
 
@@ -51,4 +41,4 @@ export function readAppearance(raw: string | null): Appearance {
  * Runs in <head> before the first paint, so a dark page never flashes white, and again when the choice changes (here or
  * in another tab) or the device switches between light and dark.
  */
-export const APPEARANCE_SCRIPT = `(function(){var q=matchMedia("(prefers-color-scheme: dark)"),e=document.documentElement;function a(){var s=null;try{s=JSON.parse(localStorage.getItem("${APPEARANCE_KEY}"))}catch(x){}s=s||{};e.classList.toggle("dark",s.mode==="dark"||(s.mode==="system"&&q.matches));e.setAttribute("data-accent",s.accent||"${DEFAULT_APPEARANCE.accent}")}a();q.addEventListener("change",a);addEventListener("storage",a);addEventListener("${APPEARANCE_EVENT}",a)})()`;
+export const APPEARANCE_SCRIPT = `(function(){var q=matchMedia("(prefers-color-scheme: dark)"),e=document.documentElement;function a(){var s=null;try{s=JSON.parse(localStorage.getItem("${APPEARANCE_KEY}"))}catch(x){}s=s||{};e.classList.toggle("dark",s.mode==="dark"||(s.mode==="system"&&q.matches));e.setAttribute("data-accent",${JSON.stringify(ACCENTS.map((a) => a.key))}.indexOf(s.accent)<0?"${DEFAULT_APPEARANCE.accent}":s.accent)}a();q.addEventListener("change",a);addEventListener("storage",a);addEventListener("${APPEARANCE_EVENT}",a)})()`;
