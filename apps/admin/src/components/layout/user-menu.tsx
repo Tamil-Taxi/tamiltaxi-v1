@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDownIcon, KeyRoundIcon, LogOutIcon, SettingsIcon, ShieldIcon } from "lucide-react";
+import { ChevronsUpDownIcon, KeyRoundIcon, LogOutIcon, PaletteIcon, SettingsIcon, ShieldIcon } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
@@ -87,6 +87,11 @@ export function UserMenu({
               <KeyRoundIcon /> Change password
             </DropdownMenuItem>
           )}
+          <DropdownMenuItem asChild>
+            <Link href="/settings/appearance">
+              <PaletteIcon /> Appearance
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             variant="destructive"

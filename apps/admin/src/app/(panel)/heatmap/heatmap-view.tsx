@@ -466,7 +466,7 @@ export function HeatmapView({
                 </div>
                 {hover && (
                   <div
-                    className="pointer-events-none absolute z-20 rounded-lg bg-navy-900 px-2.5 py-1.5 text-xs text-white shadow-lg"
+                    className="pointer-events-none absolute z-20 rounded-lg bg-ink px-2.5 py-1.5 text-xs text-white shadow-lg"
                     style={{ left: hover.x + 14, top: hover.y + 14 }}
                   >
                     <p className="font-semibold">

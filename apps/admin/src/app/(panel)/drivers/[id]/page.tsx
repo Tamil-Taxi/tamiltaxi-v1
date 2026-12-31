@@ -142,7 +142,7 @@ export default async function DriverPage({ params, searchParams }: PageProps<"/d
           <span className="flex items-center gap-3">
             <Avatar className="size-12">
               {d.photoFile && <AvatarImage src={docFileHref(d.photoFile)} alt={`Photo of ${name}`} className="object-cover" />}
-              <AvatarFallback className="bg-navy-900 text-base font-semibold text-white">{initials(d.user.name)}</AvatarFallback>
+              <AvatarFallback className="bg-ink text-base font-semibold text-white">{initials(d.user.name)}</AvatarFallback>
             </Avatar>
             <span className="min-w-0">
               <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">

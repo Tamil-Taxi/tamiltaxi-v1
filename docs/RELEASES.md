@@ -555,6 +555,8 @@ in; HTTPS by nginx).
 - **Livelier section menus and Roles page (admin):** the left menus have icon tiles and slide in, the
   open page shaded in the logo's yellow, coral and navy; each role shows what it can
   change, only see, and not open.
+- **Appearance (admin):** Settings › Appearance picks light, dark or the device's mode and one of six accent colours, kept in
+  that browser. Every admin can use it, also from the account menu.
 
 ### 27 Dec 2026 (fifth) · admin at `54ee622`, a map on every trip page
 

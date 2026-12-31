@@ -3,6 +3,7 @@ import { Inter, Poppins } from "next/font/google";
 
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { APPEARANCE_SCRIPT } from "@/lib/appearance";
 
 import "./globals.css";
 
@@ -17,7 +18,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${inter.variable} ${poppins.variable} h-full antialiased`}>
+    <html lang="en-IN" className={`${inter.variable} ${poppins.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        {/* Sets the class and data-accent on <html> before the first paint (Settings › Appearance). */}
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} />
+      </head>
       <body className="min-h-full">
         <TooltipProvider>{children}</TooltipProvider>
         <Toaster position="top-right" richColors />

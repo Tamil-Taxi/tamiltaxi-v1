@@ -4,6 +4,7 @@ import {
   CarIcon,
   KeyRoundIcon,
   LayoutGridIcon,
+  PaletteIcon,
   RadarIcon,
   RouteIcon,
   ShieldCheckIcon,
@@ -29,6 +30,9 @@ export interface SettingsGroup {
 }
 
 export const SETTINGS_OVERVIEW: SettingsLink = { href: "/settings", label: "Overview", icon: LayoutGridIcon, description: "" };
+
+/** In the Account group, beside Login & security. */
+export const SETTINGS_APPEARANCE: SettingsLink = { href: "/settings/appearance", label: "Appearance", icon: PaletteIcon, description: "Light or dark, and the accent colour" };
 
 /** Staff and roles are pages of their own, linked here because people look for them under Settings. */
 export const SETTINGS_MENU: readonly SettingsGroup[] = [

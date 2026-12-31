@@ -183,7 +183,7 @@ export function DocumentReviewer({
 
           <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_320px]">
             {/* The document, as large as it fits. */}
-            <div className="relative flex min-h-[280px] items-center justify-center bg-navy-900/95 p-3">
+            <div className="relative flex min-h-[280px] items-center justify-center bg-ink/95 p-3">
               {item ? (
                 isPdf(item.file) ? (
                   <iframe src={docFileHref(item.file)} title={item.label} className="h-full w-full rounded-md bg-white" />
@@ -202,7 +202,7 @@ export function DocumentReviewer({
                 <FileViewer
                   file={item.file}
                   label={`${item.label} · ${driver.name}`}
-                  className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-md bg-white/90 px-2 py-1 text-xs font-medium text-navy-900 hover:bg-white"
+                  className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-md bg-white/90 px-2 py-1 text-xs font-medium text-ink hover:bg-white"
                 >
                   Open full size <Maximize2Icon className="size-3" />
                 </FileViewer>

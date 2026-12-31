@@ -25,10 +25,10 @@ describe("settings tabs", () => {
     expect(new Set(placed).size).toBe(placed.length);
   });
 
-  it("are the Settings tabs in the sidebar, the overview first and Apps last", () => {
+  it("are the Settings tabs in the sidebar, the overview first, Apps and Appearance last", () => {
     const settings = NAV.find((i) => i.label === "Settings");
-    expect(settings?.pages.map((p) => p.href)).toEqual(["/settings", ...SETTINGS_TABS.map((t) => t.href), "/settings/apps"]);
-    expect(settings?.pages.map((p) => p.label).slice(1, -1)).toEqual(SETTINGS_TABS.map((t) => t.label));
+    expect(settings?.pages.map((p) => p.href)).toEqual(["/settings", ...SETTINGS_TABS.map((t) => t.href), "/settings/apps", "/settings/appearance"]);
+    expect(settings?.pages.map((p) => p.label).slice(1, -2)).toEqual(SETTINGS_TABS.map((t) => t.label));
     expect(tabOf("fares")?.href).toBe("/settings/fares");
     expect(tabOf("dispatch")?.href).toBe("/settings/dispatch");
     expect(tabOf("apps")).toBeUndefined();

@@ -61,7 +61,7 @@ export default async function EngageHistoryPage({ searchParams }: PageProps<"/en
             aria-current={f.key === filter ? "page" : undefined}
             className={cn(
               "rounded-full border px-3 py-1 text-sm transition-colors",
-              f.key === filter ? "border-navy-900 bg-navy-900 text-white" : "bg-card text-navy-700 hover:border-navy-300",
+              f.key === filter ? "border-ink bg-ink text-white" : "bg-card text-navy-700 hover:border-navy-300",
             )}
           >
             {f.label}

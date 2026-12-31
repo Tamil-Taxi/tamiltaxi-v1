@@ -35,7 +35,7 @@ export function FileViewer({ file, label, className, children }: { file: string;
           {isPdf(file) ? (
             <iframe src={docFileHref(file)} title={label} className="min-h-0 w-full flex-1 bg-white" />
           ) : (
-            <div className={cn("min-h-0 flex-1 overflow-auto bg-navy-900/95 p-3", !isZoomed && "flex items-center justify-center")}>
+            <div className={cn("min-h-0 flex-1 overflow-auto bg-ink/95 p-3", !isZoomed && "flex items-center justify-center")}>
               <button
                 type="button"
                 aria-label={isZoomed ? "Fit to the popup" : "Show at actual size"}

@@ -154,6 +154,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
           { href: "/settings/drivers", label: "Drivers" },
           { href: "/settings/safety", label: "Safety & support" },
           { href: "/settings/apps", label: "Apps" },
+          { href: "/settings/appearance", label: "Appearance" },
         ],
       },
       {

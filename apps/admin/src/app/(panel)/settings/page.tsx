@@ -12,7 +12,7 @@ import { getAccess } from "@/lib/access-server";
 import { adminApi } from "@/lib/api";
 import { formatPhone, initials } from "@/lib/format";
 import { param } from "@/lib/paging";
-import { SETTINGS_MENU, settingsSummaries, visibleSettingsMenu, type SettingsLink } from "@/lib/settings-menu";
+import { SETTINGS_APPEARANCE, SETTINGS_MENU, settingsSummaries, visibleSettingsMenu, type SettingsLink } from "@/lib/settings-menu";
 import { hrefForOldSection } from "@/lib/settings-sections";
 import { cn } from "@/lib/utils";
 
@@ -124,16 +124,15 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
 
         <div className="grid items-start gap-5 lg:grid-cols-2">
           <RowList title="Rides & drivers">{rideRows.map(row)}</RowList>
-          {(me || accessRows.length > 0) && (
-            <RowList title="Access & security">
-              {accessRows.map(row)}
-              {me && (
-                <LoginButton email={me.email} className={ROW}>
-                  <RowBody icon={LockKeyholeIcon} label="Login & security" text="Change your email or password" />
-                </LoginButton>
-              )}
-            </RowList>
-          )}
+          <RowList title="Account & access">
+            {accessRows.map(row)}
+            {me && (
+              <LoginButton email={me.email} className={ROW}>
+                <RowBody icon={LockKeyholeIcon} label="Login & security" text="Change your email or password" />
+              </LoginButton>
+            )}
+            {row(SETTINGS_APPEARANCE)}
+          </RowList>
         </div>
       </div>
     </div>

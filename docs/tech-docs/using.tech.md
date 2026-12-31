@@ -1392,6 +1392,10 @@ loaded, or if it can't be made, it falls back to a Google Maps link to the vehic
   ratio and multiplier. Side card "Surging now" lists cells by multiplier with fly-to.
 - **Section menus (31 Dec 2026):** a sidebar item with several pages (`nav.ts`) shows them in a menu left of the page from
   1536 px, with the same counters, and as tabs above it on narrower screens (`section-nav.tsx`, `page-tabs.tsx`).
+- **Appearance (31 Dec 2026):** `/settings/appearance` (every admin) sets light / dark / system and an accent, kept in
+  localStorage (`lib/appearance.ts`); a script in the root layout puts `dark` and `data-accent` on `<html>` before the
+  first paint. The palette in `globals.css` is variables: `coral-*` is the accent, `navy-*` text turns light in dark mode;
+  use `bg-ink` for a surface that is always dark. Google maps stay light.
 - **Photos and documents (31 Dec 2026):** always open in a popup (`components/common/file-viewer.tsx`), never a new tab.
   Neither it nor the document review closes on a click outside; use the close button or Esc.
 - **Settings (overview and section menu since 31 Dec 2026, full width):** `/settings` is the **Overview**: the signed-in
