@@ -239,8 +239,7 @@ Nothing yet.
 
 Release: `driver-v0.1.9+11` at `935246a`
 
-- **Track:** Production (India). **Status:** sent for review 31 Dec 2026, full rollout, managed publishing on (after approval the
-  owner presses Publish)
+- **Track:** Production (India). **Status:** live on Google Play 31 Dec 2026 (public listing shows 0.1.9), full rollout
   (`dist/tamiltaxi-driver-0.1.9-11.aab`, upload key, 66.1 MB). No new permissions; one new plugin (`share_plus`).
 - **Built from** `935246a` (`kDriverAppVersion` 0.1.9). All driver app tests pass. Not checked on a phone yet. It needs the API
   at `ef18b41` or later (on staging since 31 Dec 2026): an older API refuses the position sent with the phone number,
