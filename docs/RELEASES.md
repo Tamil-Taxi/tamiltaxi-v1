@@ -548,6 +548,8 @@ in; HTTPS by nginx).
   new tab. Click the image for its actual size.
 - **Section menus on the left (admin):** Trips, SOS & support, Drivers, Riders, Engage, Team and System show their pages
   in a menu like Settings on wide screens (1536 px and up), and as tabs on narrower ones.
+- **Wider staff form (admin):** Add staff and Access open in a wide popup, with the cities as a grid to pick from and the
+  role's permissions as tags. A click outside no longer closes them.
 
 ### 27 Dec 2026 (fifth) · admin at `54ee622`, a map on every trip page
 

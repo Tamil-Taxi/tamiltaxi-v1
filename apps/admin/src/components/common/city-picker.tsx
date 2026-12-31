@@ -6,13 +6,14 @@ import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { groupByState, matchCities, type PickCity } from "@/lib/city-pick";
 import { formatCount } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 /** Rows drawn at once; a search narrows the rest. */
 const MAX_ROWS = 150;
 
 /**
  * Picks any number of cities out of hundreds: the picked ones as removable chips, a search over city and state names,
- * results grouped by state with "Pick all" per state.
+ * results grouped by state with "Pick all" per state, in as many columns as the space allows.
  */
 export function CityPicker({ cities, value, onChange }: { cities: readonly PickCity[]; value: readonly string[]; onChange: (ids: string[]) => void }) {
   const [query, setQuery] = useState("");
@@ -42,7 +43,7 @@ export function CityPicker({ cities, value, onChange }: { cities: readonly PickC
         <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search cities or states" className="pl-8" aria-label="Search cities" />
       </div>
-      <div className="max-h-56 overflow-y-auto rounded-lg border">
+      <div className="@container max-h-72 overflow-y-auto rounded-lg border">
         {shown.length === 0 ? (
           <p className="px-3 py-4 text-center text-xs text-muted-foreground">No city matches “{query}”.</p>
         ) : (
@@ -58,10 +59,15 @@ export function CityPicker({ cities, value, onChange }: { cities: readonly PickC
                     </button>
                   )}
                 </div>
-                <ul className="divide-y">
+                <ul className="grid gap-2 p-2.5 @sm:grid-cols-2 @xl:grid-cols-3">
                   {g.cities.map((c) => (
                     <li key={c.id}>
-                      <label className="flex cursor-pointer items-center gap-2.5 px-3 py-1.5 text-sm hover:bg-muted/50">
+                      <label
+                        className={cn(
+                          "flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors",
+                          picked.has(c.id) ? "border-coral-500/40 bg-coral-50 font-medium" : "hover:bg-muted/50",
+                        )}
+                      >
                         <input type="checkbox" className="size-4 accent-coral-600" checked={picked.has(c.id)} onChange={() => toggle(c.id)} />
                         <span className="text-navy-900">{c.name}</span>
                       </label>
