@@ -1,9 +1,10 @@
-import { ClockIcon, ExternalLinkIcon, FileTextIcon, PiggyBankIcon, RouteIcon, ScanFaceIcon, StarIcon, WalletIcon, type LucideIcon } from "lucide-react";
+import { ClockIcon, EyeIcon, FileTextIcon, PiggyBankIcon, RouteIcon, ScanFaceIcon, StarIcon, WalletIcon, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { ApprovalChecks, missingChecks } from "@/components/common/approval-checks";
+import { FileViewer } from "@/components/common/file-viewer";
 import { LinkTabs } from "@/components/common/link-tabs";
 import { PhotoTile } from "@/components/common/photo-tile";
 import { EmptyState, PageHeader } from "@/components/common/page";
@@ -573,14 +574,13 @@ function DocumentsTab({ d, name, docs }: { d: DriverDetail; name: string; docs: 
                     {doc.fileUrl && (
                       <>
                         {" · "}
-                        <a
-                          href={docFileHref(doc.fileUrl)}
-                          target="_blank"
-                          rel="noreferrer noopener"
+                        <FileViewer
+                          file={doc.fileUrl}
+                          label={docLabel(doc.type)}
                           className="inline-flex items-center gap-0.5 text-coral-600 hover:underline"
                         >
-                          View file <ExternalLinkIcon className="size-3" />
-                        </a>
+                          View file <EyeIcon className="size-3" />
+                        </FileViewer>
                       </>
                     )}
                   </p>

@@ -1,7 +1,8 @@
-import { CalendarCheckIcon, ClipboardCheckIcon, ExternalLinkIcon } from "lucide-react";
+import { CalendarCheckIcon, ClipboardCheckIcon, EyeIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { FileViewer } from "@/components/common/file-viewer";
 import { LinkTabs } from "@/components/common/link-tabs";
 import { ListFilters } from "@/components/common/list-filters";
 import { EmptyState, PageHeader } from "@/components/common/page";
@@ -9,7 +10,7 @@ import { Pager } from "@/components/common/pager";
 import { ExpiryNote, PlateBadge, StatusBadge } from "@/components/common/status";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { adminApi, docFileHref } from "@/lib/api";
+import { adminApi } from "@/lib/api";
 import { displayName, docLabel, formatCount, formatDateTime, formatPhone, vehicleLabel } from "@/lib/format";
 import { param, pageSizeParam, parsePage, parsePageSize, withQuery } from "@/lib/paging";
 import { KYC_STATUSES, type KycStatus } from "@/lib/types";
@@ -116,14 +117,13 @@ export default async function KycPage({ searchParams }: PageProps<"/kyc">) {
                       {docLabel(doc.type)} <StatusBadge status={doc.status} />
                     </span>
                     {doc.fileUrl && (
-                      <a
-                        href={docFileHref(doc.fileUrl)}
-                        target="_blank"
-                        rel="noreferrer noopener"
+                      <FileViewer
+                        file={doc.fileUrl}
+                        label={docLabel(doc.type)}
                         className="mt-0.5 inline-flex items-center gap-0.5 text-xs text-coral-600 hover:underline"
                       >
-                        View file <ExternalLinkIcon className="size-3" />
-                      </a>
+                        View file <EyeIcon className="size-3" />
+                      </FileViewer>
                     )}
                     {doc.status === "REJECTED" && doc.rejectReason && (
                       <span className="mt-0.5 block text-xs text-error">Reason: {doc.rejectReason}</span>

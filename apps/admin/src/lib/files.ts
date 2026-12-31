@@ -2,3 +2,5 @@
 export function docFileHref(fileUrl: string): string {
   return /^https?:\/\//.test(fileUrl) ? fileUrl : `/files/${encodeURIComponent(fileUrl)}`;
 }
+
+export const isPdf = (file: string) => /\.pdf$/i.test(file);

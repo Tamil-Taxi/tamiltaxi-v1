@@ -542,6 +542,10 @@ in; HTTPS by nginx).
   the new ones.
 - **Settings overview and section menu (admin):** Settings opens on an overview of your account and every section with
   its current values, and a grouped menu on the left moves between sections. Fares & fees is now at `/settings/fares`.
+- **Fix · Document review stays open (admin):** clicking outside the driver document review no longer closes it; use the
+  close button or Esc.
+- **Photos and documents open in a popup (admin):** on Approvals, Documents, driver, trip and support pages, instead of a
+  new tab. Click the image for its actual size.
 
 ### 27 Dec 2026 (fifth) · admin at `54ee622`, a map on every trip page
 

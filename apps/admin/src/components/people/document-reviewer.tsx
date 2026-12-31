@@ -1,17 +1,18 @@
 "use client";
 
-import { CheckIcon, ExternalLinkIcon, FileSearchIcon, Loader2Icon, XIcon } from "lucide-react";
+import { CheckIcon, FileSearchIcon, Loader2Icon, Maximize2Icon, XIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { FileViewer } from "@/components/common/file-viewer";
 import { PlateBadge } from "@/components/common/status";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { docFileHref } from "@/lib/files";
+import { docFileHref, isPdf } from "@/lib/files";
 import { docLabel, formatPhone, istDayKey } from "@/lib/format";
 import type { KycDocType, KycStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -64,8 +65,6 @@ const PHOTO_REASONS = [
   "Only you should be in the photo",
   "Doesn't match the face on your licence",
 ];
-
-const isPdf = (file: string) => /\.pdf$/i.test(file);
 
 function stateOf(status: KycStatus): ItemState {
   return status === "VERIFIED" ? "VERIFIED" : status === "REJECTED" ? "REJECTED" : "WAITING";
@@ -169,7 +168,8 @@ export function DocumentReviewer({
           if (!o) router.refresh();
         }}
       >
-        <DialogContent className="flex h-[90vh] max-h-[860px] flex-col gap-0 p-0 sm:max-w-6xl">
+        {/* A stray click outside must not end a half-done review: only the close button or Esc does. */}
+        <DialogContent onInteractOutside={(e) => e.preventDefault()} className="flex h-[90vh] max-h-[860px] flex-col gap-0 p-0 sm:max-w-6xl">
           <DialogHeader className="border-b px-5 py-4">
             <DialogTitle className="flex flex-wrap items-center gap-2">
               Review · {driver.name}
@@ -199,14 +199,13 @@ export function DocumentReviewer({
                 </div>
               )}
               {item && (
-                <a
-                  href={docFileHref(item.file)}
-                  target="_blank"
-                  rel="noreferrer noopener"
+                <FileViewer
+                  file={item.file}
+                  label={`${item.label} · ${driver.name}`}
                   className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-md bg-white/90 px-2 py-1 text-xs font-medium text-navy-900 hover:bg-white"
                 >
-                  Open full size <ExternalLinkIcon className="size-3" />
-                </a>
+                  Open full size <Maximize2Icon className="size-3" />
+                </FileViewer>
               )}
             </div>
 
