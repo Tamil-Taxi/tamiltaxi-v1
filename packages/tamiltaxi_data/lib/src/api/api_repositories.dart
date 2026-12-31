@@ -390,7 +390,11 @@ class ApiDriverRepository implements DriverRepository {
   bool get isLoggedIn => api.session.isLoggedIn && (api.session.driverId ?? '').isNotEmpty;
 
   @override
-  Future<void> sendOtp(String phone) => api.post('/auth/otp', {'phone': apiPhone(phone), 'app': 'driver'});
+  Future<void> sendOtp(String phone, {LatLng? at}) => api.post('/auth/otp', {
+        'phone': apiPhone(phone),
+        'app': 'driver',
+        if (at != null) ...{'lat': at.latitude, 'lng': at.longitude},
+      });
 
   /// existingUser = already a driver; newUser = continue to sign-up (the token is kept for [register]). Sent with
   /// `app: 'driver'`, so the API checks the driver account (blocked drivers, the driver id in the token).

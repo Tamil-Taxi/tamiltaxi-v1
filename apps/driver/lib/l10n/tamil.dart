@@ -1234,4 +1234,10 @@ const driverTamil = <String, String>{
   'We sent a 6-digit OTP to': '6 இலக்க OTP அனுப்பினோம்:',
   "Couldn't send the code by SMS. Please try again": 'OTP அனுப்ப முடியவில்லை. மீண்டும் முயலுங்கள்',
   "Couldn't send the code on WhatsApp. Please try again": 'OTP அனுப்ப முடியவில்லை. மீண்டும் முயலுங்கள்',
+  'Allow location to continue': 'தொடர லொகேஷன் அனுமதி கொடுங்கள்',
+  "Tamil Taxi isn't running in your area yet": 'உங்கள் ஏரியாவில் Tamil Taxi இன்னும் தொடங்கவில்லை',
+  'Sign up when we start in your area.': 'உங்கள் ஏரியாவில் தொடங்கியதும் பதிவு செய்யுங்கள்.',
+  'Now running in: {0}': 'இப்போது இருக்கும் ஊர்கள்: {0}',
+  'We check your location first, to see that Tamil Taxi runs in your area.': 'உங்கள் ஏரியாவில் Tamil Taxi இருக்கிறதா என்று முதலில் லொகேஷனைப் பார்ப்போம்.',
+  'OK': 'சரி',
 };

@@ -134,7 +134,9 @@ enum EarningsPeriod { today, week, month }
 /// The signed-in driver: profile, KYC, earnings and incoming requests.
 abstract interface class DriverRepository {
   bool get isLoggedIn;
-  Future<void> sendOtp(String phone);
+
+  /// [at]: where the phone is; the API refuses a new driver outside every service area (403 OUTSIDE_SERVICE_AREA).
+  Future<void> sendOtp(String phone, {LatLng? at});
 
   /// Any 6 digits except 000000. Signs the driver in on success.
   Future<OtpResult> verifyOtp(String phone, String otp);

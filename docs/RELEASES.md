@@ -236,6 +236,8 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 - **Tamil language:** the whole app in Tamil: screens, request card over other apps, notifications, error messages and the
   voice that reads requests. English until the driver picks தமிழ் on the welcome screen or in Account › Language. Terms
   and Privacy stay in English.
+- **No sign-up outside our cities:** the phone number page checks the location before the OTP. Further than 15 km from every
+  service area, no OTP is sent and the app says which cities we run in. Approved drivers can log in from anywhere.
 - **Sign-in says only "OTP":** the phone number and OTP pages no longer say the code comes on WhatsApp.
 - **Fix · Stuck on "under review" after approval:** Home kept the old status until Android closed the app completely, even after
   Check status said "You're approved!". Now the app asks again when the driver comes back to it, every 30 s while Home is
@@ -566,6 +568,9 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `c5a1c46` (API) and `f3b2f76` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
+
+- **No login codes for new drivers outside our cities (API):** `POST /auth/otp` takes the driver app's position (from 0.1.9)
+  and refuses it further than 15 km from every service area. Older apps send no position and work as before.
 
 ### 31 Dec 2026 · API at `c5a1c46`, drivers come back online by themselves
 

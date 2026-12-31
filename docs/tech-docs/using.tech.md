@@ -974,6 +974,10 @@ reference selfies Didit returned stay in S3 under `kyc/` (the role may delete ob
   its cells (`GeoService.isNearService`), since dispatch never reaches a driver further out; else `403
   OUTSIDE_SERVICE_AREA` "Tamil Taxi isn't running here yet. You can go online within 15 km of a city we serve" (the
   driver app shows the message). Not checked again while online: a driver who drives away stays online.
+  **The same area before a login code** (31 Dec 2026, driver 0.1.9; each code costs money): D-03a asks for the location
+  and sends it with `POST /auth/otp` (`lat`, `lng`, optional); `AuthService.sendCode` answers `403 OUTSIDE_SERVICE_AREA`
+  and sends nothing. Approved drivers (away on an outstation trip) and the Play review numbers pass. Without a position (older
+  apps, no GPS fix indoors, Resend) the code is sent. The rider app isn't checked.
 - **Driver approval (`kyc/driver-approval.ts`):** APPROVED when VEHICLE_RC + INSURANCE are verified by an admin **and**
   (apps from 0.1.2) the identity is APPROVED. A rejected document or declined identity → REJECTED; a re-upload →
   PENDING. ON_HOLD is never changed automatically; drivers approved before stay approved (also those Didit
