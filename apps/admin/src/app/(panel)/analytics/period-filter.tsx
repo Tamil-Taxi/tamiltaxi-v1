@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { PERIODS, type Period, type PeriodKey } from "@/lib/analytics";
 
 /** The Analytics period in the URL: ?period (left out for today), and ?from&to for picked dates. */
-export function PeriodFilter({ period, today }: { period: Period; today: string }) {
+export function PeriodFilter({ period, today, city }: { period: Period; today: string; city?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
@@ -21,6 +21,7 @@ export function PeriodFilter({ period, today }: { period: Period; today: string 
       params.set("from", from);
       params.set("to", to);
     }
+    if (city) params.set("city", city);
     const qs = params.toString();
     startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
   }

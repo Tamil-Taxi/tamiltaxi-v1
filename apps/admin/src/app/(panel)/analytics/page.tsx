@@ -30,6 +30,7 @@ import {
   periodText,
   riderSteps,
   share,
+  type ChartBucket,
   type Step,
 } from "@/lib/analytics";
 import { adminApi } from "@/lib/api";
@@ -38,6 +39,7 @@ import { param } from "@/lib/paging";
 import type { Analytics, AnalyticsBucket } from "@/lib/types";
 
 import { BucketsChart, type BucketSeries } from "./buckets-chart";
+import { CityTripsSection, TRIP_SERIES } from "./city-trips";
 import { PeriodFilter } from "./period-filter";
 
 export const metadata: Metadata = { title: "Analytics" };
@@ -45,11 +47,6 @@ export const metadata: Metadata = { title: "Analytics" };
 // Coral is the series to read, slate the quiet one next to it (as on Missed rides).
 const RIDER_SERIES: BucketSeries[] = [{ key: "newRiders", label: "New riders", color: "var(--chart-1)" }];
 const DRIVER_SERIES: BucketSeries[] = [{ key: "newDrivers", label: "New drivers", color: "var(--chart-1)" }];
-const TRIP_SERIES: BucketSeries[] = [
-  { key: "completed", label: "Completed", color: "var(--chart-4)" },
-  { key: "cancelled", label: "Cancelled", color: "var(--chart-5)" },
-  { key: "missed", label: "Missed (no driver)", color: "var(--chart-1)" },
-];
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return <h2 className="mt-6 mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{children}</h2>;
@@ -84,7 +81,7 @@ function ChartCard({
 }: {
   title: string;
   description: string;
-  data: readonly AnalyticsBucket[];
+  data: readonly ChartBucket[];
   unit: Analytics["unit"];
   series: BucketSeries[];
   empty: string;
@@ -177,7 +174,10 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/analyt
   return (
     <>
       <PageHeader title="Analytics" description={`How many new people join the apps, how far they get, and trips. ${periodText(period)}, India time.`} />
-      <PeriodFilter period={period} today={istDate(now)} />
+      <PeriodFilter period={period} today={istDate(now)} city={param(sp.city)} />
+
+      <SectionTitle>Trips by city</SectionTitle>
+      <CityTripsSection cities={data.cities} period={period} unit={unit} picked={param(sp.city)} />
 
       <SectionTitle>New users</SectionTitle>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">

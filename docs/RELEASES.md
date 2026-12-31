@@ -557,6 +557,10 @@ in; HTTPS by nginx).
   change, only see, and not open.
 - **Appearance (admin):** Settings › Appearance picks light, dark or the device's mode and one of six accent colours, kept in
   that browser. Every admin can use it, also from the account menu.
+- **Trips by city in Analytics (API, admin):** each city's booked, completed, cancelled (by rider, by driver) and missed
+  trips, fares and active riders and drivers; click a city for its chart and table by the day (one day: by the hour).
+  Deploy the API before the admin.
+- **Fix · Cancelled trips in Analytics (API):** cancels without a recorded cancel time were left out of the count.
 
 ### 27 Dec 2026 (fifth) · admin at `54ee622`, a map on every trip page
 

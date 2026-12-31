@@ -1,6 +1,6 @@
 // Admin › Analytics: the period filter, changes against the time before, growth and the steps new people take (unit-tested).
 import { formatCount, formatDayMonth } from "./format";
-import type { Analytics, AnalyticsBucket, AppGrowth, Compared } from "./types";
+import type { Analytics, AnalyticsBucket, AppGrowth, CityTrips, Compared } from "./types";
 
 const DAY_MS = 86_400_000;
 const IST_MS = 19_800_000;
@@ -160,7 +160,27 @@ export function biggestDrop(steps: readonly Step[]): { label: string; lost: numb
   return worst;
 }
 
+/** What a chart draws: some of the numbers of each hour or day. */
+export type ChartBucket = Pick<AnalyticsBucket, "start"> & Partial<AnalyticsBucket>;
+
+/** ?city of a row: its ID, "outside" for pickups outside every service area. */
+export function cityKey(c: Pick<CityTrips, "id">): string {
+  return c.id ?? "outside";
+}
+
+/** /analytics with the period kept and [city] picked. */
+export function cityHref(p: Period, city: string): string {
+  const params = new URLSearchParams();
+  if (p.key !== "today") params.set("period", p.key);
+  if (p.key === "custom") {
+    params.set("from", p.from);
+    params.set("to", p.to);
+  }
+  params.set("city", city);
+  return `/analytics?${params}`;
+}
+
 /** Whether any of [keys] has something in any hour or day (else the chart is an empty state). */
-export function hasAny(buckets: readonly AnalyticsBucket[], keys: readonly Exclude<keyof AnalyticsBucket, "start">[]): boolean {
-  return buckets.some((b) => keys.some((k) => b[k] > 0));
+export function hasAny(buckets: readonly ChartBucket[], keys: readonly Exclude<keyof AnalyticsBucket, "start">[]): boolean {
+  return buckets.some((b) => keys.some((k) => (b[k] ?? 0) > 0));
 }

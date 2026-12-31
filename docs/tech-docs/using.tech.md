@@ -385,7 +385,10 @@ Never commit real `.env` files.
   the same time of day, so today is compared with yesterday by this time); `riderSteps` (signed in → name → booked →
   completed → a second trip) and `driverSteps` (signed in → registered → all four documents uploaded → approved →
   completed a trip) for people whose first sign-in to the app is in the period, as they stand now, without deleted
-  accounts; and `buckets`, by the hour for one day (`unit: 'hour'`), else by the day. The sign-ins list
+  accounts; and `buckets`, by the hour for one day (`unit: 'hour'`), else by the day. `cities` (31 Dec 2026): trips by
+  the city whose service area holds the pickup (`pickupCell`), most booked first: booked, completed, cancelled (of it
+  `byRider`, `byDriver`), missed, fares, active riders and drivers, in all and per bucket; every active city, others
+  with trips, and `id: null` for pickups outside every area. The sign-ins list
   (`/admin/analytics/sign-ins`) was removed the same day: the owner wants growth, not who signed in.
 - **Public geo:** `GET /v1/cities`, `GET /v1/cities/:id/service-area` (cells + zones for the apps), `GET /v1/geo/check`,
   `GET /v1/announcements?audience=&cityId=`, `GET /v1/promos` and `GET /v1/promos/:id/image` (6j).
@@ -1457,7 +1460,8 @@ loaded, or if it can't be made, it falls back to a Google Maps link to the vehic
   in the app) against the same time before (today against yesterday by this time), the rider and driver app users in
   all with the growth ("+12 (+1.2%) from 1,002"), and a chart of new riders and new drivers per hour or day. Users are
   everyone who has signed in with their phone (deleted accounts left out); the Riders and Drivers pages count only
-  finished sign-ups. Then **How far new people get** (the steps per app, with the biggest drop), trips (booked, fares,
+  finished sign-ups. **Trips by city** (31 Dec 2026) comes first: a table of cities, and the picked one (`?city=`, else
+  the busiest) as a chart and table by the hour or day. Then **How far new people get** (the steps per app, with the biggest drop), trips (booked, fares,
   active riders, active drivers, how trips ended per hour or day) and **Hour by hour** / **Day by day**, every number as
   a table. Staff need **See analytics** in their role.
 - **Missed rides (`/trips/missed`, 1 Nov 2026):** riders who got no driver (see "Missed trips" in 6): Today / 7 / 30

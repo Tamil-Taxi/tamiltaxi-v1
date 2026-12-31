@@ -1,15 +1,19 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { cellToParent } from 'h3-js';
 
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { AppKind } from '../../generated/prisma/enums.js';
 import { istDateOf, istDayStart } from '../automations/reminders.js';
+import { atMostResolution } from '../geo/h3.util.js';
 import { UPLOAD_DOCS } from '../kyc/driver-approval.js';
 import { MISSED_SQL } from './admin-missed.service.js';
 
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 const IST_MS = 19_800_000;
+/** The H3 resolution of Trip.pickupCell. */
+const TRIP_RES = 8;
 
 /** The longest period: a year, leap day included. */
 export const MAX_PERIOD_DAYS = 366;
@@ -46,6 +50,28 @@ export interface AnalyticsBucket {
   readonly activeDrivers: number;
 }
 
+/** Trips picked up in one city. */
+export interface CityTripCounts {
+  readonly booked: number;
+  readonly completed: number;
+  /** Cancelled, apart from the missed ones; [byRider] and [byDriver] are part of it. */
+  readonly cancelled: number;
+  readonly byRider: number;
+  readonly byDriver: number;
+  readonly missed: number;
+  readonly fares: number;
+  readonly activeRiders: number;
+  readonly activeDrivers: number;
+}
+
+export interface CityTrips extends CityTripCounts {
+  /** Null for pickups outside every city's service area. */
+  readonly id: string | null;
+  readonly name: string | null;
+  /** The same hours or days as Analytics.buckets. */
+  readonly buckets: (CityTripCounts & { readonly start: string })[];
+}
+
 export interface Analytics {
   /** Midnight IST of the first day. */
   readonly from: string;
@@ -76,6 +102,8 @@ export interface Analytics {
   readonly driverSteps: { readonly signedIn: number; readonly registered: number; readonly documents: number; readonly approved: number; readonly completed: number };
   /** Oldest first, every hour or day of the period so far. */
   readonly buckets: AnalyticsBucket[];
+  /** Trips by the city of the pickup, most booked first: every active city, and others with trips in the period. */
+  readonly cities: CityTrips[];
 }
 
 /** A period as instants: [start, end). */
@@ -91,6 +119,8 @@ type Counts<K extends string> = Record<K, Count>;
 
 const n = (v: Count | undefined): number => Number(v ?? 0);
 
+/** Cancelled but not missed. IS NOT TRUE, not NOT: a trip without a cancel time is neither true nor false as a miss. */
+const CANCELLED_SQL = Prisma.sql`(status = 'CANCELLED' AND ${MISSED_SQL} IS NOT TRUE)`;
 const DONE_SQL = Prisma.sql`status IN ('COMPLETED', 'DELIVERED')`;
 /** No earlier sign-in to the same app: theirs is the first. */
 const IS_FIRST_SQL = Prisma.sql`NOT EXISTS (SELECT 1 FROM "SignIn" e WHERE e."userId" = s."userId" AND e.app = s.app AND e.at < s.at)`;
@@ -127,6 +157,20 @@ function bucketSql(column: Prisma.Sql, unit: Period['unit']): Prisma.Sql {
   return Prisma.sql`to_char(${column} AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Kolkata', ${unit === 'hour' ? 'YYYY-MM-DD HH24' : 'YYYY-MM-DD'})`;
 }
 
+/** The city whose service area holds each pickup cell (res 8), the first of [cities] where areas meet; others are left out. */
+export function citiesOfCells(cells: readonly string[], cities: readonly { id: string; h3Resolution: number; serviceCells: readonly string[] }[]): Map<string, string> {
+  const areas = cities.map((c) => {
+    const res = Math.min(c.h3Resolution, TRIP_RES);
+    return { id: c.id, res, cells: new Set(atMostResolution(c.serviceCells, res)) };
+  });
+  const found = new Map<string, string>();
+  for (const cell of cells) {
+    const area = areas.find((a) => a.cells.has(a.res < TRIP_RES ? cellToParent(cell, a.res) : cell));
+    if (area) found.set(cell, area.id);
+  }
+  return found;
+}
+
 /** Each person's first sign-in to each app before [end], deleted accounts left out. */
 function firstsSql(end: Date): Prisma.Sql {
   return Prisma.sql`SELECT s.app, MIN(s.at) AS at FROM "SignIn" s JOIN "User" u ON u.id = s."userId" AND u."deletedAt" IS NULL
@@ -143,7 +187,7 @@ export class AdminAnalyticsService {
     // As many days before, so today so far is compared with yesterday up to the same time.
     const beforeFrom = new Date(start.getTime() - days * DAY_MS);
     const beforeTo = new Date(end.getTime() - days * DAY_MS);
-    const [userTotals, userBuckets, tripBuckets, tripTotals, riderSteps, driverSteps] = await Promise.all([
+    const [userTotals, userBuckets, tripBuckets, tripTotals, riderSteps, driverSteps, cityTrips] = await Promise.all([
       this.prisma.$queryRaw<({ app: AppKind } & Counts<'total' | 'atstart' | 'new' | 'newbefore'>)[]>`
         SELECT app::text AS app, COUNT(*) AS total, COUNT(*) FILTER (WHERE at < ${start}) AS atstart,
           COUNT(*) FILTER (WHERE at >= ${start}) AS new, COUNT(*) FILTER (WHERE at >= ${beforeFrom} AND at < ${beforeTo}) AS newbefore
@@ -154,7 +198,7 @@ export class AdminAnalyticsService {
       this.prisma.$queryRaw<({ bucket: string } & Counts<'booked' | 'completed' | 'cancelled' | 'missed' | 'fares' | 'riders' | 'drivers'>)[]>`
         SELECT ${bucketSql(Prisma.sql`"createdAt"`, unit)} AS bucket, COUNT(*) AS booked,
           COUNT(*) FILTER (WHERE ${DONE_SQL}) AS completed,
-          COUNT(*) FILTER (WHERE status = 'CANCELLED' AND NOT ${MISSED_SQL}) AS cancelled,
+          COUNT(*) FILTER (WHERE ${CANCELLED_SQL}) AS cancelled,
           COUNT(*) FILTER (WHERE ${MISSED_SQL}) AS missed,
           SUM("fareTotal") FILTER (WHERE ${DONE_SQL}) AS fares,
           COUNT(DISTINCT "passengerId") AS riders,
@@ -173,6 +217,7 @@ export class AdminAnalyticsService {
         GROUP BY 1`,
       this.riderSteps(start, end),
       this.driverSteps(start, end),
+      this.cityTrips(start, end, unit),
     ]);
 
     const usersOf = (app: AppKind): AppGrowth => {
@@ -220,7 +265,51 @@ export class AdminAnalyticsService {
           activeDrivers: n(trips?.drivers),
         };
       }),
+      cities: cityTrips.map(({ byBucket, ...city }) => ({
+        ...city,
+        buckets: starts.map((at) => ({ start: at.toISOString(), ...(byBucket.get(bucketOf(at, unit)) ?? cityCounts()) })),
+      })),
     };
+  }
+
+  /** Trips booked in [start, end) by the city of the pickup, in all and per hour or day. */
+  private async cityTrips(start: Date, end: Date, unit: Period['unit']): Promise<(Omit<CityTrips, 'buckets'> & { byBucket: Map<string, CityTripCounts> })[]> {
+    const range = Prisma.sql`"createdAt" >= ${start} AND "createdAt" < ${end} AND status <> 'SCHEDULED'`;
+    const [cities, cells] = await Promise.all([
+      this.prisma.city.findMany({ select: { id: true, name: true, isActive: true, h3Resolution: true, serviceCells: true }, orderBy: [{ isActive: 'desc' }, { name: 'asc' }] }),
+      this.prisma.$queryRaw<{ cell: string }[]>`SELECT DISTINCT "pickupCell" AS cell FROM "Trip" WHERE ${range} AND "pickupCell" IS NOT NULL`,
+    ]);
+    const cityOf = citiesOfCells(cells.map((c) => c.cell), cities);
+    // One row per city and hour or day, and one per city with a null bucket: riders and drivers of a day don't add up.
+    const rows = await this.prisma.$queryRaw<({ city: string | null; bucket: string | null } & CityRow)[]>`
+      SELECT city, bucket, COUNT(*) AS booked,
+        COUNT(*) FILTER (WHERE done) AS completed,
+        COUNT(*) FILTER (WHERE cancelled) AS cancelled,
+        COUNT(*) FILTER (WHERE cancelled AND "cancelledBy" = 'PASSENGER') AS byrider,
+        COUNT(*) FILTER (WHERE cancelled AND "cancelledBy" = 'DRIVER') AS bydriver,
+        COUNT(*) FILTER (WHERE missed) AS missed,
+        SUM("fareTotal") FILTER (WHERE done) AS fares,
+        COUNT(DISTINCT "passengerId") AS riders,
+        COUNT(DISTINCT "driverId") FILTER (WHERE done) AS drivers
+      FROM (
+        SELECT m.city, ${bucketSql(Prisma.sql`"createdAt"`, unit)} AS bucket, "cancelledBy", "fareTotal", "passengerId", "driverId",
+          ${DONE_SQL} AS done, ${MISSED_SQL} AS missed, ${CANCELLED_SQL} AS cancelled
+        FROM "Trip" LEFT JOIN unnest(${[...cityOf.keys()]}::text[], ${[...cityOf.values()]}::text[]) AS m(cell, city) ON m.cell = "pickupCell"
+        WHERE ${range}
+      ) t GROUP BY GROUPING SETS ((city, bucket), (city))`;
+    const of = (id: string | null) => {
+      const mine = rows.filter((r) => r.city === id);
+      return {
+        ...cityCounts(mine.find((r) => r.bucket === null)),
+        byBucket: new Map(mine.flatMap((r) => (r.bucket === null ? [] : [[r.bucket, cityCounts(r)] as const]))),
+      };
+    };
+    const inCities = cities.filter((c) => c.isActive || rows.some((r) => r.city === c.id)).map((c) => ({ id: c.id, name: c.name, ...of(c.id) }));
+    const outside = of(null);
+    return [
+      ...inCities.sort((a, b) => b.booked - a.booked),
+      ...(outside.booked > 0 ? [{ id: null, name: null, ...outside }] : []),
+    ];
   }
 
   /** People whose first rider-app sign-in is in [start, end), without deleted accounts. */
@@ -259,6 +348,22 @@ export class AdminAnalyticsService {
       ) x`;
     return { signedIn: n(r?.signedin), registered: n(r?.registered), documents: n(r?.documents), approved: n(r?.approved), completed: n(r?.completed) };
   }
+}
+
+type CityRow = Counts<'booked' | 'completed' | 'cancelled' | 'byrider' | 'bydriver' | 'missed' | 'fares' | 'riders' | 'drivers'>;
+
+function cityCounts(r?: CityRow): CityTripCounts {
+  return {
+    booked: n(r?.booked),
+    completed: n(r?.completed),
+    cancelled: n(r?.cancelled),
+    byRider: n(r?.byrider),
+    byDriver: n(r?.bydriver),
+    missed: n(r?.missed),
+    fares: n(r?.fares),
+    activeRiders: n(r?.riders),
+    activeDrivers: n(r?.drivers),
+  };
 }
 
 /** The people whose first sign-in to [app] is in [start, end). */
