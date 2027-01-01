@@ -589,8 +589,14 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `13f7f7f` (API) and `f3b2f76` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
+Staging runs `5c69a6b` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
+
+Nothing waiting.
+
+### 1 Jan 2027 · API and admin at `5c69a6b`, assign a driver by hand
+
+Release: `staging-2027-01-01` at `5c69a6b`
 
 - **Assign a driver by hand (API + admin):** on a searching or scheduled trip's page, **Assign** gives the trip to a driver
   staff agreed it with by phone, without a request; offline drivers too. A trip booked for later goes straight to them
