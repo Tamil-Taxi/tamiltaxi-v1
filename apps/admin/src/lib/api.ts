@@ -323,8 +323,8 @@ export const adminApi = {
     apiFetch<Trip>(`/admin/trips/${encodeURIComponent(id)}/review`, { method: "PATCH", body: { needsReview, note } }),
   /** "Who got this ride": search rounds and offers, oldest first. */
   tripDispatch: (id: string) => apiFetch<DispatchLog>(`/admin/trips/${encodeURIComponent(id)}/dispatch`),
-  /** Drivers near a searching or scheduled trip's pickup, nearest first ([] for other trips). */
-  tripNearbyDrivers: (id: string) => apiFetch<NearbyDriver[]>(`/admin/trips/${encodeURIComponent(id)}/nearby-drivers`),
+  /** Drivers near a searching or scheduled trip's pickup, nearest first ([] for other trips); with [q], those matching a name, phone or plate, however far. */
+  tripNearbyDrivers: (id: string, q?: string) => apiFetch<NearbyDriver[]>(`/admin/trips/${encodeURIComponent(id)}/nearby-drivers`, { query: { q } }),
   /** Sends a searching trip to one driver by hand; 409/400 with the reason when they can't take it. */
   offerTrip: (id: string, driverId: string) =>
     apiFetch<{ driverId: string; expiresInSeconds: number }>(`/admin/trips/${encodeURIComponent(id)}/offer`, { method: "POST", body: { driverId } }),

@@ -1,6 +1,7 @@
 import { HandIcon, MapPinnedIcon, PhoneIcon, RadarIcon, UserCheckIcon } from "lucide-react";
 import Link from "next/link";
 
+import { ListFilters } from "@/components/common/list-filters";
 import { PlateBadge } from "@/components/common/status";
 import { TonePill } from "@/components/common/tone-pill";
 import { Button } from "@/components/ui/button";
@@ -150,17 +151,19 @@ function OfferRow({ item: { offer: o, attempt, takenBy } }: { item: BatchOffer }
 /**
  * "Drivers near the pickup" on a searching (or scheduled) trip: nearest first, where each stands, a call link and, for
  * admins who may manage trips, "Offer this ride" for those who can take it now and "Assign" (agreed by phone, offline
- * drivers too). [planned]: the driver a trip booked for later is assigned to.
+ * drivers too). The search finds any other driver, however far or busy ([query]: what was searched). [planned]: the driver a trip booked for later is assigned to.
  */
 export function NearbyDriversCard({
   tripId,
   drivers,
+  query,
   isScheduled,
   planned,
   canManage,
 }: {
   tripId: string;
   drivers: NearbyDriver[] | null;
+  query: string;
   isScheduled: boolean;
   planned: PlannedDriver | null;
   canManage: boolean;
@@ -169,7 +172,7 @@ export function NearbyDriversCard({
     <Card className="gap-0 py-0 lg:col-span-3">
       <CardHeader className="border-b py-4">
         <CardTitle className="flex items-center gap-2 font-semibold">
-          <MapPinnedIcon className="size-4 text-coral-600" /> Drivers near the pickup
+          <MapPinnedIcon className="size-4 text-coral-600" /> {query ? "Drivers found" : "Drivers near the pickup"}
           {drivers && drivers.length > 0 && <span className="text-sm font-normal text-muted-foreground">({drivers.length})</span>}
         </CardTitle>
         <CardDescription>
@@ -192,10 +195,15 @@ export function NearbyDriversCard({
           {canManage && <UnassignDriverButton tripId={tripId} />}
         </div>
       )}
+      <div className="border-b px-4 pt-4">
+        <ListFilters searchPlaceholder="Any driver: name, phone or plate" />
+      </div>
       {!drivers ? (
-        <p className="px-4 py-4 text-sm text-muted-foreground">The drivers near the pickup couldn&apos;t be loaded. Refresh to try again.</p>
+        <p className="px-4 py-4 text-sm text-muted-foreground">The drivers couldn&apos;t be loaded. Refresh to try again.</p>
       ) : drivers.length === 0 ? (
-        <p className="px-4 py-4 text-sm text-muted-foreground">No driver of this trip&apos;s vehicles has been near the pickup in the last day.</p>
+        <p className="px-4 py-4 text-sm text-muted-foreground">
+          {query ? `No driver matches “${query}”.` : "No driver of this trip's vehicles has been near the pickup in the last day. Search for any other driver above."}
+        </p>
       ) : (
         <Table>
           <TableHeader>
@@ -213,7 +221,9 @@ export function NearbyDriversCard({
             {drivers.map((d) => {
               const state = NEARBY_STATE[d.state];
               const note =
-                d.state === "OFFLINE" && d.lastFixAt
+                d.assignReason && d.state !== "ON_TRIP"
+                  ? d.assignReason
+                  : d.state === "OFFLINE" && d.lastFixAt
                   ? seenAgo(d.lastFixAt)
                   : !d.canOffer && !isScheduled && (d.state === "FREE" || d.state === "DECLINED" || d.state === "EXCLUDED")
                     ? d.reason
@@ -230,7 +240,7 @@ export function NearbyDriversCard({
                     <PlateBadge plate={d.plate} />
                     <span className="mt-0.5 block text-xs text-muted-foreground">{vehicleLabel(d.vehicleKind)}</span>
                   </TableCell>
-                  <TableCell className="text-right whitespace-nowrap tabular-nums">{d.distanceKm.toFixed(1)} km</TableCell>
+                  <TableCell className="text-right whitespace-nowrap tabular-nums">{d.distanceKm === null ? "–" : `${d.distanceKm.toFixed(1)} km`}</TableCell>
                   <TableCell className="max-w-64 whitespace-normal">
                     <TonePill tone={state.tone} title={d.reason ?? undefined}>
                       {state.label}

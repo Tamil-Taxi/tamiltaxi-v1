@@ -2,32 +2,37 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { RedisService } from '../../core/redis/redis.service.js';
+import type { Trip } from '../../generated/prisma/client.js';
 import { DriverStatus, TripStatus, type VehicleKind } from '../../generated/prisma/enums.js';
 import { driverLastFixKey, type LastLocation, parseLastLocation } from '../drivers/last-location.js';
 import { TripDriversService } from '../drivers/trip-drivers.service.js';
 import { driverKindsFor } from '../drivers/vehicle-match.js';
 import { haversineMeters } from '../fares/fare-engine.js';
+import type { Settings } from '../settings/settings.defaults.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { DispatchService } from '../trips/dispatch.service.js';
 import { assignRefusal, handOfferCheck, type NearbyDriverState } from '../trips/hand-offer.js';
 import { TripsService } from '../trips/trips.service.js';
 import { dispatchLogView, type DispatchLogView } from './dispatch-log-view.js';
+import { driverSearch } from './list-filters.js';
 import { type DriverRequestsPage, REQUEST_SHOWS, type RequestPeriod, requestSelect, type RequestShow, requestsSince, requestsWhere, requestView } from './driver-requests.js';
 
 /** Most drivers the "Drivers near the pickup" list shows. */
 const NEARBY_MAX = 20;
+/** Most matches a driver search looks at, before it keeps the [NEARBY_MAX] best. */
+const SEARCH_MAX = 100;
 /** An offline driver is listed when their last fix is this recent (and inside the search radius). */
 const OFFLINE_FIX_MS = 24 * 3_600_000;
 
-/** GET /admin/trips/:id/nearby-drivers item, nearest first. */
+/** GET /admin/trips/:id/nearby-drivers item, nearest first (searched: those who can be assigned first). */
 export interface NearbyDriverView {
   readonly id: string;
   readonly name: string | null;
   readonly phone: string;
   readonly plate: string;
   readonly vehicleKind: VehicleKind;
-  /** Straight line from their last fix to the pickup, 0.1 km. */
-  readonly distanceKm: number;
+  /** Straight line from their last fix to the pickup, 0.1 km; null when they never sent one (searched drivers only). */
+  readonly distanceKm: number | null;
   /** When that fix came (ISO); null when unknown. */
   readonly lastFixAt: string | null;
   readonly state: NearbyDriverState;
@@ -36,6 +41,8 @@ export interface NearbyDriverView {
   readonly reason: string | null;
   /** Staff may give them the trip outright ("Assign"), also while they are offline. */
   readonly canAssign: boolean;
+  /** Why they can't be assigned; null when they can. */
+  readonly assignReason: string | null;
 }
 
 /**
@@ -92,12 +99,14 @@ export class AdminDispatchService {
    * nearest first: online and free ones as dispatch finds them ([TripDriversService.nearby]), plus approved ones on a
    * trip or offline whose last fix (`driver:lastfix`) is inside the radius and less than a day old. Only for a trip
    * that is searching or scheduled (others: an empty list); a scheduled trip can't be offered until its search starts.
+   * With [q], the drivers matching that name, phone or plate instead ([searchedDrivers]).
    */
-  async nearbyDrivers(tripId: string): Promise<NearbyDriverView[]> {
+  async nearbyDrivers(tripId: string, q?: string): Promise<NearbyDriverView[]> {
     const trip = await this.prisma.trip.findUnique({ where: { id: tripId } });
     if (!trip) throw new NotFoundException('Trip not found');
     if (trip.status !== TripStatus.SEARCHING && trip.status !== TripStatus.SCHEDULED) return [];
     const s = await this.settings.all();
+    if (q) return this.searchedDrivers(trip, q, s);
     const radiusKm = Math.max(s.searchRadiusKm, s.maxSearchRadiusKm);
     const pickup = { lat: trip.pickupLat, lng: trip.pickupLng };
     const kinds = [trip.vehicleKind, ...trip.alsoKinds.filter((k) => k !== trip.vehicleKind)];
@@ -131,17 +140,47 @@ export class AdminDispatchService {
     });
 
     const nearest = [...km.entries()].sort((a, b) => a[1] - b[1]).slice(0, NEARBY_MAX).map(([id]) => id);
+    return this.driverViews(trip, nearest, km, lastFix, s);
+  }
+
+  /**
+   * Drivers matching [q] by name, phone or plate, wherever they are and whatever they are doing, for staff who agreed
+   * the trip with someone not near the pickup: those who can be assigned first, then nearest. The others say why not.
+   */
+  private async searchedDrivers(trip: Trip, q: string, s: Settings): Promise<NearbyDriverView[]> {
+    // Approved ones on their own, so a common name can't push them past the limit.
+    const select = { id: true } as const;
+    const approved = await this.prisma.driver.findMany({ where: { ...driverSearch(q), status: DriverStatus.APPROVED }, orderBy: { id: 'asc' }, take: SEARCH_MAX, select });
+    const others = await this.prisma.driver.findMany({ where: { ...driverSearch(q), status: { not: DriverStatus.APPROVED } }, orderBy: { id: 'asc' }, take: NEARBY_MAX, select });
+    const ids = [...approved, ...others].map((d) => d.id);
+    if (ids.length === 0) return [];
+    const km = new Map<string, number>();
+    const lastFix = new Map<string, LastLocation>();
+    (await this.redis.mget(...ids.map(driverLastFixKey))).forEach((raw, i) => {
+      const fix = parseLastLocation(raw);
+      if (!fix) return;
+      lastFix.set(ids[i], fix);
+      km.set(ids[i], haversineMeters(fix, { lat: trip.pickupLat, lng: trip.pickupLng }) / 1000);
+    });
+    const views = await this.driverViews(trip, ids, km, lastFix, s);
+    return views.sort((a, b) => Number(b.canAssign) - Number(a.canAssign) || (a.distanceKm ?? 1e6) - (b.distanceKm ?? 1e6)).slice(0, NEARBY_MAX);
+  }
+
+  /** The list rows for [ids], in that order. */
+  private async driverViews(trip: Trip, ids: string[], km: ReadonlyMap<string, number>, lastFix: ReadonlyMap<string, LastLocation>, s: Settings): Promise<NearbyDriverView[]> {
     const [facts, drivers] = await Promise.all([
-      this.dispatch.handOfferFacts(trip, nearest, s),
-      this.prisma.driver.findMany({ where: { id: { in: nearest } }, select: { id: true, plate: true, vehicleKind: true, user: { select: { name: true, phone: true } } } }),
+      this.dispatch.handOfferFacts(trip, ids, s),
+      this.prisma.driver.findMany({ where: { id: { in: ids } }, select: { id: true, plate: true, vehicleKind: true, user: { select: { name: true, phone: true } } } }),
     ]);
     const byId = new Map(drivers.map((d) => [d.id, d]));
     const isScheduled = trip.status === TripStatus.SCHEDULED;
-    return nearest.flatMap((id) => {
+    return ids.flatMap((id) => {
       const f = facts.get(id);
       const d = byId.get(id);
       if (!f || !d) return [];
       const check = handOfferCheck(f);
+      const assignReason = assignRefusal(f, !isScheduled)?.reason ?? null;
+      const away = km.get(id);
       return [
         {
           id,
@@ -149,12 +188,13 @@ export class AdminDispatchService {
           phone: d.user.phone,
           plate: d.plate,
           vehicleKind: d.vehicleKind,
-          distanceKm: Math.round(km.get(id)! * 10) / 10,
+          distanceKm: away === undefined ? null : Math.round(away * 10) / 10,
           lastFixAt: lastFix.get(id)?.at ?? null,
           state: check.state,
           canOffer: check.canOffer && !isScheduled,
           reason: isScheduled && check.canOffer ? 'Offers start when the search starts' : check.reason,
-          canAssign: assignRefusal(f, !isScheduled) === null,
+          canAssign: assignReason === null,
+          assignReason,
         },
       ];
     });

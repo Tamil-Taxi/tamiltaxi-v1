@@ -592,7 +592,8 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 Staging runs `5c69a6b` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
 
-Nothing waiting.
+- **Search any driver to assign (API + admin):** the trip page's driver list has a search by name, phone or plate. It finds
+  drivers however far away, offline or (for a trip booked for later) on another trip now, and says why one can't be assigned.
 
 ### 1 Jan 2027 · API and admin at `5c69a6b`, assign a driver by hand
 

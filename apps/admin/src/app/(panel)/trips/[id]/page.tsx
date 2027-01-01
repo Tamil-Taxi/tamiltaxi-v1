@@ -62,8 +62,11 @@ function renderValue(value: unknown): string {
   return String(value);
 }
 
-export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
+export default async function TripPage({ params, searchParams }: PageProps<"/trips/[id]">) {
   const { id } = await params;
+  // The driver search in "Drivers near the pickup".
+  const { q } = await searchParams;
+  const driverQuery = typeof q === "string" ? q.trim().slice(0, 60) : "";
   const t = await adminApi.trip(id);
   const fare = t.fare ?? {};
   const isParcel = t.kind === "PARCEL";
@@ -81,7 +84,7 @@ export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
   const isRunning = isWithDriver(t.status);
   const [dispatchLog, nearby, live] = await Promise.all([
     adminApi.tripDispatch(t.id).catch(() => null),
-    showNearby ? adminApi.tripNearbyDrivers(t.id).catch(() => null) : null,
+    showNearby ? adminApi.tripNearbyDrivers(t.id, driverQuery || undefined).catch(() => null) : null,
     isRunning ? adminApi.live().catch(() => null) : null,
   ]);
   const driverNow = live?.drivers.find((d) => d.driverId === t.driver?.id);
@@ -125,7 +128,7 @@ export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
       {(isSearching || isRunning) && <AutoRefresh ms={SEARCHING_REFRESH_MS} />}
 
       <div className="grid gap-4 lg:grid-cols-3">
-        {showNearby && <NearbyDriversCard tripId={t.id} drivers={nearby} isScheduled={!isSearching} planned={isSearching ? null : (t.plannedDriver ?? null)} canManage={can(access, "trips.manage")} />}
+        {showNearby && <NearbyDriversCard tripId={t.id} drivers={nearby} query={driverQuery} isScheduled={!isSearching} planned={isSearching ? null : (t.plannedDriver ?? null)} canManage={can(access, "trips.manage")} />}
 
         <Card className="lg:col-span-2">
           <CardHeader>

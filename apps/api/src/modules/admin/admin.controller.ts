@@ -28,6 +28,7 @@ import { AdminDriverProfileDto } from './dto/people.dto.js';
 import { DriverRequestsQueryDto } from './dto/driver-requests-query.dto.js';
 import { DriverStatusDto } from './dto/driver-status.dto.js';
 import { ListQueryDto } from './dto/list-query.dto.js';
+import { NearbyDriversQueryDto } from './dto/nearby-drivers-query.dto.js';
 import { TicketStatusDto } from './dto/ticket-status.dto.js';
 import { TripOfferDto } from './dto/trip-offer.dto.js';
 import { TripReviewDto } from './dto/trip-review.dto.js';
@@ -180,12 +181,12 @@ export class AdminController {
 
   /**
    * Drivers near a searching or scheduled trip's pickup, nearest first, and whether it can be offered to each (other
-   * trips: []). Names, phones and where drivers were last seen: needs drivers.view (the trip page itself needs trips.view).
+   * trips: []); with ?q= the drivers matching that name, phone or plate instead, however far. Names, phones and where drivers were last seen: needs drivers.view (the trip page itself needs trips.view).
    */
   @Get('trips/:id/nearby-drivers')
   @Needs('drivers.view')
-  tripNearbyDrivers(@Param('id') id: string): Promise<NearbyDriverView[]> {
-    return this.dispatch.nearbyDrivers(id);
+  tripNearbyDrivers(@Param('id') id: string, @Query() { q }: NearbyDriversQueryDto): Promise<NearbyDriverView[]> {
+    return this.dispatch.nearbyDrivers(id, q?.trim());
   }
 
   /**

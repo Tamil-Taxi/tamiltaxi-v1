@@ -635,7 +635,8 @@ export interface NearbyDriver {
   readonly phone: string;
   readonly plate: string;
   readonly vehicleKind: VehicleKind;
-  readonly distanceKm: number;
+  /** Null when they never sent a position (searched drivers only). */
+  readonly distanceKm: number | null;
   readonly lastFixAt: string | null;
   readonly state: NearbyDriverState;
   /** Staff may send them the trip now; else [reason] says why not. */
@@ -643,6 +644,8 @@ export interface NearbyDriver {
   readonly reason: string | null;
   /** Staff may give them the trip outright, also while they are offline. */
   readonly canAssign: boolean;
+  /** Why they can't be assigned; null when they can. */
+  readonly assignReason: string | null;
 }
 
 export interface SupportTicketBase {

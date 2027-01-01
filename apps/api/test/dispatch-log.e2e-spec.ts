@@ -29,7 +29,9 @@ interface NearbyRow {
   state: string;
   canOffer: boolean;
   reason: string | null;
-  distanceKm: number;
+  distanceKm: number | null;
+  canAssign: boolean;
+  assignReason: string | null;
 }
 
 function phone(): string {
@@ -321,6 +323,36 @@ describe('Tamil Taxi dispatch log and hand offers (e2e)', () => {
     await http.post(`/v1/trips/${trip.id}/cancel`).set(pax).send({}).expect(200);
     await http.post('/v1/drivers/me/offline').set(sedan.auth).expect(200);
   });
+
+  it('staff find a driver far from the pickup, and on another trip, by name, phone or plate, and assign a trip booked for later', async () => {
+    const pickup = { lat: 11.0252, lng: 77.0091, name: 'Hope College' };
+    const far = await onlineDriver('SEDAN', { lat: 11.3, lng: 76.95 });
+    const biker = await onlineDriver('BIKE', { lat: 11.0255, lng: 77.0095 });
+    const { plate, user } = await prisma.driver.findUniqueOrThrow({ where: { id: far.id }, include: { user: true } });
+    const name = `Faraway ${Date.now()}`;
+    await prisma.user.update({ where: { id: user.id }, data: { name } });
+    await redis.set(`driver:busy:${far.id}`, 'another-trip');
+    const pax = await login();
+    const scheduledAt = new Date(Date.now() + 3 * 3_600_000).toISOString();
+    const trip = (await http.post('/v1/trips').set(pax).send({ kind: 'RIDE', vehicleKind: 'SEDAN', pickup, rideMode: 'RENTAL', rentalPackageId: '4h', scheduledAt }).expect(201)).body;
+    const admin = await adminAuth();
+    const find = async (q: string): Promise<NearbyRow[]> => (await http.get(`/v1/admin/trips/${trip.id}/nearby-drivers`).query({ q }).set(admin).expect(200)).body;
+
+    expect((await nearby(trip.id)).map((d) => d.id)).not.toContain(far.id);
+    for (const q of [name.toLowerCase(), user.phone, plate]) {
+      expect((await find(q)).find((d) => d.id === far.id)).toMatchObject({ state: 'ON_TRIP', canAssign: true, assignReason: null });
+    }
+    const bike = await prisma.driver.findUniqueOrThrow({ where: { id: biker.id }, include: { user: true } });
+    expect((await find(bike.user.phone)).find((d) => d.id === biker.id)).toMatchObject({ canAssign: false, assignReason: "This driver's vehicle can't take this trip" });
+    expect(await find('no such driver')).toEqual([]);
+    await http.get(`/v1/admin/trips/${trip.id}/nearby-drivers`).query({ q: 'x'.repeat(61) }).set(admin).expect(400);
+    const res = await http.post(`/v1/admin/trips/${trip.id}/assign`).set(admin).send({ driverId: far.id });
+    expect(res.body).toEqual({ status: 'SCHEDULED' });
+
+    await http.post(`/v1/trips/${trip.id}/cancel`).set(pax).send({}).expect(200);
+    await redis.del(`driver:busy:${far.id}`);
+    for (const d of [far, biker]) await http.post('/v1/drivers/me/offline').set(d.auth).expect(200);
+  }, 30_000);
 
   it('a ride for women drivers only is never offered by hand to a man', async () => {
     // Arrange: a man right at the pickup, a woman a little further; the rider asks for women drivers only.
