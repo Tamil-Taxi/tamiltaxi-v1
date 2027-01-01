@@ -1157,6 +1157,7 @@ const driverTamil = <String, String>{
   'Sharing your location for ride requests and live tracking': 'ரைடுக்காக உங்கள் லொகேஷன் பகிரப்படுகிறது',
   // Session notices
   'This trip was cancelled': 'இந்தப் பயணம் ரத்தானது',
+  'Support gave you a ride. Tap it to start': 'சப்போர்ட் உங்களுக்கு ஒரு ரைடு கொடுத்துள்ளது. தொடங்க அதைத் தட்டுங்கள்',
   "You're back online": 'மீண்டும் ஆன்லைன் வந்துவிட்டீர்கள்',
   "You're approved! Go online to get requests.": 'உங்களுக்கு ஒப்புதல் கிடைத்தது! ரைடு பெற ஆன்லைன் வாருங்கள்.',
   'You have been taken offline.': 'நீங்கள் ஆஃப்லைன் ஆக்கப்பட்டீர்கள்.',

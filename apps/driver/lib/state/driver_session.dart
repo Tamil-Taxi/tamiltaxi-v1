@@ -181,6 +181,9 @@ class DriverSessionController extends Notifier<DriverSessionState> {
   String? _pendingStatusRoute;
   StreamSubscription<Map<String, dynamic>>? _statusSub;
 
+  /// Rides given to the driver by support ([_pickUpAssigned]).
+  StreamSubscription<Map<String, dynamic>>? _assignedSub;
+
   /// The driver's own cancel is in flight: its SEARCHING / CANCELLED push is not "the server ended your job".
   bool _cancelling = false;
   Timer? _ticker;
@@ -243,6 +246,7 @@ class DriverSessionController extends Notifier<DriverSessionState> {
       _pendingPause = null;
       _pendingStatusRoute = null;
       _statusSub?.cancel();
+      _assignedSub?.cancel();
       _closedOffers.clear();
       _declinedFares.clear();
       _legKey = null;
@@ -254,6 +258,7 @@ class DriverSessionController extends Notifier<DriverSessionState> {
       });
       ref.onDispose(() {
         _statusSub?.cancel();
+        _assignedSub?.cancel();
         _stopTracking();
         _stopPreview();
         _unwatchJob();
@@ -975,7 +980,11 @@ class DriverSessionController extends Notifier<DriverSessionState> {
 
   /// App back in the foreground: reconnect, pick up an offer missed meanwhile and check the job.
   void onAppResumed() {
-    if (!_live || !state.online) return;
+    if (!_live) return;
+    if (!state.online) {
+      unawaited(_pickUpAssigned());
+      return;
+    }
     ref.read(realtimeProvider).connect();
     final at = _lastFixAt;
     if (at == null || DateTime.now().difference(at) >= _gpsHealAfter) {
@@ -1039,6 +1048,10 @@ class DriverSessionController extends Notifier<DriverSessionState> {
   }
 
   void _listenStatus() {
+    _assignedSub?.cancel();
+    _assignedSub = ref.read(realtimeProvider).on('trip.updated').listen((data) {
+      if (data['status'] == 'DRIVER_ASSIGNED') unawaited(_pickUpAssigned());
+    });
     _statusSub?.cancel();
     _statusSub = ref.read(realtimeProvider).on('driver.status').listen((data) {
       if (!ref.mounted) return;
@@ -1384,10 +1397,29 @@ class DriverSessionController extends Notifier<DriverSessionState> {
     }
   }
 
-  /// After a reconnect: the job may have been cancelled while the socket was down.
+  /// A ride support gave this driver (agreed by phone, no request to accept): the job opens, also while offline.
+  Future<void> _pickUpAssigned() async {
+    bool isFree() => ref.mounted && _attached && !state.onJob && _acceptingId == null && !_meterHasGps;
+    if (!isFree()) return;
+    try {
+      final active = await _jobs.active();
+      if (active == null || !isFree() || jobPhaseForStatus(active.status) == JobPhase.none) return;
+      state = state.copyWith(
+        clearIncoming: true,
+        missedRequest: false,
+        notice: const SessionNotice('Support gave you a ride. Tap it to start'),
+      );
+      await _restoreJob(active);
+    } catch (_) {
+      // Checked again when the app comes back or reconnects.
+    }
+  }
+
+  /// After a reconnect: the job may have been cancelled while the socket was down, or a ride assigned.
   Future<void> _syncJob() async {
     final job = state.job;
-    if (job == null || state.phase == JobPhase.collect) {
+    if (job == null) return _pickUpAssigned();
+    if (state.phase == JobPhase.collect) {
       return;
     }
     try {

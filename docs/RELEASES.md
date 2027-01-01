@@ -233,7 +233,8 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ### Next release: 0.1.10 (code 12)
 
-Nothing yet.
+- **Rides given by support:** a ride support assigned after a phone call opens by itself, also while the driver is offline;
+  0.1.9 shows it only after the app is closed and opened again.
 
 ### 0.1.9 (code 11) · 31 Dec 2026
 

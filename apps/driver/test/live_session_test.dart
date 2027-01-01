@@ -891,6 +891,43 @@ void main() {
     expect(fakeJobs.calls, isNot(contains('online')));
   });
 
+  group('a ride support gave the driver', () {
+    Future<(LiveRig, ProviderContainer)> offlineApp() async {
+      final rig = await LiveRig.create(
+        prefs: {'tamiltaxi.accessToken': 'token', 'tamiltaxi.driverId': 'd1'},
+        client: MockClient((req) async => http.Response(req.url.path.endsWith('/drivers/me') ? '{"id":"d1","isOnline":false}' : '{"total":0,"rides":0,"bars":[],"trips":[]}', 200)),
+      );
+      final c = ProviderContainer(overrides: rig.overrides);
+      addTearDown(c.dispose);
+      c.listen(driverSessionProvider, (_, _) {});
+      await c.read(driverSessionProvider.notifier).attach();
+      await pumpEventQueue();
+      expect(c.read(driverSessionProvider).online, isFalse);
+      rig.jobs.current = liveUpdate('t9', 'DRIVER_ASSIGNED');
+      return (rig, c);
+    }
+
+    void expectJob(ProviderContainer c) {
+      final s = c.read(driverSessionProvider);
+      expect((s.job?.id, s.phase, s.online), ('t9', JobPhase.toPickup, true));
+      expect(s.notice?.message, 'Support gave you a ride. Tap it to start');
+    }
+
+    test('opens at once while the app is open and offline', () async {
+      final (rig, c) = await offlineApp();
+      rig.realtime.tripCtl.add({'id': 't9', 'status': 'DRIVER_ASSIGNED'});
+      await pumpEventQueue();
+      expectJob(c);
+    });
+
+    test('opens when the driver comes back to the app', () async {
+      final (_, c) = await offlineApp();
+      c.read(driverSessionProvider.notifier).onAppResumed();
+      await pumpEventQueue();
+      expectJob(c);
+    });
+  });
+
   group('the app closed while online', () {
     const key = 'tamiltaxi.driver.onlineAt.d1';
 

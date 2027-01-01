@@ -48,7 +48,12 @@ class FakeRealtime extends RealtimeClient {
   final statusCtl = StreamController<Map<String, dynamic>>.broadcast();
 
   @override
-  Stream<Map<String, dynamic>> on(String name) => name == 'driver.status' ? statusCtl.stream : super.on(name);
+  Stream<Map<String, dynamic>> on(String name) => switch (name) {
+        'driver.status' => statusCtl.stream,
+        'trip.updated' => tripCtl.stream,
+        _ => super.on(name),
+      };
+  final tripCtl = StreamController<Map<String, dynamic>>.broadcast();
 
   @override
   bool get isConnected => connected;
