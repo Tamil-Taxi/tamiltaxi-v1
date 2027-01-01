@@ -125,7 +125,7 @@ export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
       {(isSearching || isRunning) && <AutoRefresh ms={SEARCHING_REFRESH_MS} />}
 
       <div className="grid gap-4 lg:grid-cols-3">
-        {showNearby && <NearbyDriversCard tripId={t.id} drivers={nearby} isScheduled={!isSearching} canManage={can(access, "trips.manage")} />}
+        {showNearby && <NearbyDriversCard tripId={t.id} drivers={nearby} isScheduled={!isSearching} planned={isSearching ? null : (t.plannedDriver ?? null)} canManage={can(access, "trips.manage")} />}
 
         <Card className="lg:col-span-2">
           <CardHeader>
@@ -231,7 +231,7 @@ export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-warning-tint px-3 py-2 text-sm text-warning-text">
                 <p>
                   Needs review: {t.reviewNote ?? "flagged by a trip timeout"}.
-                  {!t.endedAt && " The driver was asked to end the trip; it is never completed automatically."}
+                  {t.startedAt && !t.endedAt && " The driver was asked to end the trip; it is never completed automatically."}
                 </p>
                 <MarkReviewedButton tripId={t.id} />
               </div>

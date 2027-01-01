@@ -24,6 +24,6 @@ import { TripsService } from './trips.service.js';
   imports: [FaresModule, DriversModule, RealtimeModule, MapsModule, SafetyModule],
   controllers: [TripsController, DriverBlocksController, TripPhotosController],
   providers: [TripsService, DispatchService, DispatchLogService, TripChatService, TripOtpGuard, RideOtpService, TripTimeoutsService, DriverBlocksService, DriverOfferStatsService, TripPhotosService],
-  exports: [DispatchService, DriverBlocksService, DriverOfferStatsService, RideOtpService],
+  exports: [TripsService, DispatchService, DriverBlocksService, DriverOfferStatsService, RideOtpService],
 })
 export class TripsModule {}

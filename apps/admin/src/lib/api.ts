@@ -78,6 +78,7 @@ import type {
   SupportTicket,
   TicketStatus,
   TripDetail,
+  TripStatus,
   Trip,
   ReminderMessage,
   KmSlab,
@@ -327,6 +328,10 @@ export const adminApi = {
   /** Sends a searching trip to one driver by hand; 409/400 with the reason when they can't take it. */
   offerTrip: (id: string, driverId: string) =>
     apiFetch<{ driverId: string; expiresInSeconds: number }>(`/admin/trips/${encodeURIComponent(id)}/offer`, { method: "POST", body: { driverId } }),
+  /** Gives a searching (now) or scheduled (at its time) trip to a driver without a request; 409/400 with the reason. */
+  assignTrip: (id: string, driverId: string) =>
+    apiFetch<{ status: TripStatus }>(`/admin/trips/${encodeURIComponent(id)}/assign`, { method: "POST", body: { driverId } }),
+  unassignTrip: (id: string) => apiFetch<void>(`/admin/trips/${encodeURIComponent(id)}/assign`, { method: "DELETE" }),
 
   passengers: (q: ListQuery = {}) => apiFetch<Paged<Passenger>>("/admin/passengers", { query: listQuery(q) }),
 

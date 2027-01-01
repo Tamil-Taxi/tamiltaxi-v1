@@ -1,4 +1,4 @@
-import { HandIcon, MapPinnedIcon, PhoneIcon, RadarIcon } from "lucide-react";
+import { HandIcon, MapPinnedIcon, PhoneIcon, RadarIcon, UserCheckIcon } from "lucide-react";
 import Link from "next/link";
 
 import { PlateBadge } from "@/components/common/status";
@@ -24,9 +24,10 @@ import {
   type DispatchBatch,
 } from "@/lib/dispatch";
 import { formatAgo, formatPhone, vehicleLabel } from "@/lib/format";
-import type { DispatchLog, NearbyDriver, TripStatus } from "@/lib/types";
+import type { DispatchLog, NearbyDriver, PlannedDriver, TripStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+import { AssignDriverButton, UnassignDriverButton } from "./assign-driver-button";
 import { OfferRideButton } from "./offer-ride-button";
 
 /** "Who got this ride": the search batches in time order, each with what it found and how its offers ended. [log] null: it didn't load. */
@@ -120,7 +121,7 @@ function OfferRow({ item: { offer: o, attempt, takenBy } }: { item: BatchOffer }
   const hint = takenBy ? `${takenBy} took it first` : outcome.hint;
   const details = [
     pickupLine(o),
-    `${skipped ? "Skipped" : "Asked"} at ${formatClock(o.offeredAt)}`,
+    `${skipped ? "Skipped" : o.isAssigned ? "Assigned" : "Asked"} at ${formatClock(o.offeredAt)}`,
     attempt !== null && attempt > 1 && `Request ${attempt} to this driver`,
   ].filter(Boolean);
   return (
@@ -137,7 +138,7 @@ function OfferRow({ item: { offer: o, attempt, takenBy } }: { item: BatchOffer }
         {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
         {o.byAdmin && (
           <span className="inline-flex items-center gap-1 rounded-full bg-info-tint px-2 py-0.5 text-[11px] font-medium text-navy-700">
-            <HandIcon className="size-3" aria-hidden /> Offered by hand by {o.byAdmin.name ?? "an admin"}
+            <HandIcon className="size-3" aria-hidden /> {o.isAssigned ? "Assigned" : "Offered by hand"} by {o.byAdmin.name ?? "an admin"}
           </span>
         )}
       </div>
@@ -148,17 +149,20 @@ function OfferRow({ item: { offer: o, attempt, takenBy } }: { item: BatchOffer }
 
 /**
  * "Drivers near the pickup" on a searching (or scheduled) trip: nearest first, where each stands, a call link and, for
- * admins who may manage trips, "Offer this ride" for those who can take it now.
+ * admins who may manage trips, "Offer this ride" for those who can take it now and "Assign" (agreed by phone, offline
+ * drivers too). [planned]: the driver a trip booked for later is assigned to.
  */
 export function NearbyDriversCard({
   tripId,
   drivers,
   isScheduled,
+  planned,
   canManage,
 }: {
   tripId: string;
   drivers: NearbyDriver[] | null;
   isScheduled: boolean;
+  planned: PlannedDriver | null;
   canManage: boolean;
 }) {
   return (
@@ -170,10 +174,24 @@ export function NearbyDriversCard({
         </CardTitle>
         <CardDescription>
           {isScheduled
-            ? "Booked for later: offers start when the search starts. Until then you can call a driver to plan it."
-            : "This trip's vehicles within the widest search radius, nearest first. “Offer this ride” sends them the request now, like dispatch does."}
+            ? "Booked for later. Call a driver and assign them: the trip goes straight to them when it starts. With nobody assigned, it looks for a driver by itself."
+            : "This trip's vehicles within the widest search radius, nearest first. “Offer this ride” sends them the request now, like dispatch does; “Assign” gives them the trip after you agreed it by phone."}
         </CardDescription>
       </CardHeader>
+      {planned && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-success-tint/40 px-4 py-3">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+            <UserCheckIcon className="size-4 text-success" aria-hidden />
+            Assigned to
+            <Link href={`/drivers/${planned.id}`} className="font-medium text-navy-900 hover:text-coral-600 hover:underline">
+              {planned.user.name ?? "Driver"}
+            </Link>
+            <PlateBadge plate={planned.plate} />
+            <span className="text-xs text-muted-foreground">{formatPhone(planned.user.phone)}</span>
+          </p>
+          {canManage && <UnassignDriverButton tripId={tripId} />}
+        </div>
+      )}
       {!drivers ? (
         <p className="px-4 py-4 text-sm text-muted-foreground">The drivers near the pickup couldn&apos;t be loaded. Refresh to try again.</p>
       ) : drivers.length === 0 ? (
@@ -227,6 +245,15 @@ export function NearbyDriversCard({
                         </a>
                       </Button>
                       {canManage && d.canOffer && <OfferRideButton tripId={tripId} driverId={d.id} driverName={d.name ?? "Driver"} />}
+                      {canManage && d.canAssign && d.id !== planned?.id && (
+                        <AssignDriverButton
+                          tripId={tripId}
+                          driverId={d.id}
+                          driverName={d.name ?? "Driver"}
+                          isScheduled={isScheduled}
+                          replaces={planned ? (planned.user.name ?? "the driver assigned now") : null}
+                        />
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

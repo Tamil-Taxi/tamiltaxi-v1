@@ -7,6 +7,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { PrismaService } from '../src/core/prisma/prisma.service.js';
 import { RedisService } from '../src/core/redis/redis.service.js';
+import { JobsService } from '../src/core/jobs/jobs.service.js';
 import { SettingsService } from '../src/modules/settings/settings.service.js';
 import { ADMIN_PHONE, ownerLogin, panelLogin } from './admin-auth.js';
 
@@ -344,6 +345,82 @@ describe('Tamil Taxi dispatch log and hand offers (e2e)', () => {
     for (const d of [man, woman]) await http.post('/v1/drivers/me/offline').set(d.auth).expect(200);
   }, 30_000);
 
+  const assign = async (tripId: string, driverId: string) => {
+    const auth = await adminAuth();
+    return http.post(`/v1/admin/trips/${tripId}/assign`).set(auth).send({ driverId });
+  };
+
+  it('staff assign a searching trip to an offline driver they phoned: it is theirs at once, and their app puts them online', async () => {
+    const pickup = { lat: 11.0004, lng: 77.028, name: 'Singanallur' };
+    const agreed = await onlineDriver('AUTO', { lat: 11.0005, lng: 77.0281 });
+    await http.post('/v1/drivers/me/offline').set(agreed.auth).expect(200);
+    const cab = await onlineDriver('CAB', { lat: 11.0006, lng: 77.0282 });
+    const pax = await login();
+    const trip = (await http.post('/v1/trips').set(pax).send({ kind: 'RIDE', vehicleKind: 'AUTO', pickup, drop: BROOKEFIELDS }).expect(201)).body;
+    expect((await nearby(trip.id)).find((d) => d.id === agreed.id)).toMatchObject({ state: 'OFFLINE', canOffer: false, canAssign: true });
+    expect((await assign(trip.id, cab.id)).status).toBe(400);
+    expect((await assign(trip.id, 'nobody')).status).toBe(404);
+
+    expect((await assign(trip.id, agreed.id)).body).toEqual({ status: 'DRIVER_ASSIGNED' });
+
+    // Both apps see it, the log names who did it, and it is never taken off them for not moving yet.
+    expect((await http.get('/v1/trips/active').set(pax).expect(200)).body).toMatchObject({ id: trip.id, status: 'DRIVER_ASSIGNED', driverId: agreed.id });
+    expect((await http.get('/v1/trips/active').set(agreed.auth).expect(200)).body).toMatchObject({ id: trip.id, otp: '' });
+    expect((await dispatchLog(trip.id)).offers).toEqual([expect.objectContaining({ outcome: 'ACCEPTED', isAssigned: true, byAdmin: expect.objectContaining({ id: expect.any(String) }) })]);
+    expect(await app.get(JobsService).scheduledAt('trip.pickup-progress', trip.id)).toBeNull();
+    expect(await app.get(JobsService).scheduledAt('trip.pickup-cap', trip.id)).not.toBeNull();
+    // Assigned already, or on a trip: 409.
+    expect((await assign(trip.id, agreed.id)).status).toBe(409);
+    // The app opens the trip and sends its position: online again.
+    await http.post('/v1/drivers/me/location').set(agreed.auth).send({ lat: 11.0005, lng: 77.0281 });
+    expect((await prisma.driver.findUniqueOrThrow({ where: { id: agreed.id } })).isOnline).toBe(true);
+
+    await http.post(`/v1/trips/${trip.id}/cancel`).set(pax).send({}).expect(200);
+    for (const d of [agreed, cab]) await http.post('/v1/drivers/me/offline').set(d.auth).expect(200);
+  }, 30_000);
+
+  it('a trip booked for later goes straight to the assigned driver at its time; if they no longer can, others are asked', async () => {
+    const jobs = app.get(JobsService);
+    const pickup = { lat: 11.0004, lng: 77.028, name: 'Singanallur' };
+    const planned = await onlineDriver('SEDAN', { lat: 11.0005, lng: 77.0281 });
+    const other = await onlineDriver('SEDAN', { lat: 11.0004, lng: 77.028 });
+    const ooty = { lat: 11.4102, lng: 76.695, name: 'Ooty' };
+    const bookLater = async (pax: Auth) => {
+      const scheduledAt = new Date(Date.now() + 26 * 3_600_000).toISOString();
+      return (await http.post('/v1/trips').set(pax).send({ kind: 'RIDE', vehicleKind: 'SEDAN', rideMode: 'OUTSTATION', pickup, drop: ooty, scheduledAt }).expect(201)).body;
+    };
+    const start = async (id: string) => jobs.runDue((await jobs.scheduledAt('trip.scheduled-dispatch', id))!);
+    const statusOf = async (id: string) => prisma.trip.findUniqueOrThrow({ where: { id } });
+
+    const pax = await login();
+    const trip = await bookLater(pax);
+    expect((await assign(trip.id, other.id)).body).toEqual({ status: 'SCHEDULED' });
+    const admin = await adminAuth();
+    await http.delete(`/v1/admin/trips/${trip.id}/assign`).set(admin).expect(204);
+    expect((await assign(trip.id, planned.id)).body).toEqual({ status: 'SCHEDULED' });
+    expect((await http.get(`/v1/admin/trips/${trip.id}`).set(admin).expect(200)).body).toMatchObject({ status: 'SCHEDULED', driverId: null, plannedDriver: { id: planned.id } });
+    await http.post('/v1/drivers/me/offline').set(planned.auth).expect(200);
+    await start(trip.id);
+    expect(await statusOf(trip.id)).toMatchObject({ status: 'DRIVER_ASSIGNED', driverId: planned.id });
+    expect(await openFor(other.auth)).not.toContain(trip.id);
+    await http.delete(`/v1/admin/trips/${trip.id}/assign`).set(admin).expect(409);
+    await http.post(`/v1/trips/${trip.id}/cancel`).set(pax).send({}).expect(200);
+
+    // Put on hold before the day: the search starts as usual and an admin is told.
+    const pax2 = await login();
+    const second = await bookLater(pax2);
+    expect((await assign(second.id, planned.id)).status).toBe(200);
+    await prisma.driver.update({ where: { id: planned.id }, data: { status: 'ON_HOLD' } });
+    await start(second.id);
+    const row = await statusOf(second.id);
+    expect(row).toMatchObject({ status: 'SEARCHING', driverId: null, needsReview: true });
+    expect(row.reviewNote).toContain('on hold');
+    await until(async () => (await openFor(other.auth)).includes(second.id));
+
+    await http.post(`/v1/trips/${second.id}/cancel`).set(pax2).send({}).expect(200);
+    await http.post('/v1/drivers/me/offline').set(other.auth).expect(200);
+  }, 30_000);
+
   it('staff who may only view trips see the log but not the drivers near the pickup, and cannot offer a ride', async () => {
     const owner = await adminAuth();
     const tag = Date.now();
@@ -364,6 +441,8 @@ describe('Tamil Taxi dispatch log and hand offers (e2e)', () => {
     await http.get(`/v1/admin/trips/${trip.id}/nearby-drivers`).set(withDrivers).expect(200);
     await http.post(`/v1/admin/trips/${trip.id}/offer`).set(tripsOnly).send({ driverId: 'anyone' }).expect(403);
     await http.post(`/v1/admin/trips/${trip.id}/offer`).set(withDrivers).send({ driverId: 'anyone' }).expect(403);
+    await http.post(`/v1/admin/trips/${trip.id}/assign`).set(withDrivers).send({ driverId: 'anyone' }).expect(403);
+    await http.delete(`/v1/admin/trips/${trip.id}/assign`).set(withDrivers).expect(403);
     // Riders and drivers can't see any of it.
     await http.get(`/v1/admin/trips/${trip.id}/dispatch`).set(pax).expect(403);
 

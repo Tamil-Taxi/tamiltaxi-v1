@@ -145,6 +145,26 @@ export async function offerRide(tripId: string, driverId: string): Promise<Actio
   );
 }
 
+/**
+ * Gives a trip to a driver staff agreed it with by phone (POST /admin/trips/:id/assign, audit logged): at once while it
+ * searches, at its time when booked for later. The API says why not.
+ */
+export async function assignDriver(tripId: string, driverId: string): Promise<ActionResult> {
+  if (!tripId || !driverId) return { ok: false, error: "Pick a driver" };
+  return plain(
+    await run(
+      () => adminApi.assignTrip(tripId, driverId),
+      (r) => (r.status === "SCHEDULED" ? "Assigned: the trip goes to them when it starts" : "Assigned: the trip is theirs now"),
+      [`/trips/${tripId}`, "/trips"],
+    ),
+  );
+}
+
+/** Takes the assigned driver off a trip booked for later. */
+export async function unassignDriver(tripId: string): Promise<ActionResult> {
+  return plain(await run(() => adminApi.unassignTrip(tripId), "Driver removed: the trip will look for a driver at its time", [`/trips/${tripId}`]));
+}
+
 /** [message]: sent to the user with the change and kept on the ticket as its reply. */
 export async function setTicketStatus(ticketId: string, status: TicketStatus, message?: string): Promise<ActionResult> {
   if (!TICKET_STATUSES.includes(status)) return { ok: false, error: "Unknown status" };

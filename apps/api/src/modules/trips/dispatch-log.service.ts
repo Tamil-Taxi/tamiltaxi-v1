@@ -97,6 +97,14 @@ export class DispatchLogService {
     });
   }
 
+  /** Staff ([byId]) gave the trip to [driverId] without a request. */
+  async assigned(tripId: string, driverId: string, byId: string | null): Promise<void> {
+    const now = new Date();
+    await this.safely(`assign of ${tripId} to ${driverId}`, () =>
+      this.prisma.tripOffer.create({ data: { tripId, driverId, byId, isAssigned: true, offeredAt: now, outcome: TripOfferOutcome.ACCEPTED, answeredAt: now } }),
+    );
+  }
+
   /** The search ended: every offer of the trip still open closes. */
   async closed(tripId: string): Promise<void> {
     await this.safely(`close of ${tripId}`, () =>

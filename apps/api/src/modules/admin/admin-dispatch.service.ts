@@ -9,7 +9,8 @@ import { driverKindsFor } from '../drivers/vehicle-match.js';
 import { haversineMeters } from '../fares/fare-engine.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { DispatchService } from '../trips/dispatch.service.js';
-import { handOfferCheck, type NearbyDriverState } from '../trips/hand-offer.js';
+import { assignRefusal, handOfferCheck, type NearbyDriverState } from '../trips/hand-offer.js';
+import { TripsService } from '../trips/trips.service.js';
 import { dispatchLogView, type DispatchLogView } from './dispatch-log-view.js';
 import { type DriverRequestsPage, REQUEST_SHOWS, type RequestPeriod, requestSelect, type RequestShow, requestsSince, requestsWhere, requestView } from './driver-requests.js';
 
@@ -33,6 +34,8 @@ export interface NearbyDriverView {
   /** Staff may send them the trip now ("Offer this ride"); else [reason] says why not. */
   readonly canOffer: boolean;
   readonly reason: string | null;
+  /** Staff may give them the trip outright ("Assign"), also while they are offline. */
+  readonly canAssign: boolean;
 }
 
 /**
@@ -46,6 +49,7 @@ export class AdminDispatchService {
     private readonly redis: RedisService,
     private readonly settings: SettingsService,
     private readonly dispatch: DispatchService,
+    private readonly trips: TripsService,
     private readonly tripDrivers: TripDriversService,
   ) {}
 
@@ -150,6 +154,7 @@ export class AdminDispatchService {
           state: check.state,
           canOffer: check.canOffer && !isScheduled,
           reason: isScheduled && check.canOffer ? 'Offers start when the search starts' : check.reason,
+          canAssign: assignRefusal(f, !isScheduled) === null,
         },
       ];
     });
@@ -159,5 +164,14 @@ export class AdminDispatchService {
   async offer(tripId: string, driverId: string, adminId: string): Promise<{ driverId: string; expiresInSeconds: number }> {
     const { expiresInSeconds } = await this.dispatch.offerByHand(tripId, driverId, adminId);
     return { driverId, expiresInSeconds };
+  }
+
+  /** Gives the trip to [driverId], agreed by phone: now when it is searching, at its time when booked for later. */
+  assign(tripId: string, driverId: string, adminId: string): Promise<{ status: TripStatus }> {
+    return this.trips.assignByHand(tripId, driverId, adminId);
+  }
+
+  unassign(tripId: string): Promise<void> {
+    return this.trips.unassign(tripId);
   }
 }

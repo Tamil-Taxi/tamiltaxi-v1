@@ -552,8 +552,16 @@ export interface TripCancellation {
   readonly driver: { readonly id: string; readonly plate: string; readonly user: { readonly name: string | null } } | null;
 }
 
+export interface PlannedDriver {
+  readonly id: string;
+  readonly plate: string;
+  readonly user: { readonly name: string | null; readonly phone: string };
+}
+
 /** GET /admin/trips/:id. */
 export interface TripDetail extends Trip {
+  /** Staff agreed a trip booked for later with this driver: it goes to them when its search would start. */
+  readonly plannedDriver?: PlannedDriver | null;
   readonly tickets: SupportTicketBase[];
   readonly cancellations?: TripCancellation[];
   /** Safety: SOS alerts and events (long stops, deviations, check-ins), newest first. */
@@ -588,6 +596,8 @@ export interface DispatchOffer {
   readonly driver: { readonly id: string; readonly name: string | null; readonly phone: string; readonly plate: string; readonly vehicleKind: VehicleKind };
   /** The admin who offered it by hand; null when dispatch did. */
   readonly byAdmin: { readonly id: string; readonly name: string | null } | null;
+  /** That admin gave them the trip outright, without a request. */
+  readonly isAssigned?: boolean;
   readonly pickupKm: number | null;
   readonly pickupEtaMin: number | null;
   readonly offeredAt: string;
@@ -631,6 +641,8 @@ export interface NearbyDriver {
   /** Staff may send them the trip now; else [reason] says why not. */
   readonly canOffer: boolean;
   readonly reason: string | null;
+  /** Staff may give them the trip outright, also while they are offline. */
+  readonly canAssign: boolean;
 }
 
 export interface SupportTicketBase {

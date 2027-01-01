@@ -60,9 +60,15 @@ function stateOf(f: HandOfferFacts): NearbyDriverState {
   return 'FREE';
 }
 
-/** The first rule [f] breaks: who the driver is (400) before what they are doing now (409). */
-function refusalOf(f: HandOfferFacts): { reason: string; isConflict: boolean } | null {
-  const no = (reason: string, isConflict = false) => ({ reason, isConflict });
+interface Refusal {
+  readonly reason: string;
+  readonly isConflict: boolean;
+}
+
+const no = (reason: string, isConflict = false): Refusal => ({ reason, isConflict });
+
+/** Who the driver is rules the trip out, whatever they are doing now. */
+function cannotTake(f: HandOfferFacts): Refusal | null {
   if (f.status !== DriverStatus.APPROVED) return no(`This driver is ${f.status.toLowerCase().replace('_', ' ')}, not approved`);
   if (f.isBlocked) return no("This driver's account is blocked");
   if (f.isPaused) return no('This driver is paused for too many cancellations');
@@ -70,6 +76,13 @@ function refusalOf(f: HandOfferFacts): { reason: string; isConflict: boolean } |
   if (f.notWomanForWomenOnly) return no('This ride is for women drivers only');
   if (!f.servesTrip) return no("This driver's vehicle can't take this trip");
   if (f.excluded) return no('This driver dropped this trip earlier: it never goes back to them', true);
+  return null;
+}
+
+/** The first rule [f] breaks: who the driver is (400) before what they are doing now (409). */
+function refusalOf(f: HandOfferFacts): Refusal | null {
+  const never = cannotTake(f);
+  if (never) return never;
   if (f.hasOffer) return no('This driver already has this request', true);
   if (f.isBusy) return no('This driver is on another trip', true);
   if (!f.isOnline) return no('This driver is offline: ask them to go online first', true);
@@ -82,4 +95,12 @@ function refusalOf(f: HandOfferFacts): { reason: string; isConflict: boolean } |
 export function handOfferCheck(f: HandOfferFacts): HandOfferCheck {
   const refusal = refusalOf(f);
   return { state: stateOf(f), canOffer: refusal === null, reason: refusal?.reason ?? null, isConflict: refusal?.isConflict ?? false };
+}
+
+/**
+ * Why staff can't give the driver the trip outright ("Assign", agreed by phone); null when they can. Offline is fine:
+ * the trip is theirs and shows once they open the app. Being on another trip only matters when it starts [now].
+ */
+export function assignRefusal(f: HandOfferFacts, now: boolean): Refusal | null {
+  return cannotTake(f) ?? (now && f.isBusy ? no('This driver is on another trip', true) : null);
 }

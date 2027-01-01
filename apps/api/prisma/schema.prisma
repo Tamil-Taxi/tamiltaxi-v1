@@ -419,6 +419,7 @@ model Driver {
   user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   documents         KycDocument[]
   trips             Trip[]
+  plannedTrips      Trip[]             @relation("PlannedDriver")
   cancellations     TripCancellation[]
   /// Cancellation fees passengers owe this driver (they waited, the passenger cancelled).
   duesOwed          CancellationDue[]
@@ -612,6 +613,10 @@ model Trip {
   scheduledAt        DateTime?
   /// When the search for a driver started (booking, or the scheduled start): dispatch widens its radius from here.
   searchFrom         DateTime           @default(now())
+  /// Staff agreed this SCHEDULED trip with a driver by phone ("Assign", by the admin [plannedById]): when its search
+  /// would start it goes straight to them, without a request (TripsService.startScheduled).
+  plannedDriverId    String?
+  plannedById        String?
   /// "Who's riding?": booked for someone else (e.g. a father for his daughter). The driver sees and calls the rider.
   riderName          String?
   riderPhone         String?
@@ -665,6 +670,7 @@ model Trip {
   endedAt            DateTime?
   passenger          User               @relation("PassengerTrips", fields: [passengerId], references: [id])
   driver             Driver?            @relation(fields: [driverId], references: [id])
+  plannedDriver      Driver?            @relation("PlannedDriver", fields: [plannedDriverId], references: [id])
   tickets            SupportTicket[]
   cancellations      TripCancellation[]
   /// Cancellation fees from this (cancelled) trip, and the fees this (completed) ride's fare collected.
@@ -678,6 +684,7 @@ model Trip {
 
   @@index([passengerId, createdAt])
   @@index([driverId, createdAt])
+  @@index([plannedDriverId])
   @@index([status, scheduledAt])
   @@index([status, createdAt])
   /// Admin trips list (newest first) and the dashboard's "today" counts.
@@ -843,6 +850,8 @@ model TripOffer {
   outcome      TripOfferOutcome?
   answeredAt   DateTime?
   byId         String?
+  /// Staff gave them the trip ("Assign"): no request was sent, [byId] is who did it.
+  isAssigned   Boolean           @default(false)
   trip         Trip              @relation(fields: [tripId], references: [id], onDelete: Cascade)
   driver       Driver            @relation(fields: [driverId], references: [id], onDelete: Cascade)
 

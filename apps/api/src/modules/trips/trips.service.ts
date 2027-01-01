@@ -8,6 +8,7 @@ import type { Prisma, Trip } from '../../generated/prisma/client.js';
 import { CancelCode, CancelFault, CancelledBy, DriverStatus, DueStatus, Gender, type PaymentMode, RideMode, TripKind, TripStatus, type VehicleKind, WomenDriverPref } from '../../generated/prisma/enums.js';
 import { DriverLocationService } from '../drivers/driver-location.service.js';
 import { TripDriversService } from '../drivers/trip-drivers.service.js';
+import { QUIET_MARK_TTL_S, quietMarkKey } from '../drivers/quiet-drivers.js';
 import { MAX_RIDER_NOT_WOMAN } from '../drivers/women-drivers.js';
 import { type FareQuote, haversineMeters, waitingCharge, waitingTerms, withWaitingCharge } from '../fares/fare-engine.js';
 import { FARE_RULES, inTownKinds } from '../fares/fare-rules.js';
@@ -36,6 +37,7 @@ import type { PositionCheckDto } from './dto/position-check.dto.js';
 import { checkNearStop, positionForCheck } from './trip-position.js';
 import { averageRating } from './driver-rating.js';
 import { fareReviewNotes, mergeReviewNote } from './fare-review.js';
+import { assignRefusal } from './hand-offer.js';
 import { TripOtpGuard } from './trip-otp-guard.js';
 import { newTripOtp, RideOtpService } from './ride-otp.service.js';
 import { TRIP_INCLUDE } from './trip-include.js';
@@ -55,6 +57,8 @@ const IN_PROGRESS = [TripStatus.SEARCHING, TripStatus.DRIVER_ASSIGNED, TripStatu
 const BOOKING_LOCK_S = 15;
 /** Keep an overlapping scheduled booking pending, checking again once a minute. */
 const SCHEDULED_RECHECK_MS = 60_000;
+/** A planned driver still on another trip is waited for until this long before the pickup; then others are asked. */
+const PLANNED_WAIT_UNTIL_MS = 15 * 60_000;
 
 /** Another vehicle a searching passenger could add: free drivers of it are within the maximum search radius. */
 export interface VehicleAlternative {
@@ -283,7 +287,8 @@ export class TripsService {
   /**
    * A SCHEDULED trip's time has come (job `trip.scheduled-dispatch`): it starts looking for a driver now (the search
    * radius widens from here), and the passenger sees "Finding your driver". A cancelled or already started trip is
-   * left alone. When the passenger is already on a trip or making a booking, dispatch waits and checks again.
+   * left alone. When the passenger is already on a trip or making a booking, dispatch waits and checks again. A trip
+   * staff planned with a driver ([assignByHand]) goes straight to them; only if they can't take it are others asked.
    */
   async startScheduled(tripId: string): Promise<void> {
     const scheduled = await this.prisma.trip.findUnique({ where: { id: tripId } });
@@ -293,6 +298,7 @@ export class TripsService {
     try {
       const open = await this.prisma.trip.findFirst({ where: { passengerId: scheduled.passengerId, status: { in: [...IN_PROGRESS] } }, select: { id: true } });
       if (open) return await this.deferScheduled(tripId);
+      if (await this.waitsForPlanned(scheduled)) return await this.deferScheduled(tripId);
       const { count } = await this.prisma.trip.updateMany({
         where: { id: tripId, status: TripStatus.SCHEDULED },
         data: { status: TripStatus.SEARCHING, searchFrom: new Date() },
@@ -300,11 +306,90 @@ export class TripsService {
       if (count === 0) return;
       const trip = await this.prisma.trip.findUniqueOrThrow({ where: { id: tripId } });
       await this.demand.recordRequest({ lat: trip.pickupLat, lng: trip.pickupLng }, trip.passengerId);
+      if (trip.plannedDriverId && (await this.givePlanned(trip, trip.plannedDriverId))) return;
       await this.dispatch.start(trip);
       await this.publish(tripId, 'SYSTEM');
     } finally {
       await this.redis.del(lock);
     }
+  }
+
+  /** The planned driver is still on another trip and the pickup is far enough away to wait for them. */
+  private async waitsForPlanned(trip: Trip): Promise<boolean> {
+    if (!trip.plannedDriverId || !trip.scheduledAt || trip.scheduledAt.getTime() - Date.now() <= PLANNED_WAIT_UNTIL_MS) return false;
+    return (await this.location.activeTrip(trip.plannedDriverId)) !== null;
+  }
+
+  /** Gives the trip to the driver staff planned it with; false (flagged for an admin) when they can't take it any more. */
+  private async givePlanned(trip: Trip, driverId: string): Promise<boolean> {
+    try {
+      await this.assignNow(trip, driverId, trip.plannedById);
+      return true;
+    } catch (e) {
+      const why = (e as Error).message;
+      this.logger.warn(`Planned driver ${driverId} not assigned to ${trip.id}: ${why}`);
+      // Won, but a later step failed: the trip is theirs, don't ask others.
+      const now = await this.prisma.trip.findUniqueOrThrow({ where: { id: trip.id }, select: { status: true } });
+      if (now.status !== TripStatus.SEARCHING) return true;
+      await this.prisma.trip.update({
+        where: { id: trip.id },
+        data: { needsReview: true, reviewNote: mergeReviewNote(trip.reviewNote, [`The assigned driver didn't get it (${why}), so other drivers were asked`]) },
+      });
+      return false;
+    }
+  }
+
+  /**
+   * Staff give the trip to [driverId], agreed by phone (admin trip page, "Assign"): no request, no accept. A searching
+   * trip is theirs at once; one booked for later is planned with them and becomes theirs when its search would start
+   * ([startScheduled]). Offline drivers too. 400 for who the driver is, 409 for what they or the trip are doing now.
+   */
+  async assignByHand(tripId: string, driverId: string, adminId: string): Promise<{ status: TripStatus }> {
+    const trip = await this.prisma.trip.findUnique({ where: { id: tripId } });
+    if (!trip) throw new NotFoundException('Trip not found');
+    if (trip.status === TripStatus.SEARCHING) {
+      await this.assignNow(trip, driverId, adminId);
+      return { status: TripStatus.DRIVER_ASSIGNED };
+    }
+    if (trip.status !== TripStatus.SCHEDULED) throw new ConflictException('Only a trip that is searching or booked for later can be assigned');
+    await this.checkAssignable(trip, driverId, false);
+    await this.plan(tripId, { plannedDriverId: driverId, plannedById: adminId });
+    return { status: TripStatus.SCHEDULED };
+  }
+
+  /** Takes the planned driver off a trip booked for later: it looks for a driver the normal way again. */
+  async unassign(tripId: string): Promise<void> {
+    await this.plan(tripId, { plannedDriverId: null, plannedById: null });
+  }
+
+  private async plan(tripId: string, data: { plannedDriverId: string | null; plannedById: string | null }): Promise<void> {
+    const { count } = await this.prisma.trip.updateMany({ where: { id: tripId, status: TripStatus.SCHEDULED }, data });
+    if (count === 0) throw new ConflictException('This trip is no longer waiting for its time');
+  }
+
+  private async checkAssignable(trip: Trip, driverId: string, now: boolean): Promise<void> {
+    const facts = (await this.dispatch.handOfferFacts(trip, [driverId], await this.settings.all())).get(driverId);
+    if (!facts) throw new NotFoundException('Driver not found');
+    const refusal = assignRefusal(facts, now);
+    if (refusal) throw refusal.isConflict ? new ConflictException(refusal.reason) : new BadRequestException(refusal.reason);
+  }
+
+  /** The SEARCHING [trip] becomes [driverId]'s without a request, by the admin [byId]. */
+  private async assignNow(trip: Trip, driverId: string, byId: string | null): Promise<void> {
+    await this.checkAssignable(trip, driverId, true);
+    const won = await this.claimFor(driverId, trip.id, 'This driver is on another trip');
+    // Offline drivers: their app's first GPS fix puts them online (location-ingest.service.ts), so the rider sees them.
+    await this.redis.set(quietMarkKey(driverId), '1', 'EX', QUIET_MARK_TTL_S);
+    await this.assigned(driverId, trip.id, won, { byId });
+    void this.notifier.tripNudge({
+      to: 'DRIVER',
+      tripId: trip.id,
+      driverId,
+      kind: 'ASSIGNED',
+      title: 'You have a ride',
+      // Driver apps up to 0.1.9 only find a ride they didn't accept when they start.
+      body: `${trip.pickupName} → ${trip.dropName}. Open the app to see it. If it isn't there, close the app and open it again`,
+    });
   }
 
   private deferScheduled(tripId: string): Promise<void> {
@@ -370,9 +455,16 @@ export class TripsService {
   async accept(driverId: string, tripId: string): Promise<Trip> {
     await this.checkCanTakeTrips(driverId);
     if (!(await this.dispatch.isOfferedTo(tripId, driverId))) throw new ConflictException('This request is no longer available');
-    // One active trip per driver: claimed before the database write, released again only if the write lost (or never
-    // ran). Once the trip is theirs, a later step failing must not free them while they hold it.
-    if (!(await this.location.claimBusy(driverId, tripId))) throw new ConflictException('Finish your current trip first');
+    return this.assigned(driverId, tripId, await this.claimFor(driverId, tripId, 'Finish your current trip first'));
+  }
+
+  /**
+   * Marks [driverId] busy and gives them the SEARCHING trip; 409 when they are on another one ([busyMessage]) or it is
+   * gone. One active trip per driver: claimed before the database write, released again only if the write lost (or
+   * never ran). Once the trip is theirs, a later step failing must not free them while they hold it.
+   */
+  private async claimFor(driverId: string, tripId: string, busyMessage: string): Promise<ClaimedTrip> {
+    if (!(await this.location.claimBusy(driverId, tripId))) throw new ConflictException(busyMessage);
     let won: ClaimedTrip | null;
     try {
       won = await this.claimTrip(driverId, tripId);
@@ -384,7 +476,7 @@ export class TripsService {
       await this.location.releaseBusy(driverId, tripId, false);
       throw new ConflictException('Trip already taken or cancelled');
     }
-    return this.assigned(driverId, tripId, won);
+    return won;
   }
 
   /**
@@ -435,18 +527,22 @@ export class TripsService {
     return count === 0 ? null : { booked, matched, at, acceptedAt };
   }
 
-  /** After [claimTrip] won: stop dispatching, start the pickup timers, tell both sides. */
-  private async assigned(driverId: string, tripId: string, won: ClaimedTrip): Promise<Trip> {
+  /**
+   * After [claimTrip] won: stop dispatching, start the pickup timers, tell both sides. [hand]: staff gave it to them
+   * (agreed by phone), so it is never taken off them for not moving yet; the not-started cap still applies.
+   */
+  private async assigned(driverId: string, tripId: string, won: ClaimedTrip, hand?: { byId: string | null }): Promise<Trip> {
     const { booked, matched, at, acceptedAt } = won;
     const pickup = { lat: booked.pickupLat, lng: booked.pickupLng };
-    await this.dispatch.accepted(tripId, driverId);
+    if (hand) await this.dispatch.assignedByHand(tripId, driverId, hand.byId);
+    else await this.dispatch.accepted(tripId, driverId);
     // Breadcrumbs from here: the drive to the pickup, then the ride from start.
     await this.track.setPhase(tripId, 'p');
     const s = await this.settings.all();
     const etaMin = at ? await this.eta.minutes({ from: at, to: pickup, vehicleKind: matched.vehicleKind, useRoad: s.useRoadEta }).catch(() => null) : null;
     // A trip booked for later, accepted early: the driver only has to set off in time for the pickup.
     const setOff = setOffAt(acceptedAt.getTime(), booked.scheduledAt, etaMin);
-    await this.jobs.schedule(TRIP_JOBS.pickupProgress, tripId, pickupCheckAt(setOff, etaMin, s), { driverId, strikes: 0 });
+    if (!hand) await this.jobs.schedule(TRIP_JOBS.pickupProgress, tripId, pickupCheckAt(setOff, etaMin, s), { driverId, strikes: 0 });
     await this.jobs.schedule(TRIP_JOBS.pickupCap, tripId, pickupCapAt(setOff, s), { driverId });
     return hideOtp(await this.publish(tripId, 'DRIVER'));
   }

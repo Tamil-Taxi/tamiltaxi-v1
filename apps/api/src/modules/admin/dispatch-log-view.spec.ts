@@ -20,6 +20,7 @@ function offer(id: string, driverId: string, from: number, outcome: TripOfferOut
     outcome,
     answeredAt: to === null ? null : at(to),
     byId,
+    isAssigned: false,
     driver: { id: driverId, plate: 'TN 37 AB 1234', vehicleKind: 'AUTO', user: { name: `Driver ${driverId}`, phone: '+919000000002' } },
   };
 }

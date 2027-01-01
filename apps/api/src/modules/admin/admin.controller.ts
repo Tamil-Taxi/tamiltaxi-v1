@@ -1,11 +1,11 @@
-import { Body, Controller, Get, HttpCode, Param, ParseEnumPipe, Patch, Post, Query, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseEnumPipe, Patch, Post, Query, UseInterceptors } from '@nestjs/common';
 
 import type { AuthUser } from '../../core/auth/auth-user.js';
 import { CurrentUser } from '../../core/auth/current-user.decorator.js';
 import { Roles } from '../../core/auth/roles.decorator.js';
 import { Needs } from '../../core/auth/permissions.js';
 import type { Driver, DriverBlock, KycDocument, SupportTicket, Trip, User } from '../../generated/prisma/client.js';
-import { KycDocType, Role } from '../../generated/prisma/enums.js';
+import { KycDocType, Role, type TripStatus } from '../../generated/prisma/enums.js';
 import { DriverEarningsService, type Earnings } from '../drivers/driver-earnings.service.js';
 import { EarningsQueryDto } from '../drivers/dto/earnings-query.dto.js';
 import { SettingsService } from '../settings/settings.service.js';
@@ -197,6 +197,25 @@ export class AdminController {
   @HttpCode(200)
   offerTrip(@Param('id') id: string, @Body() body: TripOfferDto, @CurrentUser() user: AuthUser): Promise<{ driverId: string; expiresInSeconds: number }> {
     return this.dispatch.offer(id, body.driverId, user.userId);
+  }
+
+  /**
+   * Gives the trip to a driver without a request, agreed by phone (audit logged): at once when it is searching, at its
+   * time when booked for later. 409 / 400 with the reason when the trip or the driver can't.
+   */
+  @Post('trips/:id/assign')
+  @Needs('trips.manage')
+  @HttpCode(200)
+  assignTrip(@Param('id') id: string, @Body() body: TripOfferDto, @CurrentUser() user: AuthUser): Promise<{ status: TripStatus }> {
+    return this.dispatch.assign(id, body.driverId, user.userId);
+  }
+
+  /** Takes the assigned driver off a trip booked for later (409 once it has started). */
+  @Delete('trips/:id/assign')
+  @Needs('trips.manage')
+  @HttpCode(204)
+  unassignTrip(@Param('id') id: string): Promise<void> {
+    return this.dispatch.unassign(id);
   }
 
   /** Clears (or sets) the needs-review flag; a note is added to the review note. */

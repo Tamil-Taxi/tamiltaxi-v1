@@ -228,6 +228,13 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
     await this.releaseOffers(driverId, tripId);
   }
 
+  /** Staff ([byId]) gave [driverId] the trip (the guarded write won): like [accepted], but not counted in their ranking. */
+  async assignedByHand(tripId: string, driverId: string, byId: string | null): Promise<void> {
+    await this.stop(tripId);
+    await this.log.assigned(tripId, driverId, byId);
+    await this.releaseOffers(driverId, tripId);
+  }
+
   /** A cancellation after accepting was judged [driverId]'s fault: counts against them in ranking. */
   driverCancelled(driverId: string): Promise<void> {
     return this.offerStats.record(driverId, 'cancelled');

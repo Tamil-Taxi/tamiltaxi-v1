@@ -3,9 +3,9 @@ import { TripStatus } from '../../generated/prisma/enums.js';
 import { TRIP_JOBS } from './trip-timeouts.js';
 import { TripsService } from './trips.service.js';
 
-type ScheduledTrip = Pick<Trip, 'id' | 'passengerId' | 'status' | 'pickupLat' | 'pickupLng'>;
+type ScheduledTrip = Pick<Trip, 'id' | 'passengerId' | 'status' | 'pickupLat' | 'pickupLng'> & Partial<Pick<Trip, 'plannedDriverId' | 'scheduledAt'>>;
 
-function setup(statuses: TripStatus[] = [TripStatus.SCHEDULED]) {
+function setup(statuses: TripStatus[] = [TripStatus.SCHEDULED], busyWith: string | null = null) {
   const rows: ScheduledTrip[] = statuses.map((status, i) => ({ id: `t${i}`, passengerId: 'p1', status, pickupLat: 11, pickupLng: 77 }));
   const locks = new Map<string, string>();
   const redis = {
@@ -30,7 +30,7 @@ function setup(statuses: TripStatus[] = [TripStatus.SCHEDULED]) {
   const notifier = { tripChanged: vi.fn() };
   const jobs = { schedule: vi.fn(async (_kind: string, _id: string, _runAt: number) => {}) };
   const none = {} as never;
-  const trips = new TripsService(prisma as never, none, dispatch as never, none, events as never, none, demand as never,
+  const trips = new TripsService(prisma as never, none, dispatch as never, { activeTrip: async () => busyWith } as never, events as never, none, demand as never,
     notifier as never, none, none, jobs as never, none, none, none, none, none, none, redis as never, none);
   return { trips, rows, locks, jobs, dispatch, demand, updateMany, findFirst, redis };
 }
@@ -49,6 +49,15 @@ describe('scheduled dispatch shares the passenger booking constraint', () => {
     await rig.trips.startScheduled('t0');
     expect(rig.rows[0].status).toBe(TripStatus.SEARCHING);
     expect(rig.dispatch.start).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for a planned driver on another trip until 15 minutes before the pickup', async () => {
+    const rig = setup([TripStatus.SCHEDULED], 'another-trip');
+    Object.assign(rig.rows[0], { plannedDriverId: 'd1', scheduledAt: new Date(Date.now() + 20 * 60_000) });
+    await rig.trips.startScheduled('t0');
+    expect(rig.rows[0].status).toBe(TripStatus.SCHEDULED);
+    expect(rig.jobs.schedule).toHaveBeenCalledWith(TRIP_JOBS.scheduledDispatch, 't0', expect.any(Number));
+    expect(rig.dispatch.start).not.toHaveBeenCalled();
   });
 
   it('defers when an immediate booking already owns the passenger lock', async () => {

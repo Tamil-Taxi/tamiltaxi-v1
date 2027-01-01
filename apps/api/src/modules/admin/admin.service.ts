@@ -250,6 +250,7 @@ export class AdminService {
       include: {
         passenger: true,
         driver: { include: { user: true } },
+        plannedDriver: { select: { id: true, plate: true, user: { select: { name: true, phone: true } } } },
         tickets: true,
         // Every cancel, including drivers who dropped the trip before another took it.
         cancellations: { orderBy: { createdAt: 'asc' }, include: { driver: { select: { id: true, plate: true, user: { select: { name: true } } } } } },

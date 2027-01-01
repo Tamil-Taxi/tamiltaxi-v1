@@ -11,6 +11,8 @@ export interface DispatchOfferView {
   readonly driver: { readonly id: string; readonly name: string | null; readonly phone: string; readonly plate: string; readonly vehicleKind: VehicleKind };
   /** The admin who offered it by hand; null when dispatch did. */
   readonly byAdmin: { readonly id: string; readonly name: string | null } | null;
+  /** That admin gave them the trip outright: no request was sent. */
+  readonly isAssigned: boolean;
   readonly pickupKm: number | null;
   readonly pickupEtaMin: number | null;
   readonly offeredAt: Date;
@@ -84,6 +86,7 @@ export function dispatchLogView(input: {
         id: o.id,
         driver: { id: o.driver.id, name: o.driver.user.name, phone: o.driver.user.phone, plate: o.driver.plate, vehicleKind: o.driver.vehicleKind },
         byAdmin: o.byId ? (admins.get(o.byId) ?? { id: o.byId, name: null }) : null,
+        isAssigned: o.isAssigned,
         pickupKm: o.pickupKm,
         pickupEtaMin: o.pickupEtaMin,
         offeredAt: o.offeredAt,

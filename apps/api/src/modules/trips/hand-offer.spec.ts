@@ -1,4 +1,4 @@
-import { handOfferCheck, type HandOfferFacts, servesTrip } from './hand-offer.js';
+import { assignRefusal, handOfferCheck, type HandOfferFacts, servesTrip } from './hand-offer.js';
 
 const FREE: HandOfferFacts = {
   status: 'APPROVED',
@@ -66,5 +66,24 @@ describe('servesTrip', () => {
   it('takes the vehicles the rider added ("Book any")', () => {
     expect(servesTrip('AUTO', 'CAB', ['AUTO'])).toBe(true);
     expect(servesTrip('AUTO', 'CAB', ['SEDAN'])).toBe(false);
+  });
+});
+
+describe('assignRefusal', () => {
+  const refusal = (f: Partial<HandOfferFacts>, now = true) => assignRefusal({ ...FREE, ...f }, now);
+
+  it('takes a driver who is offline, has the request or has others open (they agreed by phone)', () => {
+    for (const f of [{}, { isOnline: false }, { hasOffer: true }, { declined: true }, { openOffers: 3 }]) expect(refusal(f)).toBeNull();
+  });
+
+  it('refuses a driver on another trip only when the trip starts now', () => {
+    expect(refusal({ isBusy: true })).toMatchObject({ reason: 'This driver is on another trip', isConflict: true });
+    expect(refusal({ isBusy: true }, false)).toBeNull();
+  });
+
+  it('refuses who can never take the trip, also for later', () => {
+    for (const f of [{ status: 'ON_HOLD' as const }, { isBlocked: true }, { isPaused: true }, { isOwnAccount: true }, { notWomanForWomenOnly: true }, { servesTrip: false }, { excluded: true }]) {
+      expect(refusal(f, false)).not.toBeNull();
+    }
   });
 });

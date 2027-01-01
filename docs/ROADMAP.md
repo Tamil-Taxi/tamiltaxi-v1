@@ -710,6 +710,10 @@ comparison is in [system-design-notes.md](tech-docs/system-design-notes.md) (11 
 - [x] Offer a ride by hand: drivers near a searching or scheduled trip's pickup (distance, free / on a trip /
   offline, last fix) with "Offer this ride", which puts that driver first in line; an ops note on the trip.
   **Done (11 Dec 2026):** the driver gets the request at once (not first in line) and the log names who sent it
+- [x] Assign a driver by hand: after a phone call, staff give a searching or scheduled trip to a driver without a request.
+  **Done (1 Jan 2027)**
+- [ ] Assign a driver by hand, next: pick a driver who isn't in the nearby list (search by name or phone), and take an
+  assigned driver off a trip that has already started looking (today only the rider or the driver can cancel)
 - [ ] Who got this ride, next: each offer's rank in the queue, and a link from each Missed rides row to the trip's
   log
 - [ ] Test ride request: a ride card marked TEST (sound, full screen, can't be accepted, "Got it") sent to one driver

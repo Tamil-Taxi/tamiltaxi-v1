@@ -21,7 +21,7 @@ export function OfferRideButton({ tripId, driverId, driverName }: { tripId: stri
   }
 
   return (
-    <Button size="sm" onClick={offer} disabled={isPending}>
+    <Button size="sm" variant="outline" onClick={offer} disabled={isPending}>
       {isPending ? <Loader2Icon className="animate-spin" /> : <SendIcon />} Offer this ride
     </Button>
   );
