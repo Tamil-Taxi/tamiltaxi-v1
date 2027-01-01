@@ -43,6 +43,8 @@ pre-releases on GitHub.
 - **Fix · Fewer address lookups:** the phone's address is looked up again only after it moves over 50 m, and a map pin's after
   it has stopped for 0.6 s.
 - **Bike and Scooty rates:** the fare details show ₹15 a km next to the distance; the server already charges it.
+- **Popups:** a picture with one button the admin makes for the rider's city shows over Home, once a start; the button
+  opens its link and hides it for good, × hides it until the app is opened again.
 
 ### 0.1.6 (code 7) · 14 Dec 2026
 
@@ -235,6 +237,9 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 - **Rides given by support:** a ride support assigned after a phone call opens by itself, also while the driver is offline;
   0.1.9 shows it only after the app is closed and opened again.
+- **Popups:** a picture with one button the admin makes for the driver's city and status (approved or waiting) shows
+  over Home, once a start; the button opens its link (a WhatsApp group link opens WhatsApp) and hides it for good, ×
+  hides it until the app is opened again.
 
 ### 0.1.9 (code 11) · 31 Dec 2026
 

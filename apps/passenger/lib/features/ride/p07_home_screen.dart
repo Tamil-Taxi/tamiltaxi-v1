@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../common/async_view.dart';
 import '../../common/device_location.dart';
@@ -100,6 +101,23 @@ class _P07HomeScreenState extends ConsumerState<P07HomeScreen> {
     if (!mounted || ref.read(rideFlowProvider).isActive) return;
     final r = await ref.read(deviceLocationProvider.notifier).locate(askPermission: ask);
     _moveToPickup(r);
+    // Live (the only time Home asks): the admin's popup for where the rider is now.
+    if (ask) unawaited(_showPopup());
+  }
+
+  /// The admin's popup (6j): one a start, over Home only, never while a ride or a parcel is on. Asked for after the
+  /// location fix, so a popup for one city shows in that city; with no fix, only the ones for every city.
+  Future<void> _showPopup() async {
+    if (PopupMemory.shownThisRun) return;
+    final popups = await fetchRiderPopups(ref.read(apiClientProvider), ref.read(deviceLocationProvider));
+    if (!mounted || popups.isEmpty || ref.read(rideFlowProvider).isActive || ref.read(parcelFlowProvider).isActive) return;
+    await showNextTtPopup(context, popups, open: (url) async {
+      var opened = false;
+      try {
+        opened = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      } catch (_) {}
+      if (!opened && mounted) showTtSnack(context, 'Could not open the link');
+    });
   }
 
   /// The location banner's button: ask again / open the right settings page, then locate.

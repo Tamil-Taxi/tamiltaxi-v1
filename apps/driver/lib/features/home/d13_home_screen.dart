@@ -22,6 +22,7 @@ import '../../state/driver_account.dart';
 import '../../state/driver_location.dart';
 import '../../state/driver_session.dart';
 import '../../state/meter.dart';
+import '../../state/popups.dart';
 import '../../state/registration.dart';
 import '../jobs/widgets/job_map.dart';
 import '../states/s10_account_on_hold_screen.dart';
@@ -118,6 +119,11 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
           final s = ref.read(driverSessionProvider);
           if (p != null && mounted) askMissingDetailsOnce(context, p, busy: s.onJob || s.incoming != null);
         }, fireImmediately: true);
+        // The admin's popup (6j): one a start, over Home only.
+        ref.listenManual(driverPopupsProvider, (_, next) {
+          final popups = next.value;
+          if (popups != null && popups.isNotEmpty) _showPopupSoon(popups);
+        }, fireImmediately: true);
       });
       _lifecycle = AppLifecycleListener(
         onRestart: () {
@@ -129,6 +135,17 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
         },
       );
     }
+  }
+
+  /// After Home has settled (the location prompt and the missing-details sheet come first); never with a request or a
+  /// trip, nor over a sheet or another screen.
+  void _showPopupSoon(List<Promo> popups) {
+    Future.delayed(const Duration(seconds: 2), () {
+      if (!mounted) return;
+      final s = ref.read(driverSessionProvider);
+      if (s.onJob || s.incoming != null) return;
+      showNextTtPopup(context, popups, open: (url) => openLink(context, url));
+    });
   }
 
   @override

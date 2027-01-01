@@ -13,6 +13,7 @@ const driverTamil = <String, String>{
   'No phone number for {0}': '{0} போன் நம்பர் இல்லை',
   'Could not open the dialer. Call {0}': 'டயலரைத் திறக்க முடியவில்லை. {0}-க்கு அழைக்கவும்',
   'Could not open Google Maps': 'Google Maps திறக்க முடியவில்லை',
+  'Could not open the link': 'லிங்க்கைத் திறக்க முடியவில்லை',
   'Could not open Google Play. Update Tamil Taxi Driver there.': 'Google Play திறக்க முடியவில்லை. அங்கே Tamil Taxi Driver-ஐ அப்டேட் செய்யுங்கள்.',
   'No WhatsApp number': 'WhatsApp நம்பர் இல்லை',
   'Could not open WhatsApp. Message {0}': 'WhatsApp திறக்க முடியவில்லை. {0}-க்கு மெசேஜ் அனுப்புங்கள்',

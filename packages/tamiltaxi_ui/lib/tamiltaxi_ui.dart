@@ -38,6 +38,7 @@ export 'src/widgets/tt_bottom_nav.dart';
 export 'src/widgets/tt_button.dart';
 export 'src/widgets/tt_card.dart';
 export 'src/widgets/tt_dialogs.dart';
+export 'src/widgets/tt_promo_popup.dart';
 export 'src/widgets/tt_list_tile.dart';
 export 'src/widgets/tt_map.dart';
 export 'src/widgets/tt_segmented.dart';

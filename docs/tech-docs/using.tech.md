@@ -1954,12 +1954,17 @@ and the Home banners in the **passenger app**, and **popups** in the passenger a
   `placement` POPUP, `app` PASSENGER | DRIVER (the splash and banners are always PASSENGER), `buttonLabel`,
   `linkUrl` (required, https), `cityIds` (empty = every city), `driverStatuses` (driver popups: APPROVED and/or
   PENDING; empty = every driver), `sortOrder`. API: rider popups are public, `GET /v1/promos/popups?lat=&lng=` (the
-  rider's last known position, located to a city by `GeoService.locate`; without it, or outside every city, only the
-  every-city ones); driver popups are `GET /v1/drivers/me/popups` (DRIVER, the driver's home city and status; pending
+  phone's position from Home's location fix, located to a city by `GeoService.locate`; without it, or outside every
+  city, only the every-city ones); driver popups are `GET /v1/drivers/me/popups` (DRIVER, the driver's home city and status; pending
   drivers see Home, so they get them too). Both give the live ones by `sortOrder`, then newest (`pickPopups` in
   `promos.ts`); `GET /v1/promos` never includes popups. Admin: "New picture" › Where offers Rider app · Popup and
   Driver app · Popup, with the button's words, the link, city chips and (drivers) status chips; the Popups section
-  lists both apps' popups with their app, button, link, cities and statuses, and an Order field.
+  lists both apps' popups with their app, button, link, cities and statuses, and an Order field. Apps (rider 0.1.7,
+  driver 0.1.10): Home shows at most one a start, the first the phone hasn't tapped or closed, once its picture has
+  loaded and only when Home is on top (never with a trip, a request or a ride or parcel being booked): the rider app
+  asks after Home's location fix, the driver app 2 s after Home opens (`driverPopupsProvider`). The button opens the
+  link and hides that popup for good (ids kept on the phone, `PopupMemory`, the newest 50); × hides it until the next
+  start. Widget `TtPromoPopup` / `showNextTtPopup` in tamiltaxi_ui.
 
 ## 6k. Automations: reminders and campaigns (15 Oct 2026)
 

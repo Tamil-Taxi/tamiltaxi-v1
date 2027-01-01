@@ -47,6 +47,13 @@ Future<bool> _launch(Uri uri) async {
   }
 }
 
+/// A link from the admin (a popup's button): WhatsApp opens a WhatsApp link, the browser anything else.
+Future<void> openLink(BuildContext context, String url) async {
+  final uri = Uri.tryParse(url);
+  final opened = uri != null && await _launch(uri);
+  if (!opened && context.mounted) showTtSnack(context, 'Could not open the link');
+}
+
 /// The app's Google Play listing ([url]), to update it.
 Future<void> openStoreListing(BuildContext context, String url) async {
   final opened = url.isNotEmpty && await _launch(Uri.parse(url));
