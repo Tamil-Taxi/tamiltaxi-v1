@@ -1,9 +1,10 @@
-import { ClockIcon, ExternalLinkIcon, FileTextIcon, PiggyBankIcon, RouteIcon, ScanFaceIcon, StarIcon, WalletIcon, type LucideIcon } from "lucide-react";
+import { ClockIcon, EyeIcon, FileTextIcon, PiggyBankIcon, RouteIcon, ScanFaceIcon, StarIcon, WalletIcon, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { ApprovalChecks, missingChecks } from "@/components/common/approval-checks";
+import { FileViewer } from "@/components/common/file-viewer";
 import { LinkTabs } from "@/components/common/link-tabs";
 import { PhotoTile } from "@/components/common/photo-tile";
 import { EmptyState, PageHeader } from "@/components/common/page";
@@ -146,7 +147,7 @@ export default async function DriverPage({ params, searchParams }: PageProps<"/d
           <span className="flex items-center gap-3">
             <Avatar className="size-12">
               {d.photoFile && <AvatarImage src={docFileHref(d.photoFile)} alt={`Photo of ${name}`} className="object-cover" />}
-              <AvatarFallback className="bg-navy-900 text-base font-semibold text-white">{initials(d.user.name)}</AvatarFallback>
+              <AvatarFallback className="bg-ink text-base font-semibold text-white">{initials(d.user.name)}</AvatarFallback>
             </Avatar>
             <span className="min-w-0">
               <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -583,14 +584,13 @@ function DocumentsTab({ d, name, docs }: { d: DriverDetail; name: string; docs: 
                     {doc.fileUrl && (
                       <>
                         {" · "}
-                        <a
-                          href={docFileHref(doc.fileUrl)}
-                          target="_blank"
-                          rel="noreferrer noopener"
+                        <FileViewer
+                          file={doc.fileUrl}
+                          label={docLabel(doc.type)}
                           className="inline-flex items-center gap-0.5 text-coral-600 hover:underline"
                         >
-                          View file <ExternalLinkIcon className="size-3" />
-                        </a>
+                          View file <EyeIcon className="size-3" />
+                        </FileViewer>
                       </>
                     )}
                   </p>

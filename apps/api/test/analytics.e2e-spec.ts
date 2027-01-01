@@ -9,6 +9,7 @@ import { PrismaService } from '../src/core/prisma/prisma.service.js';
 import { RedisService } from '../src/core/redis/redis.service.js';
 import type { Analytics } from '../src/modules/admin/admin-analytics.service.js';
 import { istDateOf } from '../src/modules/automations/reminders.js';
+import { cellAt } from '../src/modules/geo/h3.util.js';
 import { ADMIN_PHONE, ownerLogin, panelLogin } from './admin-auth.js';
 
 type Auth = { Authorization: string };
@@ -103,6 +104,7 @@ describe('Tamil Taxi admin analytics (e2e)', () => {
           pickupAddr: '',
           pickupLat: 11.0183,
           pickupLng: 76.9725,
+          pickupCell: cellAt(11.0183, 76.9725, 8),
           dropName: 'B',
           dropAddr: '',
           dropLat: 11.009,
@@ -124,6 +126,10 @@ describe('Tamil Taxi admin analytics (e2e)', () => {
       await trip(early, { status: 'NO_DRIVERS', cancelledBy: 'SYSTEM', cancelCode: 'NO_DRIVERS', cancelledAt: early }),
       await trip(early, { status: 'CANCELLED', cancelledBy: 'PASSENGER', cancelCode: 'DRIVER_TOO_FAR', assignedAt: early, cancelledAt: early }),
       await trip(early, { status: 'COMPLETED', driverId: driver.id, assignedAt: early }),
+      // An old cancel without its time.
+      await trip(early, { status: 'CANCELLED', cancelledBy: 'PASSENGER' }),
+      // Picked up far from every city.
+      await trip(early, { status: 'CANCELLED', cancelledBy: 'DRIVER', cancelCode: 'PASSENGER_NO_SHOW', assignedAt: early, cancelledAt: early, pickupCell: cellAt(28.6, 77.2, 8) }),
       // Still booked for later: not counted yet.
       await trip(early, { status: 'SCHEDULED' }),
       // 10 days ago: in the 7 days before these.
@@ -139,10 +145,20 @@ describe('Tamil Taxi admin analytics (e2e)', () => {
 
       const day = [before.buckets[5]!, after.buckets[5]!];
       const added = (key: 'booked' | 'completed' | 'cancelled' | 'missed' | 'fares' | 'activeRiders' | 'activeDrivers') => day[1]![key] - day[0]![key];
-      expect([added('booked'), added('completed'), added('cancelled'), added('missed'), added('fares')]).toEqual([3, 1, 1, 1, 110]);
+      expect([added('booked'), added('completed'), added('cancelled'), added('missed'), added('fares')]).toEqual([5, 1, 3, 1, 110]);
       expect([added('activeRiders'), added('activeDrivers')]).toEqual([1, 1]);
-      expect(after.trips.booked.now - before.trips.booked.now).toBe(3);
+      expect(after.trips.booked.now - before.trips.booked.now).toBe(5);
       expect(after.trips.fares.before - before.trips.fares.before).toBe(110);
+
+      // The same trips by city, on the same day; the cities add up to all trips.
+      const inCity = (a: Analytics, id: string | null) => {
+        const c = a.cities.find((x) => x.id === id);
+        return [c, c?.buckets[5]].map((x) => (['booked', 'completed', 'cancelled', 'byRider', 'byDriver', 'missed', 'fares'] as const).map((k) => x?.[k] ?? 0));
+      };
+      const addedIn = (id: string | null) => inCity(after, id).map((row, i) => row.map((v, k) => v - inCity(before, id)[i]![k]!));
+      expect(addedIn('coimbatore')).toEqual([[4, 1, 2, 2, 0, 1, 110], [4, 1, 2, 2, 0, 1, 110]]);
+      expect(addedIn(null)).toEqual([[1, 0, 1, 0, 1, 0, 0], [1, 0, 1, 0, 1, 0, 0]]);
+      expect(after.cities.reduce((sum, c) => sum + c.booked, 0)).toBe(after.trips.booked.now);
 
       // A deleted account leaves the steps and the users.
       await prisma.user.update({ where: { id: idle }, data: { deletedAt: new Date() } });

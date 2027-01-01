@@ -42,24 +42,26 @@
   --color-card: var(--card);
 
   /* Brand tokens usable as utilities: bg-coral-50, text-navy-700, text-success … */
-  --color-coral-50: #fff1ec;
-  --color-coral-100: #ffdccf;
-  --color-coral-500: #f4511e;
-  --color-coral-600: #d84315;
-  --color-coral-700: #a8330e;
-  --color-navy-300: #cbd5e1;
-  --color-navy-500: #64748b;
-  --color-navy-700: #334155;
-  --color-navy-900: #1e293b;
-  --color-success: #16a34a;
-  --color-success-tint: #dcfce7;
-  --color-success-text: #15803d;
-  --color-warning: #f59e0b;
-  --color-warning-tint: #fef3c7;
-  --color-warning-text: #92400e;
-  --color-error: #b91c1c;
-  --color-error-tint: #fee2e2;
-  --color-info-tint: #e2e8f0;
+  --color-coral-50: var(--coral-50);
+  --color-coral-100: var(--coral-100);
+  --color-coral-500: var(--coral-500);
+  --color-coral-600: var(--coral-600);
+  --color-coral-700: var(--coral-700);
+  --color-navy-300: var(--navy-300);
+  --color-navy-500: var(--navy-500);
+  --color-navy-700: var(--navy-700);
+  --color-navy-900: var(--navy-900);
+  --color-success: var(--success);
+  --color-success-tint: var(--success-tint);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-tint: var(--warning-tint);
+  --color-warning-text: var(--warning-text);
+  --color-error: var(--error);
+  --color-error-tint: var(--error-tint);
+  --color-info-tint: var(--info-tint);
+  /* Dark surfaces and the number plate: the same in light and dark mode. */
+  --color-ink: #1e293b;
 
   /* 12px cards (rounded-xl), 10px controls (rounded-lg). */
   --radius-sm: calc(var(--radius) * 0.5);
@@ -73,37 +75,139 @@
 
 :root {
   --radius: 0.75rem;
+  --coral-50: #fff1ec;
+  --coral-100: #ffdccf;
+  --coral-500: #f4511e;
+  --coral-600: #d84315;
+  --coral-700: #a8330e;
+  --navy-300: #cbd5e1;
+  --navy-500: #64748b;
+  --navy-700: #334155;
+  --navy-900: #1e293b;
+  --success: #16a34a;
+  --success-tint: #dcfce7;
+  --success-text: #15803d;
+  --warning: #f59e0b;
+  --warning-tint: #fef3c7;
+  --warning-text: #92400e;
+  --error: #b91c1c;
+  --error-tint: #fee2e2;
+  --info-tint: #e2e8f0;
+  --brand-from: #ffc400;
+  --brand-to: #27457d;
   --background: #f8fafc;
   --foreground: #1e293b;
   --card: #ffffff;
   --card-foreground: #1e293b;
   --popover: #ffffff;
   --popover-foreground: #1e293b;
-  --primary: #d84315;
+  --primary: var(--coral-600);
   --primary-foreground: #ffffff;
-  --secondary: #fff1ec;
-  --secondary-foreground: #a8330e;
+  --secondary: var(--coral-50);
+  --secondary-foreground: var(--coral-700);
   --muted: #f1f5f9;
   --muted-foreground: #64748b;
-  --accent: #fff1ec;
-  --accent-foreground: #d84315;
+  --accent: var(--coral-50);
+  --accent-foreground: var(--coral-600);
   --destructive: #b91c1c;
   --border: #e2e8f0;
   --input: #e2e8f0;
-  --ring: #f4511e;
-  --chart-1: #d84315;
+  --ring: var(--coral-500);
+  --chart-1: var(--coral-600);
   --chart-2: #334155;
-  --chart-3: #f4511e;
+  --chart-3: var(--coral-500);
   --chart-4: #64748b;
   --chart-5: #f59e0b;
   --sidebar: #ffffff;
   --sidebar-foreground: #334155;
-  --sidebar-primary: #d84315;
+  --sidebar-primary: var(--coral-600);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #fff1ec;
-  --sidebar-accent-foreground: #d84315;
+  --sidebar-accent: var(--coral-50);
+  --sidebar-accent-foreground: var(--coral-600);
   --sidebar-border: #e2e8f0;
-  --sidebar-ring: #f4511e;
+  --sidebar-ring: var(--coral-500);
+}
+
+/* Settings › Appearance: accents (lib/appearance.ts) stand in for coral; the tints are mixed from them. */
+[data-accent="blue"] {
+  --coral-500: #3b82f6;
+  --coral-600: #1d6fe0;
+  --coral-700: #1a4fa3;
+}
+[data-accent="emerald"] {
+  --coral-500: #10b981;
+  --coral-600: #0a8a5f;
+  --coral-700: #066044;
+}
+[data-accent="teal"] {
+  --coral-500: #14b8a6;
+  --coral-600: #0f857b;
+  --coral-700: #0b5d57;
+}
+[data-accent="saffron"] {
+  --coral-500: #f59e0b;
+  --coral-600: #b86200;
+  --coral-700: #854600;
+}
+[data-accent="violet"] {
+  --coral-500: #8b5cf6;
+  --coral-600: #7437e6;
+  --coral-700: #5423ad;
+}
+[data-accent]:not([data-accent="taxi"]) {
+  --brand-to: var(--coral-700);
+  --coral-50: color-mix(in oklab, var(--coral-500) 9%, white);
+  --coral-100: color-mix(in oklab, var(--coral-500) 22%, white);
+  --brand-from: color-mix(in oklab, var(--coral-500) 60%, white);
+}
+
+/* Dark mode: text shades turn light, tints turn deep. After the accents, so it wins over their tints. */
+.dark,
+.dark[data-accent]:not([data-accent="none"]) {
+  color-scheme: dark;
+  --coral-50: color-mix(in oklab, var(--coral-500) 16%, #17202e);
+  --coral-100: color-mix(in oklab, var(--coral-500) 30%, #17202e);
+  --coral-700: color-mix(in oklab, var(--coral-500) 55%, white);
+  --navy-300: #475569;
+  --navy-500: #94a3b8;
+  --navy-700: #cbd5e1;
+  --navy-900: #f1f5f9;
+  --success-tint: #12352a;
+  --success-text: #6ee7a8;
+  --warning-tint: #3d2f10;
+  --warning-text: #fcd34d;
+  --error: #ef4444;
+  --error-tint: #43191c;
+  --info-tint: #2a3648;
+  --background: #0f1622;
+  --foreground: #f1f5f9;
+  --card: #17202e;
+  --card-foreground: #f1f5f9;
+  --popover: #1b2535;
+  --popover-foreground: #f1f5f9;
+  --muted: #212c3d;
+  --muted-foreground: #94a3b8;
+  --destructive: #ef4444;
+  --border: #2b374a;
+  --input: #35435a;
+  --chart-2: #94a3b8;
+  --chart-4: #64748b;
+  --sidebar: #131b28;
+  --sidebar-foreground: #cbd5e1;
+  --sidebar-border: #2b374a;
+}
+.dark:not([data-accent="taxi"], [data-accent="blue"], [data-accent="violet"]) {
+  --coral-600: color-mix(in oklab, var(--coral-500) 85%, black);
+}
+.dark[data-accent="taxi"] {
+  --brand-to: #94a3b8;
+}
+.dark[data-accent="blue"],
+.dark[data-accent="violet"] {
+  --coral-600: var(--coral-500);
+}
+.dark[data-accent="taxi"] {
+  --coral-600: #ea5426;
 }
 
 @layer base {
@@ -125,4 +229,31 @@
   h3 {
     @apply font-heading;
   }
+}
+
+/* The logo's yellow, coral and navy (or the accent's shades): the open page in the menus, and icon tiles. */
+@utility brand-active {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(
+        100deg,
+        color-mix(in oklab, var(--brand-from) 18%, var(--card)),
+        color-mix(in oklab, var(--coral-500) 16%, var(--card)) 50%,
+        color-mix(in oklab, var(--brand-to) 11%, var(--card))
+      )
+      padding-box,
+    linear-gradient(100deg, var(--brand-from), var(--coral-500) 55%, var(--brand-to)) border-box;
+}
+@utility brand-tile {
+  color: #ffffff;
+  background: linear-gradient(135deg, color-mix(in oklab, var(--brand-from) 75%, var(--coral-500)), var(--coral-500) 50%, color-mix(in oklab, var(--coral-500) 70%, black));
+}
+/* A soft wash of the same shades, for a header. */
+@utility brand-wash {
+  background: linear-gradient(
+    110deg,
+    color-mix(in oklab, var(--brand-from) 18%, var(--card)),
+    color-mix(in oklab, var(--coral-500) 16%, var(--card)) 55%,
+    color-mix(in oklab, var(--brand-to) 11%, var(--card))
+  );
 }

@@ -68,7 +68,7 @@ export default async function StaffPage() {
                     <TableCell>
                       {m.adminLevel === "OWNER" ? (
                         <span className="flex flex-wrap items-center gap-1.5">
-                          <Badge className="bg-navy-900 text-white">Owner</Badge>
+                          <Badge className="bg-ink text-white">Owner</Badge>
                           {m.isServerOwner && (
                             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground" title="In ADMIN_PHONES on the server">
                               <ServerIcon className="size-3" aria-hidden /> Server owner

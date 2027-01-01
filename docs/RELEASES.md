@@ -582,7 +582,27 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 Staging runs `ef18b41` (API) and `f3b2f76` (admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
 
-Nothing yet.
+- **Settings overview and section menu (admin):** Settings opens on an overview of your account and every section with
+  its current values, and a grouped menu on the left moves between sections. Fares & fees is now at `/settings/fares`.
+- **Fix · Document review stays open (admin):** clicking outside the driver document review no longer closes it; use the
+  close button or Esc.
+- **Photos and documents open in a popup (admin):** on Approvals, Documents, driver, trip and support pages, instead of a
+  new tab. Click the image for its actual size.
+- **Section menus on the left (admin):** Trips, SOS & support, Drivers, Riders, Engage, Team and System show their pages
+  in a menu like Settings on wide screens (1536 px and up), and as tabs on narrower ones.
+- **Wider staff form (admin):** Add staff and Access open in a wide popup, with the cities as a grid to pick from and the
+  role's permissions as tags. A click outside no longer closes them.
+- **Account card in the sidebar (admin):** Settings and your account sit at the bottom of the sidebar; the card opens
+  Settings, Change password and Log out.
+- **Livelier section menus and Roles page (admin):** the left menus have icon tiles and slide in, the
+  open page shaded in the logo's yellow, coral and navy; each role shows what it can
+  change, only see, and not open.
+- **Appearance (admin):** Settings › Appearance picks light, dark or the device's mode and one of six accent colours, kept in
+  that browser. Every admin can use it, also from the account menu.
+- **Trips by city in Analytics (API, admin):** each city's booked, completed, cancelled (by rider, by driver) and missed
+  trips, fares and active riders and drivers; click a city for its chart and table by the day (one day: by the hour).
+  Deploy the API before the admin.
+- **Fix · Cancelled trips in Analytics (API):** cancels without a recorded cancel time were left out of the count.
 
 ### 31 Dec 2026 (second) · API at `ef18b41`, no login codes for new drivers outside our cities
 

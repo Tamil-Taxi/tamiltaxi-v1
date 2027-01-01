@@ -340,7 +340,7 @@ export function HexWorkbench({
       </div>
 
       {visible.grid && zoom < 13 && (
-        <p className="pointer-events-none absolute top-14 left-1/2 z-10 -translate-x-1/2 rounded-full bg-navy-900/85 px-3 py-1 text-xs text-white">
+        <p className="pointer-events-none absolute top-14 left-1/2 z-10 -translate-x-1/2 rounded-full bg-ink/85 px-3 py-1 text-xs text-white">
           Zoom in to see the hex grid
         </p>
       )}
@@ -359,7 +359,7 @@ export function HexWorkbench({
       )}
 
       {editor && tool === "polygon" && !closedPolygon && (
-        <p className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-navy-900/85 px-3 py-1.5 text-xs text-white">
+        <p className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-ink/85 px-3 py-1.5 text-xs text-white">
           {polygon.length === 0
             ? "Click to start drawing the area"
             : polygon.length < 3

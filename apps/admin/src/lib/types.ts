@@ -730,6 +730,27 @@ export interface AnalyticsBucket {
   readonly activeDrivers: number;
 }
 
+/** Trips picked up in one city, in a period, an hour or a day. */
+export interface CityTripCounts {
+  readonly booked: number;
+  readonly completed: number;
+  /** Without the missed ones; byRider and byDriver are part of it. */
+  readonly cancelled: number;
+  readonly byRider: number;
+  readonly byDriver: number;
+  readonly missed: number;
+  readonly fares: number;
+  readonly activeRiders: number;
+  readonly activeDrivers: number;
+}
+
+export interface CityTrips extends CityTripCounts {
+  /** Null for pickups outside every city's service area. */
+  readonly id: string | null;
+  readonly name: string | null;
+  readonly buckets: readonly (CityTripCounts & { readonly start: string })[];
+}
+
 /** GET /admin/analytics?from&to (IST dates, both included; default today). */
 export interface Analytics {
   readonly from: string;
@@ -756,6 +777,8 @@ export interface Analytics {
   readonly driverSteps: { readonly signedIn: number; readonly registered: number; readonly documents: number; readonly approved: number; readonly completed: number };
   /** Oldest first, every hour or day of the period so far. */
   readonly buckets: readonly AnalyticsBucket[];
+  /** Every active city and others with trips, most booked first. */
+  readonly cities: readonly CityTrips[];
 }
 
 /** Trips of a city or zone (GET /admin/cities/:id/stats): today, the last 7 days, wait for a driver, drivers online now. */

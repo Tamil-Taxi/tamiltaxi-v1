@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { biggestDrop, bucketLabel, changeText, comparedWith, growthText, parsePeriod, periodText, rangeText, riderSteps, share } from "@/lib/analytics";
+import { biggestDrop, bucketLabel, changeText, cityHref, comparedWith, growthText, parsePeriod, periodText, rangeText, riderSteps, share } from "@/lib/analytics";
 import { formatInr } from "@/lib/format";
 
 // 21:00 IST on 15 Dec 2026 (still the 15th in UTC too), and 00:30 IST on 16 Dec (the 15th in UTC).
@@ -44,6 +44,14 @@ describe("analytics period", () => {
     expect(comparedWith({ days: 1, endsToday: true })).toBe("yesterday by this time");
     expect(comparedWith({ days: 1, endsToday: false })).toBe("the day before");
     expect(comparedWith({ days: 30, endsToday: true })).toBe("the 30 days before");
+  });
+
+  it("keeps the period when a city is picked", () => {
+    expect(cityHref(parsePeriod({}, now), "salem")).toBe("/analytics?city=salem");
+    expect(cityHref(parsePeriod({ period: "7d" }, now), "salem")).toBe("/analytics?period=7d&city=salem");
+    expect(cityHref(parsePeriod({ period: "custom", from: "2026-12-01", to: "2026-12-10" }, now), "outside")).toBe(
+      "/analytics?period=custom&from=2026-12-01&to=2026-12-10&city=outside",
+    );
   });
 
   it("labels hours and days in India time", () => {

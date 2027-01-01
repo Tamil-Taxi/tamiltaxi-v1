@@ -79,7 +79,7 @@ export function PlateBadge({ plate, className }: { plate: string; className?: st
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-[4px] border-[1.5px] border-navy-900 bg-white px-1.5 py-px font-mono text-[11px] font-semibold tracking-wider whitespace-nowrap text-navy-900 uppercase shadow-[inset_0_0_0_1px_#fff]",
+        "inline-flex items-center rounded-[4px] border-[1.5px] border-ink bg-white px-1.5 py-px font-mono text-[11px] font-semibold tracking-wider whitespace-nowrap text-ink uppercase shadow-[inset_0_0_0_1px_#fff]",
         className,
       )}
     >

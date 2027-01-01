@@ -147,7 +147,7 @@ export function TrackView({ token, initial }: { token: string; initial: ShareRes
               <span className="text-muted-foreground">From</span> <span className="truncate">{model.pickup.name}</span>
             </p>
             <p className="flex items-center gap-2">
-              <span aria-hidden className="size-2.5 rounded-full bg-navy-900" />
+              <span aria-hidden className="size-2.5 rounded-full bg-ink" />
               <span className="text-muted-foreground">To</span> <span className="truncate">{model.drop.name}</span>
             </p>
           </div>

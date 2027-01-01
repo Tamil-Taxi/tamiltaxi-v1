@@ -72,7 +72,7 @@ export function AppsForm({ initial, isSupported }: { initial: AppReleaseSettings
           The API on this server doesn&apos;t have app versions yet. Deploy the latest API to set them.
         </p>
       )}
-      <fieldset disabled={!isSupported} className="grid min-w-0 items-start gap-4 xl:grid-cols-2">
+      <fieldset disabled={!isSupported} className="grid min-w-0 items-start gap-4 2xl:grid-cols-2">
         {APPS.map((app) => (
           <AppCard key={app.packageName} app={app} form={form} />
         ))}

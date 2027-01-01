@@ -14,13 +14,13 @@ export default function SettingsLoading() {
       </div>
       {Array.from({ length: 2 }, (_, i) => (
         <Card key={i} className="gap-0 py-0">
-          <div className="grid xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
-            <div className="grid content-start gap-3 border-b p-5 xl:border-r xl:border-b-0">
+          <div className="grid 2xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+            <div className="grid content-start gap-3 border-b p-5 2xl:border-r 2xl:border-b-0">
               <Skeleton className="h-8 w-40" />
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-3/4" />
             </div>
-            <div className="grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2 2xl:grid-cols-3">
+            <div className="grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2 min-[1800px]:grid-cols-3">
               {Array.from({ length: 6 }, (_, j) => (
                 <Skeleton key={j} className="h-16 w-full" />
               ))}

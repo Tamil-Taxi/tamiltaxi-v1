@@ -10,8 +10,8 @@ export interface AdminAccess {
   readonly cityScoped?: boolean;
 }
 
-/** The permission a page needs (the longest matching prefix wins); "owner" = owners only; none = every admin. */
-const PAGE_NEEDS: readonly [prefix: string, needs: Permission | "owner"][] = [
+/** The permission a page needs (the longest matching prefix wins); "owner" = owners only; "any" or none = every admin. */
+const PAGE_NEEDS: readonly [prefix: string, needs: Permission | "owner" | "any"][] = [
   ["/team", "owner"],
   ["/trips", "trips.view"],
   ["/live", "trips.view"],
@@ -27,6 +27,8 @@ const PAGE_NEEDS: readonly [prefix: string, needs: Permission | "owner"][] = [
   ["/cities", "cities.view"],
   ["/engage", "engage.view"],
   ["/settings", "settings.view"],
+  // Kept in their own browser, so everyone may choose.
+  ["/settings/appearance", "any"],
   ["/system", "system.view"],
   ["/audit", "system.view"],
   ["/travel-speeds", "system.view"],
@@ -53,7 +55,7 @@ export function canManageCity(access: AdminAccess | null | undefined, cityId: st
 export function canOpen(access: AdminAccess | null | undefined, path: string): boolean {
   if (isOwner(access)) return true;
   const match = PAGE_NEEDS.filter(([prefix]) => startsAt(path, prefix)).sort((a, b) => b[0].length - a[0].length)[0];
-  if (!match) return true;
+  if (!match || match[1] === "any") return true;
   if (match[1] === "owner") return false;
   if (!can(access, match[1])) return false;
   if (match[0] === "/cities" && access?.cityScoped) {

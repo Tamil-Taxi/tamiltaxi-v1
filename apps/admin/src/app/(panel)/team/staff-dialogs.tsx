@@ -55,13 +55,21 @@ function AccessFields({
             ))}
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground">
-          {choice === OWNER
-            ? "Everything, including the team and roles."
-            : role
-              ? permissionSummary(role.permissions)
-              : "Roles say what a person may see and change; make them under Roles."}
-        </p>
+        {role ? (
+          <ul className="flex flex-wrap gap-1.5 pt-0.5" aria-label="What this role may do">
+            {permissionSummary(role.permissions)
+              .split(" · ")
+              .map((p) => (
+                <li key={p} className="rounded-md bg-muted px-2 py-0.5 text-xs text-navy-700">
+                  {p}
+                </li>
+              ))}
+          </ul>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            {choice === OWNER ? "Everything, including the team and roles." : "Roles say what a person may see and change; make them under Roles."}
+          </p>
+        )}
       </div>
       {role?.isCityScoped && (
         <fieldset className="grid gap-2">
@@ -111,7 +119,7 @@ export function AddStaffButton({ roles, cities }: { roles: readonly StaffRole[];
         <UserPlusIcon /> Add staff
       </Button>
       <Dialog open={isOpen} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent onInteractOutside={(e) => e.preventDefault()} className="max-h-[94vh] overflow-y-auto sm:max-w-3xl">
           <form
             className="grid gap-4"
             onSubmit={(e) => {
@@ -133,7 +141,7 @@ export function AddStaffButton({ roles, cities }: { roles: readonly StaffRole[];
                 made now.
               </DialogDescription>
             </DialogHeader>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <div className="grid gap-1.5">
                 <Label htmlFor="staff-phone">Phone</Label>
                 <Input id="staff-phone" inputMode="tel" value={phone} maxLength={14} placeholder="98765 43210" onChange={(e) => setPhone(e.target.value)} autoFocus />
@@ -177,7 +185,7 @@ function LoginFields({
   passwordHint?: string;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid gap-3 sm:grid-cols-2">
       <div className="grid gap-1.5">
         <Label htmlFor="staff-email">Sign-in email</Label>
         <Input id="staff-email" type="email" autoComplete="off" value={email} maxLength={254} placeholder="name@example.com" onChange={(e) => onEmail(e.target.value)} />
@@ -186,7 +194,7 @@ function LoginFields({
         <Label htmlFor="staff-password">Password</Label>
         <PasswordInput id="staff-password" autoComplete="new-password" value={password} maxLength={128} onChange={(e) => onPassword(e.target.value)} />
       </div>
-      <p className="col-span-2 -mt-1 text-xs text-muted-foreground">{passwordHint}</p>
+      <p className="-mt-1 sm:col-span-2 text-xs text-muted-foreground">{passwordHint}</p>
     </div>
   );
 }
@@ -283,7 +291,7 @@ export function StaffRowActions({ member, roles, cities }: { member: StaffMember
       </Dialog>
 
       <Dialog open={dialog === "edit"} onOpenChange={(o) => !o && setDialog(null)}>
-        <DialogContent>
+        <DialogContent onInteractOutside={(e) => e.preventDefault()} className="max-h-[94vh] overflow-y-auto sm:max-w-3xl">
           <form
             className="grid gap-4"
             onSubmit={(e) => {

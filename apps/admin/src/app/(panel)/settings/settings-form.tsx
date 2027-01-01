@@ -16,7 +16,7 @@ import { surgeExample, type SettingValue } from "@/lib/validation";
 
 import { saveSettings } from "../actions";
 
-/** One section: what it does on the left (stacked on top below xl), its fields on the right. */
+/** One section: what it does on the left (stacked on top below 2xl), its fields on the right. */
 function SectionCard({
   section,
   form,
@@ -33,8 +33,8 @@ function SectionCard({
   const edits = section.fields.filter((f) => form.changed.includes(f.key)).length;
   return (
     <Card className="gap-0 py-0">
-      <div className="grid xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
-        <div className="grid content-start gap-2.5 border-b bg-muted/40 p-5 xl:border-r xl:border-b-0">
+      <div className="grid 2xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+        <div className="grid content-start gap-2.5 border-b bg-muted/40 p-5 2xl:border-r 2xl:border-b-0">
           {tabLabel && <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{tabLabel}</p>}
           <div className="flex items-center gap-2.5">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-coral-50 text-coral-600">
@@ -50,7 +50,7 @@ function SectionCard({
           <p className="text-[13px] leading-relaxed text-muted-foreground">{section.description}</p>
           {extra}
         </div>
-        <div className="grid content-start gap-x-6 gap-y-5 p-5 sm:grid-cols-2 2xl:grid-cols-3">
+        <div className="grid content-start gap-x-6 gap-y-5 p-5 sm:grid-cols-2 min-[1800px]:grid-cols-3">
           {section.fields.map((f) => (
             <SettingField key={f.key} field={f} form={form} />
           ))}
@@ -111,7 +111,7 @@ export function SettingsForm({ initial, tab: slug }: { initial: SettingsRecord; 
   return (
     <form noValidate onSubmit={form.submit} className="grid gap-5">
       <PageHeader
-        title="Settings"
+        title={results ? "Settings" : tab.label}
         description={
           results
             ? `${matches} setting${matches === 1 ? "" : "s"} match “${query}” across all tabs.`

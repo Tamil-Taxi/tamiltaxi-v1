@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDownIcon, MenuIcon } from "lucide-react";
+import { ChevronDownIcon, MenuIcon, SettingsIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore } from "react";
@@ -8,12 +8,13 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { Wordmark } from "@/components/common/wordmark";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import type { AdminAccess } from "@/lib/access";
+import { canOpen, type AdminAccess } from "@/lib/access";
 import { cn } from "@/lib/utils";
 
 import { CommandPalette } from "./command-palette";
 import { activePage, groupOf, hasTabs, hrefOf, visibleNavGroups } from "./nav";
 import { PageTabs } from "./page-tabs";
+import { SectionAside, SectionLink, SlideIn } from "./section-nav";
 
 // Collapsed sidebar groups, per browser (a convenience: everything works without storage).
 const COLLAPSED_KEY = "tt-admin-nav-collapsed";
@@ -50,12 +51,15 @@ function SidebarNav({
   access,
   badges,
   tags,
+  hidden,
   onNavigate,
 }: {
   access: AdminAccess | null;
   pathname: string;
   badges?: Record<string, React.ReactNode>;
   tags?: Record<string, React.ReactNode>;
+  /** Items shown elsewhere (Settings sits at the bottom of the sidebar). */
+  hidden?: string;
   onNavigate?: () => void;
 }) {
   const current = activePage(pathname).item;
@@ -94,7 +98,7 @@ function SidebarNav({
             </button>
             {isOpen && (
               <ul id={listId} className="flex flex-col gap-0.5">
-                {group.items.map((item) => {
+                {group.items.filter((item) => item.label !== hidden).map((item) => {
                   const isActive = item.label === current.label;
                   const href = hrefOf(item);
                   const Icon = item.icon;
@@ -105,8 +109,8 @@ function SidebarNav({
                         onClick={onNavigate}
                         aria-current={isActive ? "page" : undefined}
                         className={cn(
-                          "flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-medium text-navy-700 transition-colors hover:bg-muted hover:text-navy-900",
-                          isActive && "bg-coral-50 text-coral-600 hover:bg-coral-50 hover:text-coral-600",
+                          "flex items-center gap-3 rounded-lg border border-transparent px-3 py-1.5 text-sm font-medium text-navy-700 transition-colors hover:bg-muted hover:text-navy-900",
+                          isActive && "brand-active font-semibold text-navy-900 [&>svg]:text-coral-600 dark:[&>svg]:text-coral-700",
                         )}
                       >
                         <Icon className="size-4.5" aria-hidden />
@@ -130,6 +134,7 @@ function SidebarNav({
 export function AppShell({
   access,
   userMenu,
+  accountCard,
   badges,
   tabBadges,
   tags,
@@ -138,6 +143,8 @@ export function AppShell({
   /** The signed-in admin's level and cities: support admins don't see owner-only pages. */
   access: AdminAccess | null;
   userMenu: React.ReactNode;
+  /** The account menu as a card, at the bottom of the sidebar. */
+  accountCard: React.ReactNode;
   /**
    * Server-rendered counters next to sidebar items, keyed by the item's link (its first page, e.g. "/drivers" for
    * approvals + documents together); shown on a collapsed group too.
@@ -154,20 +161,40 @@ export function AppShell({
   const { item: section, isExact } = activePage(pathname);
   // Map pages use the whole window (a city's service area, zones and drivers; the Live map and Heatmap), and so do
   // the Settings tabs (each section's explanation beside its fields).
-  const isWide = /^\/cities\/[^/]+/.test(pathname) || pathname === "/live" || pathname === "/heatmap" || /^\/settings(\/|$)/.test(pathname);
-  // Related pages show as tabs on each of them (not on detail pages like /drivers/abc).
+  const isSettings = section.label === "Settings";
+  const isWide = /^\/cities\/[^/]+/.test(pathname) || pathname === "/live" || pathname === "/heatmap" || isSettings;
+  // Related pages show on each of them as a menu on the left from 2xl up (the tables need the width), else as tabs (not on detail pages like /drivers/abc).
   const visibleTabs = section.pages.filter((p) => visibleNavGroups(access).some((g) => g.items.some((i) => i.pages.some((v) => v.href === p.href))));
-  const tabs = hasTabs(section) && isExact && visibleTabs.length > 1 ? visibleTabs.map((p) => ({ href: p.href, label: p.label, badge: tabBadges?.[p.href] })) : null;
+  const tabs = hasTabs(section) && isExact && visibleTabs.length > 1 ? visibleTabs.map((p) => ({ href: p.href, label: p.label, icon: p.icon, badge: tabBadges?.[p.href] })) : null;
+
+  // Settings has its own grouped menu (settings-nav.tsx, from xl up).
+  const hasMenu = tabs && !isSettings;
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="sticky top-0 hidden h-screen flex-col overflow-y-auto border-r bg-sidebar px-4 py-6 lg:flex">
-        <Link href="/" className="mb-6 px-3" aria-label="Tamil Taxi admin home">
+      <aside className="sticky top-0 hidden h-screen flex-col border-r bg-sidebar pt-6 lg:flex">
+        <Link href="/" className="mb-6 px-7" aria-label="Tamil Taxi admin home">
           <Wordmark className="text-[28px]" />
           <span className="mt-1 block text-xs font-medium tracking-wide text-muted-foreground uppercase">Admin</span>
         </Link>
-        <SidebarNav pathname={pathname} access={access} badges={badges} tags={tags} />
-        <p className="mt-auto px-3 pt-6 text-xs text-muted-foreground">Zero-commission rides &amp; parcels</p>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+          <SidebarNav pathname={pathname} access={access} badges={badges} tags={tags} hidden="Settings" />
+        </div>
+        <div className="grid gap-2 border-t px-4 py-3">
+          {canOpen(access, "/settings") && (
+            <Link
+              href="/settings"
+              aria-current={isSettings ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-3 rounded-lg border border-transparent px-3 py-1.5 text-sm font-medium text-navy-700 transition-colors hover:bg-muted hover:text-navy-900",
+                isSettings && "brand-active font-semibold text-navy-900 [&>svg]:text-coral-600 dark:[&>svg]:text-coral-700",
+              )}
+            >
+              <SettingsIcon className="size-4.5" aria-hidden /> Settings
+            </Link>
+          )}
+          {accountCard}
+        </div>
       </aside>
 
       <Sheet open={isMenuOpen} onOpenChange={setMenuOpen}>
@@ -191,10 +218,23 @@ export function AppShell({
           <CommandPalette pathname={pathname} access={access} />
           <div className="ml-auto">{userMenu}</div>
         </header>
-        <main className={cn("mx-auto w-full flex-1 px-4 py-6 sm:px-6 lg:py-8", isWide ? "max-w-none" : "max-w-7xl")}>
-          {tabs && <PageTabs tabs={tabs} active={pathname} label={section.label} />}
-          {children}
-        </main>
+        <div className={cn("flex-1", hasMenu && "2xl:grid 2xl:grid-cols-[14.5rem_minmax(0,1fr)]")}>
+          {hasMenu && (
+            <SectionAside key={section.label} title={section.label} icon={section.icon} className="2xl:block">
+              <nav aria-label={section.label} className="grid gap-1">
+                {tabs.map((t, i) => (
+                  <SlideIn key={t.href} index={i}>
+                    <SectionLink {...t} isActive={t.href === pathname} />
+                  </SlideIn>
+                ))}
+              </nav>
+            </SectionAside>
+          )}
+          <main className={cn("mx-auto w-full min-w-0 px-4 py-6 sm:px-6 lg:py-8", isWide ? "max-w-none" : "max-w-7xl", hasMenu && "2xl:ml-0")}>
+            {tabs && <PageTabs tabs={tabs} active={pathname} label={section.label} className={isSettings ? "xl:hidden" : "2xl:hidden"} />}
+            {children}
+          </main>
+        </div>
       </div>
     </div>
   );

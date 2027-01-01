@@ -3,11 +3,20 @@
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 
-// The admin panel is light-only, so the theme is fixed (no next-themes provider).
+import { useSyncExternalStore } from "react"
+
+// Follows the class "dark" on <html> (Settings › Appearance).
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+  return () => observer.disconnect()
+}
+
 const Toaster = ({ ...props }: ToasterProps) => {
+  const isDark = useSyncExternalStore(subscribe, () => document.documentElement.classList.contains("dark"), () => false)
   return (
     <Sonner
-      theme="light"
+      theme={isDark ? "dark" : "light"}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,

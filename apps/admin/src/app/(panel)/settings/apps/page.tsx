@@ -13,7 +13,7 @@ export default async function AppsPage() {
   return (
     <>
       <PageHeader
-        title="Settings"
+        title="Apps"
         description="The rider and driver apps on Google Play: the version that is live, and the oldest version that may still be used. Apps check at start-up; changes apply within ~15 seconds."
       />
       <AppsForm initial={releases.values} isSupported={releases.isSupported} />

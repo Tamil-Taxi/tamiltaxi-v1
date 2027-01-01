@@ -323,7 +323,7 @@ export function LiveView({
                 <Legend kinds={kinds} hasBusy={counts.onTrip > 0} hasTrips={counts.trips > 0} hasRiders={!!shownRiders?.length} />
                 {demandHover && (
                   <div
-                    className="pointer-events-none absolute z-20 rounded-lg bg-navy-900 px-2.5 py-1.5 text-xs text-white shadow-lg"
+                    className="pointer-events-none absolute z-20 rounded-lg bg-ink px-2.5 py-1.5 text-xs text-white shadow-lg"
                     style={{ left: demandHover.x + 14, top: demandHover.y + 14 }}
                   >
                     <p className="font-semibold">

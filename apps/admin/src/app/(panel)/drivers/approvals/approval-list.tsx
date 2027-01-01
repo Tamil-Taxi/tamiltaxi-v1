@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { ApprovalChecks, missingChecks } from "@/components/common/approval-checks";
+import { FileViewer } from "@/components/common/file-viewer";
 import { PlateBadge, StatusBadge } from "@/components/common/status";
 import { DocumentReviewer } from "@/components/people/document-reviewer";
 import { MessageButton } from "@/components/people/message-dialog";
@@ -174,10 +175,10 @@ export function ApprovalList({ stage, items, waiting }: { stage: ApprovalStage; 
               )}
               {(stage === "photos" || stage === "identity") && d.pendingPhotoFile && (
                 <div className="flex items-center gap-3">
-                  <a href={docFileHref(d.pendingPhotoFile)} target="_blank" rel="noreferrer noopener" title="New photo">
+                  <FileViewer file={d.pendingPhotoFile} label={`New photo · ${displayName(d.user)}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- private, token-proxied file */}
                     <img src={docFileHref(d.pendingPhotoFile)} alt="New photo" className="size-14 rounded-lg border object-cover" />
-                  </a>
+                  </FileViewer>
                   <span className="text-xs text-muted-foreground">
                     {d.photoFile ? "Replaces the current photo" : "First photo"}
                   </span>

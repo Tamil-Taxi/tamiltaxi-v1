@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
+import { cellToChildren, cellToParent, gridDisk, latLngToCell } from 'h3-js';
 
-import { periodOf } from './admin-analytics.service.js';
+import { citiesOfCells, periodOf } from './admin-analytics.service.js';
 
 // 21:00 IST on 15 Dec 2026.
 const now = new Date('2026-12-15T15:30:00.000Z');
@@ -29,5 +30,23 @@ describe('periodOf', () => {
       expect(() => periodOf(from, to, now)).toThrow(BadRequestException);
     }
     expect(periodOf('2025-12-15', '2026-12-15', now).days).toBe(366);
+  });
+});
+
+describe('citiesOfCells', () => {
+  const [here, near, far] = [latLngToCell(11.0183, 76.9725, 8), latLngToCell(11.0183, 76.99, 8), latLngToCell(13.08, 80.27, 8)];
+
+  it('finds the city of each pickup, whatever resolution its area is drawn at', () => {
+    const city = (id: string, h3Resolution: number, serviceCells: string[]) => ({ id, h3Resolution, serviceCells });
+    const cities = [city('fine', 9, cellToChildren(here, 9)), city('coarse', 7, [cellToParent(far, 7)])];
+    expect([...citiesOfCells([here, near, far], cities)]).toEqual([
+      [here, 'fine'],
+      [far, 'coarse'],
+    ]);
+  });
+
+  it('gives a cell two cities share to the first', () => {
+    const area = { h3Resolution: 8, serviceCells: gridDisk(here, 1) };
+    expect(citiesOfCells([here], [{ id: 'a', ...area }, { id: 'b', ...area }]).get(here)).toBe('a');
   });
 });
