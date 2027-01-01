@@ -1211,17 +1211,27 @@ export interface Announcement {
   readonly createdAt: string;
 }
 
-/** Where a picture shows in the passenger app (6j). */
-export type PromoPlacement = "SPLASH" | "BANNER";
+/** Where a picture shows (6j): the rider app's splash and Home banners, a popup in either app. */
+export type PromoPlacement = "SPLASH" | "BANNER" | "POPUP";
 
-/** GET /admin/promos: the passenger app's splash and Home banners (promos.service.ts). */
+/** Whose app a picture is in: the splash and banners are always the rider app's. */
+export type PromoApp = "PASSENGER" | "DRIVER";
+
+/** GET /admin/promos: the rider app's splash and Home banners, and popups in both apps (promos.service.ts). */
 export interface Promo {
   readonly id: string;
   readonly placement: PromoPlacement;
+  readonly app: PromoApp;
   readonly title: string;
   /** Under the API: `/promos/<id>/image` (the panel shows it through `/promo-images/<id>`). */
   readonly imagePath: string;
   readonly linkUrl: string | null;
+  /** Popups: the button's words (it opens [linkUrl]). */
+  readonly buttonLabel: string | null;
+  /** Popups: only these cities (City.id); empty = every city. */
+  readonly cityIds: readonly string[];
+  /** Driver popups: only drivers with these statuses; empty = every driver. */
+  readonly driverStatuses: readonly ("APPROVED" | "PENDING")[];
   readonly sortOrder: number;
   readonly isActive: boolean;
   readonly startsAt: string;

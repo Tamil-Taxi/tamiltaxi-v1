@@ -1053,26 +1053,38 @@ enum PromoPlacement {
   SPLASH
   /// Home, under "More ways to travel": a row the rider swipes through.
   BANNER
+  /// Over Home in the rider or the driver app ([Promo.app]), Rapido style: the picture and one button. It comes back on
+  /// every app start until that phone taps the button.
+  POPUP
 }
 
-/// Admin pictures in the passenger app (6j): the splash and the Home banners. The picture is kept in the row (a few
-/// small images: no bucket, and it is backed up with the database); `GET /v1/promos/:id/image` serves it publicly.
+/// Admin pictures in the apps (6j): the rider app's splash and Home banners, and popups in either app. The picture is
+/// kept in the row (a few small images: no bucket, and it is backed up with the database); `GET /v1/promos/:id/image`
+/// serves it publicly.
 model Promo {
-  id        String         @id @default(cuid())
-  placement PromoPlacement
+  id             String         @id @default(cuid())
+  placement      PromoPlacement
+  /// Whose app: the splash and banners are always PASSENGER; a popup is PASSENGER or DRIVER.
+  app            AppKind        @default(PASSENGER)
   /// What the picture says: read by screen readers, shown in the admin list.
-  title     String
-  image     Bytes
+  title          String
+  image          Bytes
   /// image/jpeg, image/png or image/webp (checked against the bytes on upload).
-  imageType String
-  /// Banners: opened in the browser on tap (https). Null = picture only.
-  linkUrl   String?
-  /// Banners: lower first, then newest first.
-  sortOrder Int            @default(0)
-  isActive  Boolean        @default(true)
-  startsAt  DateTime       @default(now())
-  endsAt    DateTime?
-  createdAt DateTime       @default(now())
+  imageType      String
+  /// Banners: opened in the browser on tap (https). Null = picture only. Popups: what the button opens (required).
+  linkUrl        String?
+  /// Popups: the button's words, e.g. "Join now" or "குழுவில் சேர".
+  buttonLabel    String?
+  /// Popups: only these cities (City.id): the driver's home city, the city the rider is in. Empty = every city.
+  cityIds        String[]       @default([])
+  /// Driver popups: only drivers with these statuses. Empty = every driver.
+  driverStatuses DriverStatus[] @default([])
+  /// Banners and popups: lower first, then newest first.
+  sortOrder      Int            @default(0)
+  isActive       Boolean        @default(true)
+  startsAt       DateTime       @default(now())
+  endsAt         DateTime?
+  createdAt      DateTime       @default(now())
 
   @@index([placement, isActive])
 }

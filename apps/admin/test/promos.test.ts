@@ -20,13 +20,23 @@ describe("promoInputError", () => {
   });
 
   it("names the first problem", () => {
-    expect(promoInputError({ ...ok, placement: "POPUP" }, NOW)).toMatch(/where/);
+    expect(promoInputError({ ...ok, placement: "NOWHERE" }, NOW)).toMatch(/where/);
     expect(promoInputError({ ...ok, title: "Hi" }, NOW)).toMatch(/3–80/);
     expect(promoInputError({ ...ok, image: null }, NOW)).toBe("Choose a picture");
     expect(promoInputError({ ...ok, image: { size: 10, type: "image/svg+xml" } }, NOW)).toMatch(/JPG, PNG or WebP/);
     expect(promoInputError({ ...ok, image: { size: 3 * 1024 * 1024, type: "image/png" } }, NOW)).toMatch(/2 MB/);
     expect(promoInputError({ ...ok, linkUrl: "http://tamiltaxi.example" }, NOW)).toMatch(/https/);
     expect(promoInputError({ ...ok, sortOrder: "-1" }, NOW)).toMatch(/0 to 999/);
+  });
+
+  it("wants a popup's app, button words and link", () => {
+    const popup = { ...ok, placement: "POPUP", app: "DRIVER", buttonLabel: "Join now", linkUrl: "https://chat.whatsapp.com/abc" };
+    expect(promoInputError(popup, NOW)).toBeNull();
+    expect(promoInputError({ ...popup, app: "OPERATOR" }, NOW)).toMatch(/rider or the driver/);
+    expect(promoInputError({ ...popup, buttonLabel: "  " }, NOW)).toMatch(/button/);
+    expect(promoInputError({ ...popup, buttonLabel: "x".repeat(31) }, NOW)).toMatch(/1–30/);
+    expect(promoInputError({ ...popup, linkUrl: "" }, NOW)).toMatch(/link the button opens/);
+    expect(promoInputError({ ...popup, linkUrl: "http://chat.whatsapp.com/abc" }, NOW)).toMatch(/https/);
   });
 
   it("wants an end after the start and in the future", () => {
@@ -54,6 +64,8 @@ describe("pictureSizeCheck", () => {
     expect(pictureSizeCheck("BANNER", 2400, 1200).tone).toBe("ok");
     expect(pictureSizeCheck("BANNER", 1200, 605).tone).toBe("ok");
     expect(pictureSizeCheck("SPLASH", 1080, 2400).tone).toBe("ok");
+    expect(placementSize("POPUP")).toBe("1080 × 1350 px (4 : 5)");
+    expect(pictureSizeCheck("POPUP", 1080, 1350).tone).toBe("ok");
   });
 
   it("says what the app cuts off from another shape, and warns about small pictures", () => {

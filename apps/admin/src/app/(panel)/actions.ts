@@ -543,9 +543,12 @@ export async function deleteAnnouncement(id: string): Promise<ActionResult> {
   return plain(res);
 }
 
-// Splash & banners (6j) ----------------------------------------------------------------------------------------------
+// Splash, banners and popups (6j) -----------------------------------------------------------------------------------
 
-/** FormData: placement, title, image, and linkUrl, sortOrder, startsAt, endsAt (ISO) when set. */
+/**
+ * FormData: placement, title, image, and linkUrl, sortOrder, startsAt, endsAt (ISO) when set. Popups also: app,
+ * buttonLabel, and cityIds and driverStatuses (comma-separated) when set.
+ */
 export async function createPromo(form: FormData): Promise<ActionResult> {
   const text = (key: string) => {
     const v = form.get(key);
@@ -555,9 +558,11 @@ export async function createPromo(form: FormData): Promise<ActionResult> {
   const file = image instanceof File ? image : null;
   const input = {
     placement: text("placement"),
+    app: text("app"),
     title: text("title"),
     image: file,
     linkUrl: text("linkUrl"),
+    buttonLabel: text("buttonLabel"),
     sortOrder: text("sortOrder"),
     startsAt: text("startsAt"),
     endsAt: text("endsAt"),
@@ -568,14 +573,20 @@ export async function createPromo(form: FormData): Promise<ActionResult> {
   const out = new FormData();
   out.set("placement", input.placement);
   out.set("title", input.title);
-  if (input.placement === "BANNER") {
+  if (input.placement === "BANNER" || input.placement === "POPUP") {
     if (input.linkUrl) out.set("linkUrl", input.linkUrl);
     if (input.sortOrder) out.set("sortOrder", input.sortOrder);
+  }
+  if (input.placement === "POPUP") {
+    out.set("app", input.app);
+    out.set("buttonLabel", input.buttonLabel);
+    if (text("cityIds")) out.set("cityIds", text("cityIds"));
+    if (input.app === "DRIVER" && text("driverStatuses")) out.set("driverStatuses", text("driverStatuses"));
   }
   if (input.startsAt) out.set("startsAt", input.startsAt);
   if (input.endsAt) out.set("endsAt", input.endsAt);
   out.set("image", file!, file!.name);
-  const res = await run(() => adminApi.createPromo(out), input.placement === "SPLASH" ? "Splash published" : "Banner published", ["/engage/in-app", "/engage"]);
+  const res = await run(() => adminApi.createPromo(out), input.placement === "SPLASH" ? "Splash published" : input.placement === "POPUP" ? "Popup published" : "Banner published", ["/engage/in-app", "/engage"]);
   return plain(res);
 }
 

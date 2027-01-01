@@ -1,23 +1,48 @@
-// Splash and Home banners of the passenger app (6j): rules shared by the upload dialog and its Server Action.
-import type { Promo, PromoPlacement } from "./types";
+// The apps' pictures (6j): the rider app's splash and Home banners, popups in both apps. Rules shared by the upload
+// dialog and its Server Action.
+import type { Promo, PromoApp, PromoPlacement } from "./types";
 
 /** The API's limit (promos.ts): riders download these on mobile data. */
 export const MAX_PROMO_BYTES = 2 * 1024 * 1024;
 export const PROMO_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
-export const PROMO_PLACEMENTS: readonly PromoPlacement[] = ["SPLASH", "BANNER"];
+export const PROMO_PLACEMENTS: readonly PromoPlacement[] = ["SPLASH", "BANNER", "POPUP"];
+export const PROMO_APPS: readonly PromoApp[] = ["PASSENGER", "DRIVER"];
 
-export const PLACEMENT_LABEL: Record<PromoPlacement, string> = { SPLASH: "Splash screen", BANNER: "Home banner" };
+/** The upload dialog's "Where": a place in an app. */
+export type PromoSpot = "SPLASH" | "BANNER" | "RIDER_POPUP" | "DRIVER_POPUP";
+export const PROMO_SPOTS: readonly PromoSpot[] = ["SPLASH", "BANNER", "RIDER_POPUP", "DRIVER_POPUP"];
+export const SPOT: Record<PromoSpot, { readonly placement: PromoPlacement; readonly app: PromoApp }> = {
+  SPLASH: { placement: "SPLASH", app: "PASSENGER" },
+  BANNER: { placement: "BANNER", app: "PASSENGER" },
+  RIDER_POPUP: { placement: "POPUP", app: "PASSENGER" },
+  DRIVER_POPUP: { placement: "POPUP", app: "DRIVER" },
+};
+export const SPOT_LABEL: Record<PromoSpot, string> = {
+  SPLASH: "Rider app · Splash screen",
+  BANNER: "Rider app · Home banner",
+  RIDER_POPUP: "Rider app · Popup",
+  DRIVER_POPUP: "Driver app · Popup",
+};
+
+export const PLACEMENT_LABEL: Record<PromoPlacement, string> = { SPLASH: "Splash screen", BANNER: "Home banner", POPUP: "Popup" };
+export const APP_LABEL: Record<PromoApp, string> = { PASSENGER: "Rider app", DRIVER: "Driver app" };
+
+/** The driver statuses a driver popup can be for (only these drivers see Home). */
+export const POPUP_DRIVER_STATUSES = ["APPROVED", "PENDING"] as const;
+export const DRIVER_STATUS_LABEL: Record<(typeof POPUP_DRIVER_STATUSES)[number], string> = { APPROVED: "Approved", PENDING: "Waiting for approval" };
 
 /** The picture size to make for each place: the app shows pictures in this shape. */
 export const PLACEMENT_SIZE: Record<PromoPlacement, { readonly width: number; readonly height: number; readonly ratio: string }> = {
   SPLASH: { width: 1080, height: 2400, ratio: "9 : 20" },
   BANNER: { width: 1200, height: 600, ratio: "2 : 1" },
+  POPUP: { width: 1080, height: 1350, ratio: "4 : 5" },
 };
 
 /** How the picture shows in the app, under its size in the dialog and on the In-app page. */
 export const PLACEMENT_HINT: Record<PromoPlacement, string> = {
   SPLASH: "Full screen, portrait. Phones crop the edges, so keep words and faces in the middle.",
   BANNER: "Shown whole on Home, about 90% of the phone's width when there are several. Keep words away from the top-right corner, where the small × sits.",
+  POPUP: "Shown whole in a card over Home, about 85% of the phone's width, with your button under it. Keep words away from the top-right corner, where the × sits.",
 };
 
 /** "1200 × 600 px (2 : 1)" for a place. */
@@ -54,9 +79,13 @@ export function promoStatus(p: Pick<Promo, "isActive" | "startsAt" | "endsAt">, 
 
 export interface PromoInput {
   readonly placement: string;
+  /** Popups: PASSENGER or DRIVER. */
+  readonly app?: string;
   readonly title: string;
   readonly image: { readonly size: number; readonly type: string } | null;
   readonly linkUrl: string;
+  /** Popups: the button's words. */
+  readonly buttonLabel?: string;
   readonly sortOrder: string;
   /** ISO strings, or empty. */
   readonly startsAt: string;
@@ -71,7 +100,13 @@ export function promoInputError(input: PromoInput, now = Date.now()): string | n
   if (!input.image || input.image.size === 0) return "Choose a picture";
   if (!(PROMO_IMAGE_TYPES as readonly string[]).includes(input.image.type)) return "Use a JPG, PNG or WebP picture";
   if (input.image.size > MAX_PROMO_BYTES) return "The picture is larger than 2 MB";
-  if (input.placement === "BANNER") {
+  if (input.placement === "POPUP") {
+    if (!PROMO_APPS.includes(input.app as PromoApp)) return "Choose the rider or the driver app";
+    const button = (input.buttonLabel ?? "").trim();
+    if (button.length < 1 || button.length > 30) return "Write the button's words in 1–30 characters";
+    if (!input.linkUrl.trim()) return "Add the link the button opens";
+  }
+  if (input.placement === "BANNER" || input.placement === "POPUP") {
     const link = input.linkUrl.trim();
     if (link && !/^https:\/\/[^\s/]+\.[^\s]+$/i.test(link)) return "The link must start with https://";
     if (input.sortOrder.trim() && !/^\d{1,3}$/.test(input.sortOrder.trim())) return "Order is a number from 0 to 999";

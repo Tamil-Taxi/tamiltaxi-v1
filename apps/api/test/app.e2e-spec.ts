@@ -20,6 +20,7 @@ import { DriverBlocksService } from '../src/modules/trips/driver-blocks.service.
 import { TripsService } from '../src/modules/trips/trips.service.js';
 import { statsKey } from '../src/modules/trips/driver-rank.js';
 import { DEMAND_RES, DemandService, SURGE_CELLS_KEY } from '../src/modules/geo/demand.service.js';
+import { GeoService } from '../src/modules/geo/geo.service.js';
 import { cellAt } from '../src/modules/geo/h3.util.js';
 import { haversineMeters } from '../src/modules/fares/fare-engine.js';
 import { DriverOfferStatsService } from '../src/modules/trips/driver-offer-stats.service.js';
@@ -2733,5 +2734,57 @@ describe('Tamil Taxi API (e2e)', () => {
     await http.delete(`/v1/admin/promos/${splash.body.id}`).set(admin).expect(204);
     await http.get(`/v1/promos/${banner.body.id}/image`).expect(404);
     expect((await prisma.auditLog.count({ where: { entity: 'promos', entityId: banner.body.id } })) >= 2).toBe(true);
+  });
+
+  it('popups: a driver one for a city and waiting drivers, a rider one where the rider is', async () => {
+    const admin = await adminAuth();
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
+    const cityId = (await app.get(GeoService).locate(GANDHIPURAM)).cityId!;
+    expect(cityId).toBeTruthy();
+    const popup = (fields: Record<string, string>) => {
+      const req = http.post('/v1/admin/promos').set(admin).field('placement', 'POPUP').field('title', 'Join the Coimbatore drivers group');
+      for (const [k, v] of Object.entries(fields)) req.field(k, v);
+      return req.attach('image', png, { filename: 'p.png', contentType: 'image/png' });
+    };
+    const ids = (body: { id: string }[]) => body.map((p) => p.id);
+
+    // A popup needs its button and its link; cities must be real ones.
+    await popup({ app: 'DRIVER', linkUrl: 'https://chat.whatsapp.com/abc' }).expect(400);
+    await popup({ app: 'DRIVER', buttonLabel: 'Join now' }).expect(400);
+    await popup({ app: 'DRIVER', linkUrl: 'https://chat.whatsapp.com/abc', buttonLabel: 'Join now', cityIds: 'no-such-city' }).expect(400);
+    await popup({ app: 'DRIVER', linkUrl: 'https://chat.whatsapp.com/abc', buttonLabel: 'Join now', driverStatuses: 'REJECTED' }).expect(400);
+
+    const forDrivers = await popup({
+      app: 'DRIVER',
+      linkUrl: 'https://chat.whatsapp.com/abc',
+      buttonLabel: 'Join now',
+      cityIds: cityId,
+      driverStatuses: 'PENDING',
+    }).expect(201);
+    expect(forDrivers.body).toMatchObject({ placement: 'POPUP', app: 'DRIVER', buttonLabel: 'Join now', cityIds: [cityId], driverStatuses: ['PENDING'] });
+    // Driver statuses mean nothing for riders.
+    const forRiders = await popup({ linkUrl: 'https://tamiltaxi.example/offer', buttonLabel: 'See offer', cityIds: cityId, driverStatuses: 'APPROVED' }).expect(201);
+    expect(forRiders.body).toMatchObject({ app: 'PASSENGER', cityIds: [cityId], driverStatuses: [] });
+
+    // Riders: only where the popup's city is (public, like the splash); never in the splash and banners.
+    const here = (await http.get(`/v1/promos/popups?lat=${GANDHIPURAM.lat}&lng=${GANDHIPURAM.lng}`).expect(200)).body;
+    expect(here.find((p: { id: string }) => p.id === forRiders.body.id)).toMatchObject({ buttonLabel: 'See offer', linkUrl: 'https://tamiltaxi.example/offer' });
+    expect(ids(here)).not.toContain(forDrivers.body.id);
+    expect(ids((await http.get('/v1/promos/popups?lat=28.6139&lng=77.209').expect(200)).body)).not.toContain(forRiders.body.id);
+    expect(ids((await http.get('/v1/promos/popups').expect(200)).body)).not.toContain(forRiders.body.id);
+    expect(ids((await http.get('/v1/promos').expect(200)).body.banners)).not.toContain(forRiders.body.id);
+    await http.get('/v1/promos/popups?lat=200&lng=0').expect(400);
+
+    // Drivers: a waiting driver of that city gets it; once approved, not.
+    const user = { Authorization: `Bearer ${await login()}` };
+    const body = { name: 'Popup Driver', workType: 'RIDES', vehicleKind: 'BIKE', vehicleModel: 'Test', vehicleColor: 'White', plate: randomPlate(), upiId: 'test@okaxis' };
+    const reg = await http.post('/v1/drivers').set(user).send({ ...body, cityId }).expect(201);
+    const driver = { Authorization: `Bearer ${reg.body.accessToken as string}` };
+    expect(ids((await http.get('/v1/drivers/me/popups').set(driver).expect(200)).body)).toEqual([forDrivers.body.id]);
+    await prisma.driver.update({ where: { id: reg.body.driver.id as string }, data: { status: 'APPROVED' } });
+    expect((await http.get('/v1/drivers/me/popups').set(driver).expect(200)).body).toEqual([]);
+    await http.get('/v1/drivers/me/popups').set(quoter).expect(403);
+
+    for (const p of [forDrivers, forRiders]) await http.delete(`/v1/admin/promos/${p.body.id}`).set(admin).expect(204);
   });
 });

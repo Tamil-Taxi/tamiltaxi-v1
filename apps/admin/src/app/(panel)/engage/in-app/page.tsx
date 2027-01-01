@@ -1,4 +1,4 @@
-import { GalleryHorizontalIcon, ImagesIcon, MegaphoneIcon, SmartphoneIcon, type LucideIcon } from "lucide-react";
+import { GalleryHorizontalIcon, ImagesIcon, MegaphoneIcon, PanelTopIcon, SmartphoneIcon, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 
 import { EmptyState, PageHeader } from "@/components/common/page";
@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { adminApi } from "@/lib/api";
 import { announcementStatus } from "@/lib/engage";
 import { formatDateTime } from "@/lib/format";
-import { placementSize, promoStatus, type PromoStatus } from "@/lib/promos";
+import { APP_LABEL, DRIVER_STATUS_LABEL, placementSize, promoStatus, type PromoStatus } from "@/lib/promos";
 import type { Promo } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -89,26 +89,28 @@ export default async function InAppPage() {
   const cityName = new Map(cities.map((c) => [c.id, c.name]));
   const splashes = promos.filter((p) => p.placement === "SPLASH");
   const banners = promos.filter((p) => p.placement === "BANNER");
+  const popups = promos.filter((p) => p.placement === "POPUP");
   const nextOrder = banners.length ? Math.min(999, Math.max(...banners.map((b) => b.sortOrder)) + 1) : 0;
   const liveAnnouncements = announcements.filter((a) => announcementStatus(a) === "Live");
   const liveSplash = splashes.find((p) => promoStatus(p) === "Live");
   const nextSplash = splashes.find((p) => promoStatus(p) === "Scheduled");
   const liveBanners = banners.filter((p) => promoStatus(p) === "Live");
+  const livePopups = popups.filter((p) => promoStatus(p) === "Live");
 
   return (
     <>
       <PageHeader
         title="In-app"
-        description="What riders and drivers see inside the apps: announcements, the rider app's splash screen and its Home banners."
+        description="What riders and drivers see inside the apps: announcements, popups, the rider app's splash screen and its Home banners."
         actions={
           <>
             <NewAnnouncementButton cities={cities.map((c) => ({ id: c.id, name: c.name }))} />
-            <NewPromoButton nextOrder={nextOrder} />
+            <NewPromoButton nextOrder={nextOrder} cities={cities.map((c) => ({ id: c.id, name: c.name }))} />
           </>
         }
       />
 
-      <div className="mb-8 grid gap-3 sm:grid-cols-3">
+      <div className="mb-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <OnScreen
           icon={MegaphoneIcon}
           label="Announcements on now"
@@ -126,6 +128,12 @@ export default async function InAppPage() {
           label="Home banners on now"
           value={String(liveBanners.length)}
           detail={liveBanners.length ? liveBanners.map((b) => b.title).join(", ") : "No banner row"}
+        />
+        <OnScreen
+          icon={PanelTopIcon}
+          label="Popups on now"
+          value={String(livePopups.length)}
+          detail={livePopups.length ? livePopups.map((p) => `${p.title} (${APP_LABEL[p.app]})`).join(", ") : "None showing"}
         />
       </div>
 
@@ -175,6 +183,23 @@ export default async function InAppPage() {
         </Section>
 
         <Section
+          id="popups-heading"
+          icon={PanelTopIcon}
+          title="Popups"
+          where="Both apps"
+          size={placementSize("POPUP")}
+          description="A picture and one button over Home, like Rapido's: a WhatsApp group, an offer, a new feature. It comes back each time the app opens until that phone taps the button; × hides it until the next start. Only for the chosen cities and drivers; never during a ride request or a trip. Drivers need driver app 0.1.10, riders rider app 0.1.7."
+        >
+          {popups.length === 0 ? (
+            <Card>
+              <EmptyState icon={PanelTopIcon} title="No popups" description="Choose a popup under New picture to show one in either app." />
+            </Card>
+          ) : (
+            popups.map((p) => <PromoCard key={p.id} promo={p} cityName={cityName} />)
+          )}
+        </Section>
+
+        <Section
           id="splash-heading"
           icon={SmartphoneIcon}
           title="Splash screen"
@@ -212,16 +237,20 @@ export default async function InAppPage() {
   );
 }
 
-function PromoCard({ promo: p }: { promo: Promo }) {
+function PromoCard({ promo: p, cityName }: { promo: Promo; cityName?: ReadonlyMap<string, string> }) {
   const status = promoStatus(p);
   const isBanner = p.placement === "BANNER";
+  const isPopup = p.placement === "POPUP";
   return (
     <Card className="flex-col gap-4 px-4 sm:flex-row sm:items-center">
       {/* eslint-disable-next-line @next/next/no-img-element -- served through /promo-images; next/image can't optimise it */}
       <img
         src={`/promo-images/${encodeURIComponent(p.id)}`}
         alt={p.title}
-        className={cn("shrink-0 rounded-lg border bg-muted object-cover", isBanner ? "aspect-[2/1] w-full sm:w-56" : "aspect-[9/20] w-24")}
+        className={cn(
+          "shrink-0 rounded-lg border bg-muted object-cover",
+          isBanner ? "aspect-[2/1] w-full sm:w-56" : isPopup ? "aspect-[4/5] w-28" : "aspect-[9/20] w-24",
+        )}
       />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-2 font-heading font-semibold text-navy-900">
@@ -229,7 +258,28 @@ function PromoCard({ promo: p }: { promo: Promo }) {
           <Badge variant="secondary" className={STATUS_CLASS[status]}>
             {status}
           </Badge>
+          {isPopup && (
+            <Badge variant="outline" className="font-normal">
+              {APP_LABEL[p.app]}
+            </Badge>
+          )}
         </p>
+        {isPopup && (
+          <>
+            <p className="mt-1 truncate text-sm text-navy-700">
+              <span className="font-medium text-navy-900">“{p.buttonLabel}”</span> opens{" "}
+              {p.linkUrl && (
+                <a href={p.linkUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                  {p.linkUrl}
+                </a>
+              )}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {p.cityIds.length ? p.cityIds.map((id) => cityName?.get(id) ?? id).join(", ") : "All cities"}
+              {p.app === "DRIVER" && ` · ${p.driverStatuses.length ? p.driverStatuses.map((st) => DRIVER_STATUS_LABEL[st]).join(", ") : "All drivers"}`}
+            </p>
+          </>
+        )}
         {isBanner && (
           <p className="mt-1 truncate text-sm text-navy-700">
             {p.linkUrl ? (
@@ -247,7 +297,7 @@ function PromoCard({ promo: p }: { promo: Promo }) {
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-3">
-        {isBanner && <BannerOrderInput id={p.id} sortOrder={p.sortOrder} title={p.title} />}
+        {(isBanner || isPopup) && <BannerOrderInput id={p.id} sortOrder={p.sortOrder} title={p.title} />}
         <PromoToggle id={p.id} isActive={p.isActive} title={p.title} />
         <DeletePromoButton id={p.id} title={p.title} />
       </div>

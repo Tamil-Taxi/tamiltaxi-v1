@@ -1,5 +1,5 @@
-import { PromoPlacement } from '../../generated/prisma/enums.js';
-import { pickPromos, type PromoRow, sniffImageType, SPLASH_LEAD_MS } from './promos.js';
+import { AppKind, DriverStatus, PromoPlacement } from '../../generated/prisma/enums.js';
+import { pickPopups, pickPromos, type PromoRow, sniffImageType, SPLASH_LEAD_MS } from './promos.js';
 
 const NOW = new Date('2026-10-20T06:00:00Z');
 const at = (msFromNow: number) => new Date(NOW.getTime() + msFromNow);
@@ -10,8 +10,12 @@ function promo(p: Partial<PromoRow> & { placement: PromoPlacement }): PromoRow {
   n++;
   return {
     id: `p${n}`,
+    app: AppKind.PASSENGER,
     title: `Promo ${n}`,
     linkUrl: null,
+    buttonLabel: null,
+    cityIds: [],
+    driverStatuses: [],
     sortOrder: 0,
     isActive: true,
     startsAt: at(-HOUR),
@@ -53,6 +57,53 @@ describe('pickPromos', () => {
     const { banners } = pickPromos([b2, b1old, future, b1new], NOW);
     expect(banners.map((b) => b.id)).toEqual([b1new.id, b1old.id, b2.id]);
     expect(banners[0].imagePath).toBe(`/promos/${b1new.id}/image`);
+  });
+});
+
+describe('pickPopups', () => {
+  const popup = (p: Partial<PromoRow> = {}) =>
+    promo({ placement: PromoPlacement.POPUP, linkUrl: 'https://chat.whatsapp.com/abc', buttonLabel: 'Join now', ...p });
+  const ids = (rows: PromoRow[], viewer: Parameters<typeof pickPopups>[1]) => pickPopups(rows, viewer, NOW).map((v) => v.id);
+
+  it('gives each app only its own live popups, with the button and link; never a splash or a banner', () => {
+    const rider = popup();
+    const driver = popup({ app: AppKind.DRIVER });
+    const rows = [
+      rider,
+      driver,
+      popup({ isActive: false }),
+      popup({ endsAt: at(-1) }),
+      popup({ startsAt: at(HOUR) }),
+      promo({ placement: PromoPlacement.BANNER, linkUrl: 'https://x.in' }),
+      promo({ placement: PromoPlacement.SPLASH }),
+    ];
+    expect(ids(rows, { app: AppKind.PASSENGER, cityId: null })).toEqual([rider.id]);
+    expect(pickPopups(rows, { app: AppKind.DRIVER, cityId: null, driverStatus: DriverStatus.APPROVED }, NOW)).toEqual([
+      expect.objectContaining({ id: driver.id, buttonLabel: 'Join now', linkUrl: 'https://chat.whatsapp.com/abc', imagePath: `/promos/${driver.id}/image` }),
+    ]);
+  });
+
+  it('shows a popup for some cities only inside them; one for every city everywhere, even with no known city', () => {
+    const everywhere = popup();
+    const coimbatore = popup({ cityIds: ['cbe', 'tup'] });
+    expect(ids([everywhere, coimbatore], { app: AppKind.PASSENGER, cityId: 'cbe' })).toEqual([coimbatore.id, everywhere.id]);
+    expect(ids([everywhere, coimbatore], { app: AppKind.PASSENGER, cityId: 'chn' })).toEqual([everywhere.id]);
+    expect(ids([everywhere, coimbatore], { app: AppKind.PASSENGER, cityId: null })).toEqual([everywhere.id]);
+  });
+
+  it('shows a driver popup for some statuses only to those drivers', () => {
+    const waiting = popup({ app: AppKind.DRIVER, driverStatuses: [DriverStatus.PENDING] });
+    const all = popup({ app: AppKind.DRIVER });
+    expect(ids([waiting, all], { app: AppKind.DRIVER, cityId: 'cbe', driverStatus: DriverStatus.PENDING })).toEqual([all.id, waiting.id]);
+    expect(ids([waiting, all], { app: AppKind.DRIVER, cityId: 'cbe', driverStatus: DriverStatus.APPROVED })).toEqual([all.id]);
+  });
+
+  it('orders by the admin order, then newest first; skips one without a button or link', () => {
+    const older = popup({ sortOrder: 1 });
+    const newer = popup({ sortOrder: 1 });
+    const first = popup({ sortOrder: 0 });
+    const noButton = popup({ buttonLabel: null });
+    expect(ids([older, newer, first, noButton], { app: AppKind.PASSENGER, cityId: null })).toEqual([first.id, newer.id, older.id]);
   });
 });
 

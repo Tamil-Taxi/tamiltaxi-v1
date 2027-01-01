@@ -10,7 +10,7 @@ import { CreatePromoDto, UpdatePromoDto } from './dto/promo.dto.js';
 import { MAX_PROMO_BYTES } from './promos.js';
 import { type AdminPromo, PromosService } from './promos.service.js';
 
-/** Admin › Splash & banners: upload, show or hide, order and delete the passenger app's pictures. */
+/** Admin › In-app: upload, show or hide, order and delete the apps' pictures (splash, banners, popups). */
 @Roles(Role.ADMIN)
 @NeedsArea('engage')
 @UseInterceptors(AuditInterceptor)

@@ -1,4 +1,4 @@
-import { PromoPlacement } from '../../generated/prisma/enums.js';
+import { AppKind, type DriverStatus, PromoPlacement } from '../../generated/prisma/enums.js';
 
 /** Largest picture the admin may upload: a full-screen JPG is ~300–600 KB, and riders download it on mobile data. */
 export const MAX_PROMO_BYTES = 2 * 1024 * 1024;
@@ -22,12 +22,22 @@ export interface Promos {
   readonly banners: PromoView[];
 }
 
+/** A popup as an app gets it: the picture, and the button that opens [linkUrl]. */
+export interface PopupView extends PromoView {
+  readonly buttonLabel: string;
+  readonly linkUrl: string;
+}
+
 /** The columns these choices need (never the picture's bytes). */
 export interface PromoRow {
   readonly id: string;
   readonly placement: PromoPlacement;
+  readonly app: AppKind;
   readonly title: string;
   readonly linkUrl: string | null;
+  readonly buttonLabel: string | null;
+  readonly cityIds: readonly string[];
+  readonly driverStatuses: readonly DriverStatus[];
   readonly sortOrder: number;
   readonly isActive: boolean;
   readonly startsAt: Date;
@@ -67,6 +77,38 @@ export function pickPromos(rows: readonly PromoRow[], now: Date): Promos {
     .filter((p) => p.placement === PromoPlacement.BANNER && isLive(p))
     .sort((a, b) => a.sortOrder - b.sortOrder || newest(a, b));
   return { splash: splash ? toView(splash) : null, banners: banners.map(toView) };
+}
+
+/** Who is asking for popups: the app, the city (the driver's home city, the city the rider is in), the driver's status. */
+export interface PopupViewer {
+  readonly app: typeof AppKind.PASSENGER | typeof AppKind.DRIVER;
+  readonly cityId: string | null;
+  readonly driverStatus?: DriverStatus;
+}
+
+/**
+ * The live popups for [viewer], in the admin's order, then newest first. One for some cities is shown only inside
+ * them (no known city = only the ones for every city); a driver popup for some statuses only to those drivers.
+ */
+export function pickPopups(rows: readonly PromoRow[], viewer: PopupViewer, now: Date): PopupView[] {
+  const t = now.getTime();
+  return rows
+    .filter(
+      (p) =>
+        p.placement === PromoPlacement.POPUP &&
+        p.app === viewer.app &&
+        p.isActive &&
+        p.startsAt.getTime() <= t &&
+        (!p.endsAt || p.endsAt.getTime() > t) &&
+        !!p.linkUrl &&
+        !!p.buttonLabel &&
+        (p.cityIds.length === 0 || (viewer.cityId !== null && p.cityIds.includes(viewer.cityId))) &&
+        (viewer.app !== AppKind.DRIVER ||
+          p.driverStatuses.length === 0 ||
+          (viewer.driverStatus !== undefined && p.driverStatuses.includes(viewer.driverStatus))),
+    )
+    .sort((a, b) => a.sortOrder - b.sortOrder || b.createdAt.getTime() - a.createdAt.getTime())
+    .map((p) => ({ ...toView(p), linkUrl: p.linkUrl!, buttonLabel: p.buttonLabel! }));
 }
 
 /**

@@ -592,7 +592,9 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 Staging runs `1bc2949` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
 
-Nothing waiting.
+- **Popups (API + admin):** Engage › In-app › New picture can make a popup for the rider or the driver app: a picture with
+  one button that opens a link (a WhatsApp group link opens WhatsApp), for chosen cities and, for drivers, approved or
+  waiting drivers. The apps show them from rider 0.1.7 and driver 0.1.10. Needs the `popups` migration.
 
 ### 1 Jan 2027 (second) · API and admin at `1bc2949`, search any driver to assign
 
