@@ -41,8 +41,13 @@ class CountdownRing extends StatefulWidget {
 }
 
 class _CountdownRingState extends State<CountdownRing> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: widget.duration)
-    ..addStatusListener((s) {
+  // preserve: with the phone's animations off (Remove animations, battery saver) Flutter runs an animation in 5% of its
+  // time, which closed a 30 s request after 1.5 s. This is a real countdown, not decoration.
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+    animationBehavior: AnimationBehavior.preserve,
+  )..addStatusListener((s) {
       if (s == AnimationStatus.completed) widget.onFinished?.call();
     });
 

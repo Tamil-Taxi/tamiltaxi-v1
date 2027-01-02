@@ -235,6 +235,8 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ### Next release: 0.1.10 (code 12)
 
+- **Fix · Request card closing after 2 seconds:** on phones with animations switched off ("Remove animations", or a battery
+  saver that does it) a new request closed after about 1.5 s with "You missed a ride request"; it now stays its full time.
 - **Rides given by support:** a ride support assigned after a phone call opens by itself, also while the driver is offline;
   0.1.9 shows it only after the app is closed and opened again.
 - **Popups:** a picture with one button the admin makes for the driver's city and status (approved or waiting) shows
