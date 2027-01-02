@@ -233,7 +233,17 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ## Tamil Taxi Driver · `com.tamiltaxi.driver`
 
-### Next release: 0.1.10 (code 12)
+### Next release: 0.1.11 (code 13)
+
+### 0.1.10 (code 12) · 2 Jan 2027
+
+Release: `driver-v0.1.10+12` at `fb71d04`
+
+- **Track:** Production (India). **Status:** bundle built 2 Jan 2027, not uploaded yet
+  (`dist/tamiltaxi-driver-0.1.10-12.aab`, upload key, 66.1 MB). No new permissions or plugins.
+- **Built from** `fb71d04` (`kDriverAppVersion` 0.1.10). All driver app tests pass. Not checked on a phone yet. Popups show
+  once the API with them is deployed (Staging › Next deploy); until then the app shows none.
+- **Release notes:** (one bullet per line on Play) (English) "• Fixed: on some phones a ride request closed after 2 seconds. It now stays for the full time • A ride given by our support team opens by itself" (Tamil) "• சரிசெய்தது: சில போன்களில் ரைடு கோரிக்கை 2 விநாடியில் மறைந்தது. இப்போது முழு நேரமும் இருக்கும் • எங்கள் சப்போர்ட் குழு தரும் ரைடு தானாகத் திறக்கும்"
 
 - **Fix · Request card closing after 2 seconds:** on phones with animations switched off ("Remove animations", or a battery
   saver that does it) a new request closed after about 1.5 s with "You missed a ride request"; it now stays its full time.
