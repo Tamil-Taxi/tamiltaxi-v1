@@ -14,6 +14,8 @@ export const site = {
   whatsapp: { label: "+91 78100 47977", url: "https://wa.me/917810047977" },
   /** Our WhatsApp channel for drivers, "Tamil Taxi Drivers". */
   whatsappChannel: "https://whatsapp.com/channel/0029Vb9oE4j17EmoHRfiJj2k",
+  /** The Coimbatore drivers' WhatsApp group, "Tamil Taxi Coimbatore Association" (its invite link). */
+  whatsappDriversGroup: "https://chat.whatsapp.com/IeL4EESuLJQGHeswu5UB0m",
   /** The volunteer form (Google Forms) the Contribute buttons open: roles, experience, hours, consent to be listed. */
   contributeForm: "https://forms.gle/gYPn5M44fq87PWYVA",
   city: "Coimbatore",
@@ -67,7 +69,7 @@ export const pages = [
  * Pages shown without the site header and footer (SiteChrome). /links/ is the link-in-bio page for Instagram. These
  * pages miss the footer's independence line, so each shows it itself (a test checks).
  */
-export const standalonePages: readonly string[] = ["/links/", "/links/drivers-community-wa/"];
+export const standalonePages: readonly string[] = ["/links/", "/links/drivers-community-wa/", "/links/drivers-group-wa/"];
 
 export type AppKey = keyof typeof site.apps;
 

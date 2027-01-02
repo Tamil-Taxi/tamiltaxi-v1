@@ -2024,6 +2024,9 @@ numbers. Switch: `driverApprovedWhatsApp` in Engage › Automations. Costs about
   chats a day at the current tier (WATX › WhatsApp › Overview). The service sends one at a time.
 - **Drivers approved before it:** `node dist/scripts/send-driver-approved.js` in the API container counts them, `--send`
   sends: one a second, 1,000 a run, stops after 3 refusals in a row.
+- **Group invite (2 Jan 2027):** Tamil templates for approved and pending drivers, inviting them to the Coimbatore
+  drivers' WhatsApp group, with the button on `https://tamiltaxi.co.in/links/drivers-group-wa/`. They replace the bulk
+  invites sent through the WhatsApp app, which got the number restricted in the app.
 
 **Earlier welcome messages (9 Nov – 3 Dec 2026, removed):**
 
@@ -2071,6 +2074,8 @@ listener.
   footer the page shows `site.independence` itself; a test checks that for every standalone page.
   `/links/drivers-community-wa/` (27 Dec 2026) opens the WhatsApp channel by itself (meta refresh, plus a button; not
   in the sitemap): for the button in the WhatsApp message to approved drivers, as Meta refuses WhatsApp links there.
+  `/links/drivers-group-wa/` (2 Jan 2027) opens the Coimbatore drivers' WhatsApp group invite the same way
+  (`site.whatsappDriversGroup`), for the button in the WATX templates inviting drivers to the group.
 - **Government's vision band:** `src/lib/vision.ts` quotes the TVK 2026 manifesto's "Tamil Taxi app" promise (Drivers'
   welfare, item 3, page 30) in Tamil and English with its source, then "Tamil Taxi is ready to deliver it". Tamil
   Taxi is independent: `site.independence` ("not run by or endorsed by the Government of Tamil Nadu") is shown in the

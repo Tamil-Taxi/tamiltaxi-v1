@@ -555,6 +555,8 @@ so it has no versions: changes wait here until the next push.
 
 ### Next push
 
+- Drivers' WhatsApp group page (`/links/drivers-group-wa/`): opens the Coimbatore drivers' group invite by itself, for
+  the button in the WhatsApp message inviting drivers (Meta refuses WhatsApp links in buttons).
 - Privacy policy dated 31 December 2026: the driver app also checks the location at sign-in, before the code is sent, and
   does not save it.
 - Links page (`/links/`) for the Instagram bio: the logo and slogan, then Book a ride and Drive with us (each app
