@@ -3713,6 +3713,15 @@ build). Backup `/opt/tamiltaxi/backups/20270101-1bc2949`; rollback images `tamil
 `tamiltaxi-admin:rollback-20270101-5c69a6b`. Checked: both healthy in 29 s, `/health` 200 on both API names, admin `/login`
 200, the search 401 without a token, no errors in the logs. The search itself wasn't tried live.
 
+**Deployed 2 Jan 2027:** API and admin at `705bf87` (`1bc2949..705bf87`): popups (6j). Migration `20270102120000_popups` (new
+columns and a `POPUP` placement; the old API can't read a `POPUP` row, so delete popups before a rollback). Slim release
+`releases/705bf87` (4.1 MB; Maps key and both Map IDs in the build and the same as the running admin's). Backup
+`/opt/tamiltaxi/backups/20270102-705bf87`; rollback images `tamiltaxi-api:rollback-20270102-1bc2949` /
+`tamiltaxi-admin:rollback-20270102-1bc2949`. Checked: both healthy in 23 s, migration applied, `/health` 200 on both API
+names, admin `/login` 200, `GET /promos/popups` 200 (empty), `GET /drivers/me/popups` 401 without a token, no API errors in the
+logs. Making a popup wasn't tried live. The images were built on the native Docker engine
+(`DOCKER_HOST=unix:///var/run/docker.sock`), which needs far less memory than Docker Desktop.
+
 - **Slow upload (mobile data, ~100 KB/s):** when no `package.json`, `package-lock.json`, Dockerfile or migration changed
   since the deployed build, ship only the build outputs (~3 MB instead of ~450 MB): copy `apps/api/dist`,
   `apps/api/prisma` and `apps/api/src/generated` out of the new API image and `/app/apps/admin` out of the new admin

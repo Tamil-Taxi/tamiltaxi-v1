@@ -239,10 +239,10 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 Release: `driver-v0.1.10+12` at `fb71d04`
 
-- **Track:** Production (India). **Status:** bundle built 2 Jan 2027, not uploaded yet
+- **Track:** Production (India). **Status:** sent for review on Google Play 2 Jan 2027
   (`dist/tamiltaxi-driver-0.1.10-12.aab`, upload key, 66.1 MB). No new permissions or plugins.
-- **Built from** `fb71d04` (`kDriverAppVersion` 0.1.10). All driver app tests pass. Not checked on a phone yet. Popups show
-  once the API with them is deployed (Staging › Next deploy); until then the app shows none.
+- **Built from** `fb71d04` (`kDriverAppVersion` 0.1.10). All driver app tests pass. Not checked on a phone yet. Popups
+  need the API at `705bf87` or later (on staging since 2 Jan 2027).
 - **Release notes:** (one bullet per line on Play) (English) "• Fixed: on some phones a ride request closed after 2 seconds. It now stays for the full time • A ride given by our support team opens by itself" (Tamil) "• சரிசெய்தது: சில போன்களில் ரைடு கோரிக்கை 2 விநாடியில் மறைந்தது. இப்போது முழு நேரமும் இருக்கும் • எங்கள் சப்போர்ட் குழு தரும் ரைடு தானாகத் திறக்கும்"
 
 - **Fix · Request card closing after 2 seconds:** on phones with animations switched off ("Remove animations", or a battery
@@ -608,12 +608,16 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `1bc2949` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs
+Staging runs `705bf87` (API and admin) on a t3.small (login codes by SMS only, and only the code sent signs
 in; HTTPS by nginx).
+
+### 2 Jan 2027 · API and admin at `705bf87`, popups
+
+Release: `staging-2027-01-02` at `705bf87`
 
 - **Popups (API + admin):** Engage › In-app › New picture can make a popup for the rider or the driver app: a picture with
   one button that opens a link (a WhatsApp group link opens WhatsApp), for chosen cities and, for drivers, approved or
-  waiting drivers. The apps show them from rider 0.1.7 and driver 0.1.10. Needs the `popups` migration.
+  waiting drivers. The apps show them from rider 0.1.7 and driver 0.1.10. Migration `popups`.
 
 ### 1 Jan 2027 (second) · API and admin at `1bc2949`, search any driver to assign
 
