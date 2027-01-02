@@ -361,7 +361,7 @@ What goes in it is listed under **Tamil Taxi Driver › 0.1.10** in [RELEASES.md
 - [x] Build the bundle (upload key), 2 Jan 2027
 - [ ] On a phone with "Remove animations" on: a request stays its full time, in the app and over other apps
 - [x] Upload it to Production (India) with the release notes in RELEASES.md, 2 Jan 2027
-- [ ] Once live: Latest and Minimum version `0.1.10` in admin Settings › Apps
+- [x] Once live: Latest and Minimum version `0.1.10` in admin Settings › Apps, 2 Jan 2027
 
 ---
 

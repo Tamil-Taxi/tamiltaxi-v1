@@ -239,7 +239,8 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 Release: `driver-v0.1.10+12` at `fb71d04`
 
-- **Track:** Production (India). **Status:** sent for review on Google Play 2 Jan 2027
+- **Track:** Production (India). **Status:** live on Google Play 2 Jan 2027 (public listing shows 0.1.10); the driver
+  app's minimum version since that day, so 0.1.5 to 0.1.9 must update
   (`dist/tamiltaxi-driver-0.1.10-12.aab`, upload key, 66.1 MB). No new permissions or plugins.
 - **Built from** `fb71d04` (`kDriverAppVersion` 0.1.10). All driver app tests pass. Not checked on a phone yet. Popups
   need the API at `705bf87` or later (on staging since 2 Jan 2027).
